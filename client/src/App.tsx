@@ -1,9 +1,9 @@
 import { Route, Routes } from 'react-router-dom'
-import Navbar from './components/Navbar.jsx'
-import ProtectedRoute from './components/ProtectedRoute.jsx'
-import HomePage from './pages/public/HomePage.jsx'
-import NotFoundPage from './pages/public/NotFoundPage.jsx'
-import ComingSoonPage from './pages/public/ComingSoonPage.jsx'
+import Navbar from './components/Navbar'
+import ProtectedRoute from './components/ProtectedRoute'
+import HomePage from './pages/public/HomePage'
+import NotFoundPage from './pages/public/NotFoundPage'
+import ComingSoonPage from './pages/public/ComingSoonPage'
 
 // All routes from docs/requirements.md §10.
 // Replace a ComingSoonPage with the real page component when you build it.
