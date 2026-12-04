@@ -1,0 +1,54 @@
+import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
+
+export default function Navbar() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/login') // AUTH-06
+  }
+
+  return (
+    <nav className="navbar navbar-expand-md navbar-dark bg-primary">
+      <div className="container">
+        <Link className="navbar-brand fw-bold" to="/">Brucos+</Link>
+        <button
+          className="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#mainNav"
+          aria-controls="mainNav"
+          aria-expanded="false"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
+        <div className="collapse navbar-collapse" id="mainNav">
+          <ul className="navbar-nav me-auto">
+            <li className="nav-item"><NavLink className="nav-link" to="/dormitories">Dormitories</NavLink></li>
+            <li className="nav-item"><NavLink className="nav-link" to="/student-life">Student life</NavLink></li>
+            <li className="nav-item"><NavLink className="nav-link" to="/scholarships">Scholarships</NavLink></li>
+            <li className="nav-item"><NavLink className="nav-link" to="/instructions">Instructions</NavLink></li>
+          </ul>
+          <ul className="navbar-nav">
+            {user ? (
+              <>
+                <li className="nav-item"><NavLink className="nav-link" to="/profile">{user.firstName}</NavLink></li>
+                <li className="nav-item">
+                  <button className="btn btn-outline-light btn-sm ms-md-2" onClick={handleLogout}>Log out</button>
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="nav-item"><NavLink className="nav-link" to="/login">Log in</NavLink></li>
+                <li className="nav-item"><NavLink className="nav-link" to="/register">Register</NavLink></li>
+              </>
+            )}
+          </ul>
+        </div>
+      </div>
+    </nav>
+  )
+}

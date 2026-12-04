@@ -1,0 +1,203 @@
+# Brucos+ Requirements
+
+Markdown copy of `docs/Requirements.pdf` (Dec 3, 2026 · Vedad). This file is the working
+version: when a requirement changes, edit it here and note it in `docs/decisions.md`.
+
+**IDs:** use them in task titles, branch names and commit messages.
+**Priority:** *Must* = needed to pass, build first. *Should* = only if every Must works by the
+18 December feature freeze.
+
+## 1. Scope
+In scope: (1) Accounts — registration, login, profile, admin panel; (2) Dormitories;
+(3) Student life guides; (4) Scholarships; (5) Instructions/lectures (peer tutoring) with
+appointments and ratings.
+
+Out of scope (no code, but keep DB extensible): roommate search posts, uploading study
+materials, public Q&A forum, private messaging.
+
+Not a goal: production readiness, payments, real deployment, mobile app. Runs on laptops.
+(Email sending *is* needed for AUTH-10–13 — see open question in decisions.md.)
+
+## 2. Tech stack
+See `CLAUDE.md`. API keys: Maps key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (restrict to
+localhost + Maps JavaScript API in Google Cloud). Holiday key in `server/.env` only.
+Map style credit in footer and README: "Map style: <style name> by <author>, Snazzy Maps".
+
+## 3. Roles and permissions
+Roles: `STUDENT`, `ADMIN`, plus guests. Every page except landing, login and register requires login.
+
+| Action | Guest | Student | Admin |
+|---|---|---|---|
+| Register, log in | Yes | – | – |
+| View dorms, guides, scholarships | No | Yes | Yes |
+| Create instruction posts, book, rate | No | Yes | Yes |
+| Edit or delete own posts | No | Yes | Yes |
+| Manage dorms, guides, scholarships | No | No | Yes |
+| Manage users, delete any post | No | No | Yes |
+
+## 4. Accounts and admin (AUTH, ADM)
+| ID | Requirement | Pri |
+|---|---|---|
+| AUTH-01 | Register: email, password, confirm, first name, last name, linked dropdowns university → faculty → study program. Place of birth optional. | Must |
+| AUTH-02 | Email domain must belong to chosen university (UNSA `unsa.ba`, IUS `ius.edu.ba`, SSST `ssst.edu.ba`, IBU `ibu.edu.ba`); subdomains count (`ime@etf.unsa.ba`). Email in use is rejected. | Must |
+| AUTH-03 | Password ≥ 8 chars with a letter and a digit; stored only as bcrypt hash. | Must |
+| AUTH-04 | After first successful login: "Add a profile picture" with Upload / Skip. JPG or PNG, max 2 MB. | Must |
+| AUTH-05 | Login returns JWT valid 24 h. Wrong details → "Invalid email or password". Unverified → "Please verify your email first" + Resend link button. | Must |
+| AUTH-06 | Logout removes token, returns to login. | Must |
+| AUTH-07 | Protected page while logged out → redirect to `/login`. | Must |
+| AUTH-08 | `/profile` shows details + Edit profile: first/last name, place of birth, study program, picture (upload/replace/remove). Email not editable. | Must |
+| AUTH-09 | Change password: current, new, confirm. Wrong current → error; new follows AUTH-03. | Must |
+| AUTH-10 | Email verification: account starts unverified, "Check your inbox"; link `/verify-email?token=…` verifies and leads to login. Single use, expires 24 h. | Must |
+| AUTH-11 | Resend verification from login page; old link stops working. | Must |
+| AUTH-12 | "Forgot password?" → `/forgot-password`; always answers "If an account exists, we sent a reset link". | Must |
+| AUTH-13 | `/reset-password?token=…` with new + confirm. Single use, expires 1 h. | Must |
+| ADM-01 | Admins only from seed script; no public admin sign-up. | Must |
+| ADM-02 | `/admin` only for admins; admin API returns 403 for students. | Must |
+| ADM-03 | CRUD dormitories. | Must |
+| ADM-04 | CRUD student life guides. | Must |
+| ADM-05 | CRUD scholarships incl. which study programs each is for. | Must |
+| ADM-06 | List users, search by name/email, delete user. | Must |
+| ADM-07 | Delete any instruction post (moderation). | Should |
+| ADM-08 | Manage universities/faculties/programs in panel (until then: seed). | Should |
+
+## 5. Dormitories (DORM)
+Seed 3–5 real Sarajevo dorms (details from official pages, coordinates from Google Maps).
+
+| ID | Requirement | Pri |
+|---|---|---|
+| DORM-01 | `/dormitories`: card per dorm — photo, name, short description, monthly price (KM), address. | Must |
+| DORM-02 | `/dormitories/:id`: full description, price, room types, amenities, contact, photo. | Must |
+| DORM-03 | Detail page: styled map with dorm + student's faculty markers, zoomed to fit both. "Show route" opens Google Maps walking route faculty → dorm in new tab. | Must |
+| DORM-04 | Apply button opens official application page in new tab. | Must |
+| DORM-05 | Search by name, filter by max price. | Should |
+| DORM-06 | Cards and detail show straight-line distance from student's faculty ("2.4 km from your faculty"), computed on server with Haversine. | Must |
+| DORM-07 | Styled map above cards: marker per dorm + distinct faculty marker; clicking a dorm marker shows name, price, distance, link. | Must |
+| DORM-08 | Sort by distance from faculty. | Should |
+
+Route link format: `https://www.google.com/maps/dir/?api=1&origin=LAT,LNG&destination=LAT,LNG&travelmode=walking`
+
+## 6. Student life (LIFE)
+Admin-written guides; plain text with line breaks edited in a `<textarea>`. Starting guides:
+GRAS student card, BH Telecom Student NET, UniCredit student card, student healthcare.
+
+| ID | Requirement | Pri |
+|---|---|---|
+| LIFE-01 | `/student-life`: grid of cards — title, image, category, one-line summary. | Must |
+| LIFE-02 | `/student-life/:id`: what it is, who can get it, documents, where to go, cost, official link. | Must |
+| LIFE-03 | Filter by category (Transport, Internet and phone, Banking, Health, Other). | Should |
+
+## 7. Scholarships (SCH)
+| ID | Requirement | Pri |
+|---|---|---|
+| SCH-01 | `/scholarships`: card — name, provider, short description, amount, deadline, Apply (new tab). | Must |
+| SCH-02 | Default: scholarships linked to user's program + "open to all programs". "Show all" toggle removes filter. | Must |
+| SCH-03 | Detail: full description and eligibility. | Must |
+| SCH-04 | Sort by nearest deadline; past deadline shows "Closed". | Should |
+
+## 8. Instructions/lectures (INS)
+| ID | Requirement | Pri |
+|---|---|---|
+| INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"). | Must |
+| INS-02 | Owner edits/deletes own posts. | Must |
+| INS-03 | `/instructions` cards: title, course, session length, price, owner name + picture, owner's average rating. | Must |
+| INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
+| INS-05 | `/instructions/:id`: full post + "Book appointment" (hidden on own post). | Must |
+| INS-06 | Booking: date today → +30 days; start times from 07:00 step = session length, last must end by 22:00 (60 min: 07:00…21:00; 90 min: 07:00, 08:30…20:30). Past and overlapping times disabled. Optional note → `PENDING`. | Must |
+| INS-07 | Owner's "Requests received" tab: pending requests with Approve / Decline (optional message). | Must |
+| INS-08 | On decline, owner may propose another slot → `RESCHEDULE_PROPOSED`; student accepts (→ `APPROVED` at new time) or rejects (→ `CANCELLED`). | Must |
+| INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
+| INS-10 | After an approved appointment ends, student rates instructor 1–5 + optional comment, once per appointment. | Must |
+| INS-11 | Post card and detail show instructor's average across all posts, 1 decimal + count ("4.3 (12)"); none → "No ratings yet". | Must |
+| INS-12 | Student can cancel pending/approved appointment before it starts. | Should |
+| INS-13 | Navbar count of pending requests (loaded with page, no live updates). | Should |
+| INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
+| INS-15 | BiH public holidays greyed out in calendar (server fetches from Calendarific). | Should |
+
+**Server-side rules:** can't book own post; session within 07:00–22:00 and no overlap with the
+instructor's PENDING/APPROVED appointments (overlap = each starts before the other ends);
+only owner approves/declines; only requester rates/cancels; "Completed" = APPROVED and end
+time passed (not stored).
+
+**Status flow:** PENDING → APPROVED (owner approves) | DECLINED (owner declines) |
+RESCHEDULE_PROPOSED (owner proposes new time) | CANCELLED (student cancels).
+RESCHEDULE_PROPOSED → APPROVED (student accepts) | CANCELLED (student rejects).
+APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated; can rate).
+
+## 9. Data model (11 tables)
+Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
+
+| Table | Fields |
+|---|---|
+| University | name, emailDomain |
+| Faculty | name, universityId, address, latitude, longitude |
+| StudyProgram | name, facultyId |
+| User | email (unique), passwordHash, emailVerified, firstName, lastName, role, placeOfBirth?, avatarUrl?, studyProgramId |
+| Dormitory | name, shortDescription, description, pricePerMonth (KM), address, latitude, longitude, roomTypes, amenities, contact, imageUrl, applicationUrl |
+| StudentGuide | title, category, summary, content, officialUrl, imageUrl |
+| Scholarship | name, provider, shortDescription, description, eligibility, amount, deadline, applicationUrl, openToAll, programs (many-to-many) |
+| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), ownerId, studyProgramId |
+| Appointment | postId, studentId, startTime, endTime (= start + sessionLength), status, studentNote?, ownerMessage?, proposedStartTime? |
+| Rating | appointmentId (unique), score 1–5, comment? |
+| EmailToken | token (unique), type (VERIFY/RESET), expiresAt, userId — deleted once used |
+
+Average rating = average score of ratings whose appointment belongs to one of the user's posts.
+
+## 10. Pages and API (the frontend ↔ backend contract)
+### Pages
+| Area | Routes |
+|---|---|
+| Public | `/`, `/login`, `/register`, `/check-email`, `/verify-email`, `/forgot-password`, `/reset-password` |
+| Dormitories | `/dormitories`, `/dormitories/:id` |
+| Student life | `/student-life`, `/student-life/:id` |
+| Scholarships | `/scholarships`, `/scholarships/:id` |
+| Instructions | `/instructions`, `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
+| Appointments | `/appointments` (tabs: My appointments, Requests received, History) |
+| Profile | `/profile`, `/welcome/photo` |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/guides`, `/admin/scholarships`, `/admin/users` |
+
+### Endpoints (all under `/api`)
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | /auth/register | Public | AUTH-01–03 |
+| POST | /auth/login | Public | JWT + user (AUTH-05) |
+| GET | /auth/me | Login | Current user on refresh |
+| POST | /auth/verify-email | Public | AUTH-10 |
+| POST | /auth/resend-verification | Public | AUTH-11 |
+| POST | /auth/forgot-password | Public | AUTH-12 |
+| POST | /auth/reset-password | Public | AUTH-13 |
+| GET | /universities | Public | With faculties + programs (register dropdowns) |
+| PUT | /users/me | Login | AUTH-08 |
+| POST | /users/me/avatar | Login | AUTH-04 |
+| PUT | /users/me/password | Login | AUTH-09 |
+| GET | /dormitories, /dormitories/:id | Login | Includes `distanceKm` (DORM-06) |
+| POST/PUT/DELETE | /dormitories(/:id) | Admin | ADM-03 |
+| GET | /guides, /guides/:id | Login | |
+| POST/PUT/DELETE | /guides(/:id) | Admin | ADM-04 |
+| GET | /scholarships?all=true | Login | SCH-02 |
+| GET | /scholarships/:id | Login | |
+| POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
+| GET | /posts?programId= | Login | With average rating (INS-03, 04) |
+| GET | /posts/:id | Login | |
+| POST | /posts | Login | INS-01 |
+| PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07 |
+| GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06 |
+| POST | /appointments | Login | INS-06 |
+| GET | /appointments/mine | Login | INS-09 |
+| GET | /appointments/received | Login | INS-07 |
+| PATCH | /appointments/:id/approve | Post owner | INS-07 |
+| PATCH | /appointments/:id/decline | Post owner | INS-07, 08 |
+| PATCH | /appointments/:id/accept-proposal | Requester | INS-08 |
+| PATCH | /appointments/:id/cancel | Requester | INS-08, 12 |
+| POST | /appointments/:id/rating | Requester | INS-10 |
+| GET | /admin/users?search= | Admin | ADM-06 |
+| DELETE | /admin/users/:id | Admin | ADM-06 |
+
+## 11. Non-functional (NFR)
+- **NFR-01** bcrypt 10 rounds; secrets in `.env`; auth middleware on protected routes, admin middleware on admin routes.
+- **NFR-02** Server re-validates every input (required, email domain, price ≥ 0, rating 1–5). Prisma queries are parameterised.
+- **NFR-03** Errors: `{ "error": "message" }` with 400 / 401 / 403 / 404 / 409 / 500.
+- **NFR-04** Every data page: loading, error, and empty state.
+- **NFR-05** Responsive with Bootstrap grid and collapsing navbar.
+- **NFR-06** `npx prisma db seed`: universities, programs, 1 admin, 3 students, dorms, guides, scholarships, posts, ratings.
+- **NFR-07** Same folder structure and naming in every module; README explains install and run.
+- **NFR-08** Email tokens: 32 random bytes, single use, expire (24 h / 1 h); no email or password in links.
