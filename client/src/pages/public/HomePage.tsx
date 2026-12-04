@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { api } from '../../api.js'
+import { api } from '../../api'
 
 export default function HomePage() {
   // Phase 0 check: shows whether the frontend can reach the backend and database.
-  const [status, setStatus] = useState('checking')
+  const [status, setStatus] = useState<'checking' | 'ok' | 'no-db' | 'down'>('checking')
 
   useEffect(() => {
     api
-      .get('/health')
+      .get<{ server: string; database: string }>('/health')
       .then((data) => setStatus(data.database === 'ok' ? 'ok' : 'no-db'))
       .catch(() => setStatus('down'))
   }, [])
