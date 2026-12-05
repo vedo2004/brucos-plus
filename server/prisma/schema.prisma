@@ -8,6 +8,27 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Enums: fixed lists for allowed values
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+enum AppointmentStatus {
+  PENDING
+  APPROVED
+  DECLINED
+  RESCHEDULE_PROPOSED
+  CANCELLED
+}
+
+enum EmailTokenType {
+  VERIFY
+  RESET
+}
+
+//
+
 // Table Models
 model University {
   id          Int       @id @default(autoincrement())
@@ -30,9 +51,128 @@ model Faculty {
 }
 
 model StudyProgram {
-  id        Int      @id @default(autoincrement())
-  name      String
-  facultyId Int
-  faculty   Faculty  @relation(fields: [facultyId], references: [id], onDelete: Cascade) // FK relation
-  createdAt DateTime @default(now())
+  id           Int           @id @default(autoincrement())
+  name         String
+  facultyId    Int
+  faculty      Faculty       @relation(fields: [facultyId], references: [id], onDelete: Cascade) // FK relation
+  createdAt    DateTime      @default(now())
+  users        User[]
+  scholarships Scholarship[]
+  posts        LecturePost[]
+}
+
+model User {
+  id             Int           @id @default(autoincrement())
+  email          String        @unique
+  passwordHash   String
+  emailVerified  Boolean       @default(false)
+  firstName      String
+  lastName       String
+  role           Role          @default(STUDENT)
+  placeOfBirth   String?
+  avatarUrl      String?
+  studyProgramId Int
+  studyProgram   StudyProgram  @relation(fields: [studyProgramId], references: [id])
+  createdAt      DateTime      @default(now())
+  posts          LecturePost[]
+  appointments   Appointment[]
+  emailTokens    EmailToken[]
+}
+
+// Content tables for admin
+model Dormitory {
+  id               Int      @id @default(autoincrement())
+  name             String
+  shortDescription String
+  description      String
+  pricePerMonth    Int
+  address          String
+  latitude         Float // dorms position on the map
+  longitude        Float
+  roomTypes        String
+  amenities        String
+  contact          String
+  imageUrl         String
+  applicationUrl   String
+  createdAt        DateTime @default(now())
+}
+
+model StudentGuide {
+  id          Int      @id @default(autoincrement())
+  title       String
+  category    String
+  summary     String
+  content     String
+  officialUrl String
+  imageUrl    String
+  createdAt   DateTime @default(now())
+}
+
+model Scholarship {
+  id               Int            @id @default(autoincrement())
+  name             String
+  provider         String
+  shortDescription String
+  description      String
+  eligibility      String
+  amount           String
+  deadline         DateTime
+  applicationUrl   String
+  openToAll        Boolean        @default(false)
+  programs         StudyProgram[]
+  createdAt        DateTime       @default(now())
+}
+
+model LecturePost {
+  id              Int           @id @default(autoincrement())
+  title           String
+  course          String
+  description     String
+  experience      String
+  skills          String
+  sessionLength   Int
+  pricePerSession Int?
+  ownerId         Int
+  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  studyProgramId  Int
+  studyProgram    StudyProgram  @relation(fields: [studyProgramId], references: [id])
+  createdAt       DateTime      @default(now())
+  appointments    Appointment[]
+}
+
+// Connection between a post (what's being booked) and a student (who books) with two FK's
+model Appointment {
+  id                Int               @id @default(autoincrement())
+  postId            Int
+  post              LecturePost       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  studentId         Int
+  student           User              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  startTime         DateTime
+  endTime           DateTime
+  status            AppointmentStatus @default(PENDING)
+  studentNote       String?
+  ownerMessage      String?
+  proposedStartTime DateTime?
+  createdAt         DateTime          @default(now())
+  rating            Rating?
+}
+
+model Rating {
+  id            Int         @id @default(autoincrement())
+  appointmentId Int         @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  score         Int
+  comment       String?
+  createdAt     DateTime    @default(now())
+}
+
+// Email tokens for verification
+model EmailToken {
+  id        Int            @id @default(autoincrement())
+  token     String         @unique
+  type      EmailTokenType
+  expiresAt DateTime
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
 }
