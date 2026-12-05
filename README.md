@@ -1,12 +1,13 @@
 # Brucos+
 
 Everything a student in Sarajevo needs in one place: dormitories, student life guides,
-scholarships and peer tutoring. Course project, demo runs locally.
+scholarships and peer tutoring. CS412 course project; the demo runs locally.
 
-## Requirements
-Node.js 20+, PostgreSQL 15+, Git. Full step-by-step instructions: **`docs/setup-guide.md`**.
+**Stack:** React 19 + TypeScript + Vite + React Router + Bootstrap 5 · Node + Express 5 +
+TypeScript (tsx) · PostgreSQL + Prisma 6
 
 ## Quick start
+Requires Node.js 20+, PostgreSQL, Git. Full step-by-step instructions: **`docs/setup-guide.md`**.
 ```bash
 # Backend (terminal 1)
 cd server
@@ -18,26 +19,25 @@ npm run dev                   # http://localhost:3000
 
 # Frontend (terminal 2)
 cd client
-cp .env.example .env
 npm install
 npm run dev                   # http://localhost:5173
 ```
-
-Reset to a clean demo state at any time: `npx prisma migrate reset` (re-runs the seed).
+Reset to a clean demo state any time (in `server/`): `npx prisma migrate reset`.
 
 ## Demo accounts
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@unsa.ba | value of `SEED_ADMIN_PASSWORD` (default `Admin12345`) |
 
-Student accounts are added to the seed later (NFR-06).
+Student accounts will be added to the seed with the auth features (NFR-06).
 
 ## Project docs
-- `CLAUDE.md` — project context for Claude Code and conventions for the team
+- `CLAUDE.md` — one-page project context (for Claude Code and for us)
 - `docs/requirements.md` — requirements with IDs
+- `docs/how-it-works.md` — how the code fits together + recipes for new features
 - `docs/decisions.md` — decisions and open questions
+- `docs/setup-guide.md` — install and run, step by step, plus common problems
 - `docs/team-workflow.md` — how we work with Git and Claude
-- `docs/setup-guide.md` — install and run, step by step
 
 ## Credits
-Map style: _<style name>_ by _<author>_, Snazzy Maps.
+Map style: _<style name>_ by _<author>_, Snazzy Maps (to be chosen).
