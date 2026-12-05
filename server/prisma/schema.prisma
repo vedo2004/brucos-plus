@@ -1,9 +1,6 @@
-// Brucos+ database schema (DRAFT — agree on it together on day 1, then run:
-//   npx prisma migrate dev --name init
-// Spec: docs/requirements.md §9
-
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -11,6 +8,7 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// Enums: fixed lists for allowed values
 enum Role {
   STUDENT
   ADMIN
@@ -22,7 +20,6 @@ enum AppointmentStatus {
   DECLINED
   RESCHEDULE_PROPOSED
   CANCELLED
-  // "Completed" is calculated (APPROVED and endTime < now), never stored.
 }
 
 enum EmailTokenType {
@@ -30,10 +27,13 @@ enum EmailTokenType {
   RESET
 }
 
+//
+
+// Table Models
 model University {
   id          Int       @id @default(autoincrement())
   name        String
-  emailDomain String    @unique // e.g. "unsa.ba"; subdomains also accepted (AUTH-02)
+  emailDomain String    @unique
   createdAt   DateTime  @default(now())
   faculties   Faculty[]
 }
@@ -45,7 +45,7 @@ model Faculty {
   latitude     Float
   longitude    Float
   universityId Int
-  university   University     @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  university   University     @relation(fields: [universityId], references: [id], onDelete: Cascade) // FK relation
   createdAt    DateTime       @default(now())
   programs     StudyProgram[]
 }
@@ -54,11 +54,11 @@ model StudyProgram {
   id           Int           @id @default(autoincrement())
   name         String
   facultyId    Int
-  faculty      Faculty       @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  faculty      Faculty       @relation(fields: [facultyId], references: [id], onDelete: Cascade) // FK relation
   createdAt    DateTime      @default(now())
   users        User[]
+  scholarships Scholarship[]
   posts        LecturePost[]
-  scholarships Scholarship[] // many-to-many; Prisma creates the join table
 }
 
 model User {
@@ -75,21 +75,22 @@ model User {
   studyProgram   StudyProgram  @relation(fields: [studyProgramId], references: [id])
   createdAt      DateTime      @default(now())
   posts          LecturePost[]
-  appointments   Appointment[] // as the booking student
+  appointments   Appointment[]
   emailTokens    EmailToken[]
 }
 
+// Content tables for admin
 model Dormitory {
   id               Int      @id @default(autoincrement())
   name             String
   shortDescription String
   description      String
-  pricePerMonth    Int // whole KM
+  pricePerMonth    Int
   address          String
-  latitude         Float
+  latitude         Float // dorms position on the map
   longitude        Float
-  roomTypes        String // plain text, one per line
-  amenities        String // plain text, one per line
+  roomTypes        String
+  amenities        String
   contact          String
   imageUrl         String
   applicationUrl   String
@@ -99,9 +100,9 @@ model Dormitory {
 model StudentGuide {
   id          Int      @id @default(autoincrement())
   title       String
-  category    String // Transport | Internet and phone | Banking | Health | Other
+  category    String
   summary     String
-  content     String // plain text with line breaks
+  content     String
   officialUrl String
   imageUrl    String
   createdAt   DateTime @default(now())
@@ -114,7 +115,7 @@ model Scholarship {
   shortDescription String
   description      String
   eligibility      String
-  amount           String // e.g. "200 KM/month" — free text
+  amount           String
   deadline         DateTime
   applicationUrl   String
   openToAll        Boolean        @default(false)
@@ -129,8 +130,8 @@ model LecturePost {
   description     String
   experience      String
   skills          String
-  sessionLength   Int // minutes: 30, 45, 60, 90 or 120 (validated on server)
-  pricePerSession Int? // whole KM; null = "Free"
+  sessionLength   Int
+  pricePerSession Int?
   ownerId         Int
   owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   studyProgramId  Int
@@ -139,6 +140,7 @@ model LecturePost {
   appointments    Appointment[]
 }
 
+// Connection between a post (what's being booked) and a student (who books) with two FK's
 model Appointment {
   id                Int               @id @default(autoincrement())
   postId            Int
@@ -146,7 +148,7 @@ model Appointment {
   studentId         Int
   student           User              @relation(fields: [studentId], references: [id], onDelete: Cascade)
   startTime         DateTime
-  endTime           DateTime // startTime + post.sessionLength
+  endTime           DateTime
   status            AppointmentStatus @default(PENDING)
   studentNote       String?
   ownerMessage      String?
@@ -157,16 +159,17 @@ model Appointment {
 
 model Rating {
   id            Int         @id @default(autoincrement())
-  appointmentId Int         @unique // one rating per appointment
+  appointmentId Int         @unique
   appointment   Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
-  score         Int // 1–5 (validated on server)
+  score         Int
   comment       String?
   createdAt     DateTime    @default(now())
 }
 
+// Email tokens for verification
 model EmailToken {
   id        Int            @id @default(autoincrement())
-  token     String         @unique // 32 random bytes, hex
+  token     String         @unique
   type      EmailTokenType
   expiresAt DateTime
   userId    Int

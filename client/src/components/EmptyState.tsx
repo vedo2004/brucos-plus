@@ -1,8 +1,8 @@
-// NFR-04: shared empty state, e.g. <EmptyState text="No scholarships for your program yet" />
-type EmptyStateProps = {
+// Example use-case: "No available scholarships for your study program"
+type Props = {
   text: string
 }
 
-export default function EmptyState({ text }: EmptyStateProps) {
+export default function EmptyState({ text }: Props) {
   return <p className="text-muted text-center my-5">{text}</p>
 }

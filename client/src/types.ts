@@ -1,6 +1,4 @@
-// Shared types for data that comes from the backend.
-// Add a type here whenever you start using a new kind of data (Dormitory, Scholarship, ...).
-
+// Types are needed so that frontend knows in which format will backend response come
 export type Role = 'STUDENT' | 'ADMIN'
 
 export type User = {
@@ -12,4 +10,27 @@ export type User = {
   placeOfBirth: string | null
   avatarUrl: string | null
   studyProgramId: number
+}
+
+export type StudyProgram = {
+  id: number
+  name: string
+  facultyId: number
+}
+
+export type Faculty = {
+  id: number
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+  universityId: number
+  programs: StudyProgram[]
+}
+
+export type University = {
+  id: number
+  name: string
+  emailDomain: string
+  faculties: Faculty[]
 }

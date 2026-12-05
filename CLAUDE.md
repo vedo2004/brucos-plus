@@ -4,84 +4,107 @@ Context for Claude Code. Read this first in every session. Keep it short and cur
 detailed specs live in `docs/`.
 
 ## What we are building
-Brucos+ is a course-project web app for students in Sarajevo: dormitories, student life
-guides, scholarships and peer tutoring (instructions/lectures) with appointments and ratings.
-Admins manage content. It runs on our laptops for the demo; it is **not** production software.
+Brucos+ is a course-project web app (CS412 Web Application Development) for students in
+Sarajevo: dormitories, student life guides, scholarships and peer tutoring
+(instructions/lectures) with appointments and ratings. Admins manage content. It runs on our
+laptops for the demo; it is **not** production software.
 
 - Full spec with requirement IDs: `docs/requirements.md` (source: `docs/Requirements.pdf`)
+- How the code fits together, and recipes for new endpoints/pages: `docs/how-it-works.md`
 - Decisions and open questions: `docs/decisions.md`
+- Setup on a new laptop: `docs/setup-guide.md`
 - How the three of us work together: `docs/team-workflow.md`
 
 **Deadlines:** feature freeze **18 Dec 2026** · submission and defense **24 Dec 2026**.
 
 ## Team
-| Person | Area | GitHub |
-|---|---|---|
-| Vedad | _fill in_ | _fill in_ |
-| _Teammate 2_ | _fill in_ | _fill in_ |
-| _Teammate 3_ | _fill in_ | _fill in_ |
+| Person | Area | GitHub | Works with Claude Code how |
+|---|---|---|---|
+| Vedad | _fill in_ | vedo2004 | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
+| _Teammate 2_ | _fill in_ | _fill in_ | _fill in_ |
+| _Teammate 3_ | _fill in_ | _fill in_ | _fill in_ |
 
-## Tech stack (fixed — do not add other libraries without a decision in docs/decisions.md)
-- **Plain JavaScript everywhere. No TypeScript.**
-- Frontend: React + Vite, React Router, `useState`/`useEffect`/React Context (no Redux),
-  `fetch` via one helper `client/src/api.js`, Bootstrap 5 npm package imported once in
-  `main.jsx` with plain class names (no React-Bootstrap).
-- Maps: Google Maps JavaScript API via `@vis.gl/react-google-maps`, one shared Snazzy Maps
-  style. Route = plain Google Maps URL link (no Directions API). Distance = Haversine in
-  `server/src/utils/distance.js`.
-- Dates: `react-calendar`. Calendar export = Google Calendar event link (no OAuth).
-- Backend: Node.js + Express 5 (async errors reach the error handler automatically),
-  PostgreSQL, **Prisma 6** (pinned; not 7), bcrypt (10 rounds), jsonwebtoken (24 h),
-  multer (uploads to `server/uploads/`), Nodemailer + Gmail SMTP, dotenv.
-- Holidays (Should): Calendarific, called **from the server only**.
+## Tech stack (fixed — do not add libraries without a decision in docs/decisions.md)
+- **TypeScript everywhere** (`.tsx` for components, `.ts` otherwise), like the CS412 lectures.
+  TypeScript 7, strict. Code style: single quotes, no semicolons, imports without file
+  extensions (`'./App'`, not `'./App.tsx'`), `import type` for type-only imports.
+- **Frontend** (`client/`): React 19 + Vite 8 (created from the `react-ts` template),
+  **React Router 8 — package `react-router`** (not `react-router-dom`; import everything from
+  `'react-router'`), `useState`/`useEffect`/Context (no Redux), Bootstrap 5 npm package
+  imported once in `main.tsx` with plain class names (no React-Bootstrap), linter: oxlint.
+- **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
+  handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds).
+- **Database**: PostgreSQL + **Prisma 6** (pinned with `@6`; Prisma 7/8 work differently).
+  Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
+  (git-ignored; import from `'./generated/prisma/client'`). Settings in
+  `server/prisma.config.ts` (datasource URL, migrations path, seed command).
+- **Planned, not installed yet:** jsonwebtoken (24 h tokens), multer (uploads to
+  `server/uploads/`), Nodemailer + Gmail SMTP, Google Maps JS API via
+  `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
+  event links, Calendarific (Should, server only). Distance = Haversine in
+  `server/src/utils/distance.ts`.
 
-## Repository layout
+## Repository layout (what exists now)
 ```
-client/                 React + Vite app (dev server :5173)
-  vite.config.js        proxies /api and /uploads to :3000 → no CORS needed
-  src/api.js            the only place that calls fetch: api.get('/dormitories') etc.
-                        (adds /api prefix + Bearer token, throws Error(data.error))
-  src/App.jsx           all routes; ComingSoonPage placeholders get replaced by real pages
-  src/context/AuthContext.jsx   useAuth() → { user, loading, saveLogin, logout, setUser }
-  src/components/       Navbar, ProtectedRoute (adminOnly prop), Loading, ErrorMessage,
-                        EmptyState; later MapView
-  src/pages/<module>/   public, auth, dormitories, life, scholarships, instructions,
-                        appointments, profile, admin
-server/                 Express API (:3000)
-  prisma/schema.prisma  single source of truth for the database
-  prisma/seed.js        demo data (npx prisma db seed) — wipes and refills
-  src/index.js          Express app; mount new route files here
-  src/prisma.js         shared PrismaClient
-  src/routes/<module>.js  health.js, universities.js exist
-  src/middleware/       errors.js (HttpError, errorHandler), auth.js (requireAuth,
-                        signToken), admin.js (requireAdmin); later upload.js (multer)
-  src/utils/            distance.js (Haversine); later email.js, tokens.js, slots.js
-docs/                   requirements, decisions, workflow
+client/                      React app, dev server http://localhost:5173
+  vite.config.ts             proxy: /api and /uploads → :3000 (so no CORS setup)
+  tsconfig.app.json          TS rules for src/ (verbatimModuleSyntax, noUnused*)
+  src/main.tsx               Bootstrap CSS+JS, <BrowserRouter>, <AuthProvider>, <App>
+  src/App.tsx                Navbar + all routes from requirements §10;
+                             unbuilt pages are <ComingSoonPage title reqIds>
+  src/api.ts                 ONLY place that calls fetch: api.get<T>(path), post, put,
+                             patch, delete. Adds /api prefix + Bearer token, throws
+                             ApiError(message, status) using the server's { error }
+  src/types.ts               shared types for backend data: Role, User, University,
+                             Faculty, StudyProgram (add new ones here)
+  src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, logout };
+                             on start calls GET /api/auth/me if a token is saved
+  src/components/            Navbar (shows name/Admin/Log out when logged in),
+                             ProtectedRoute (adminOnly prop), Loading, ErrorMessage,
+                             EmptyState
+  src/pages/                 HomePage (health check + university cards),
+                             ComingSoonPage, NotFoundPage
+server/                      Express API, http://localhost:3000
+  prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
+  prisma/migrations/         20261205..._universities, 20261205..._all_tables
+  prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
+                             1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD)
+  prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
+  src/index.ts               app setup: express.json(), route mounts, notFound, errorHandler
+  src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast)
+  src/prisma.ts              the one shared PrismaClient
+  src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler
+  src/routes/health.ts       GET /api/health → { server, database }
+  src/routes/universities.ts GET /api/universities (public) → universities → faculties →
+                             programs, all sorted by name
+docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
 
 ## Rules Claude must follow in this repo
-1. **Cite requirement IDs.** Every task, branch, commit and PR names the ID it implements
+1. **Respect who writes what.** Check the Team table. For a teammate who writes code by hand,
+   explain and review — don't rewrite or "fix" their files unless they ask.
+2. **Cite requirement IDs.** Every task, branch, commit and PR names the ID it implements
    (e.g. `INS-06`). Add a short comment like `// INS-06` above the main handler.
-2. **Must before Should.** Don't build a *Should* item unless asked; never build anything
+3. **Must before Should.** Don't build a *Should* item unless asked; never build anything
    in "Out of scope" (roommate posts, study materials, Q&A forum, messaging).
-3. **Security is enforced on the server.** Auth middleware on every protected route, admin
-   middleware on admin routes. Hiding a button in React is not security.
-4. **Server re-validates every input** even if the form already did (NFR-02).
-5. **One error format:** `throw new HttpError(409, 'message')` from `middleware/errors.js`;
+4. **Security is enforced on the server.** Auth middleware on every protected route, admin
+   middleware on admin routes. `ProtectedRoute` in React is only UX.
+5. **Server re-validates every input** even if the form already did (NFR-02).
+6. **One error format:** `throw new HttpError(409, 'message')` from `middleware/errors.ts`;
    the error handler sends `{ error: "message" }` (NFR-03). Use 400/401/403/404/409/500.
-6. **Every data page** has loading, error and empty states (NFR-04) and works at phone width
-   with Bootstrap grid (NFR-05).
-7. **Secrets only in `.env`** (never committed). Update the matching `.env.example` when you
+   Prisma `findUnique`/`findFirst` can return null → `if (!x) throw new HttpError(404, ...)`.
+7. **Every data page** has loading, error and empty states (NFR-04) — use `Loading`,
+   `ErrorMessage`, `EmptyState` — and works at phone width with the Bootstrap grid (NFR-05).
+8. **Secrets only in `.env`** (never committed). Update the matching `.env.example` when you
    add a variable.
-8. **Schema changes:** edit `schema.prisma`, run `npx prisma migrate dev --name <what>`,
-   commit the migration, and update `prisma/seed.js` if needed. Tell teammates in the PR.
-9. **API contract:** the endpoint list in `docs/requirements.md` §10 is the contract between
-   frontend and backend. If you change a path or response shape, update that section in the
-   same PR.
-10. **Keep it explainable.** We must defend every line at the exam. Prefer simple, readable
+9. **Schema changes:** edit `schema.prisma`, run `npx prisma migrate dev --name <what>`,
+   commit the migration, update `prisma/seed.ts` if needed. Tell teammates in the PR.
+10. **API contract:** the endpoint list in `docs/requirements.md` §10 is the contract between
+    frontend and backend. If you change a path or response shape, update that section and
+    the matching type in `client/src/types.ts` in the same PR.
+11. **Keep it explainable.** We must defend every line at the exam. Prefer simple, readable
     code over clever code; no new dependencies without recording why in `docs/decisions.md`.
-11. **Record decisions.** When we decide something non-obvious, append it to
-    `docs/decisions.md` (date, decision, reason).
+12. **Record decisions** in `docs/decisions.md` (date, decision, reason).
 
 ## Key domain rules (easy to get wrong)
 - Email domain must match the chosen university, subdomains allowed
@@ -97,35 +120,40 @@ docs/                   requirements, decisions, workflow
   today → +30 days. Server rejects overlaps with the instructor's PENDING/APPROVED
   appointments (overlap = each starts before the other ends) → 409.
 - Can't book your own post. Only the owner approves/declines; only the requester
-  cancels/rates. One rating per appointment.
+  cancels/rates. One rating per appointment (`Rating.appointmentId` is `@unique`).
 - Average rating is per **instructor** (all their posts), calculated not stored, shown as
   `4.3 (12)` or "No ratings yet".
-- Prices are whole KM. Empty post price shows "Free".
+- Prices are whole KM (`Int`). Empty post price (`null`) shows "Free".
 
 ## Commands
+Run backend commands in `server/`, frontend commands in `client/`, git from the repo root.
 ```
 # server (terminal 1)
-cd server
 npm install
-npx prisma migrate dev      # apply migrations (also creates the DB the first time)
-npx prisma db seed          # demo data; admin@unsa.ba / SEED_ADMIN_PASSWORD
-npm run dev                 # http://localhost:3000, restarts on file save
+npx prisma migrate dev      # apply migrations + regenerate the client
+npx prisma db seed          # wipe + demo data
+npm run dev                 # tsx watch → http://localhost:3000
+npm run typecheck           # tsc, no output = OK
 
 # client (terminal 2)
-cd client
 npm install
 npm run dev                 # http://localhost:5173
+npm run build               # type check + production build
+npm run lint                # oxlint (1 known harmless warning in AuthContext.tsx)
 
-# useful
-npx prisma studio           # browse the database in the browser
+# useful (server/)
+npx prisma studio           # browse the database at http://localhost:5555
+npx prisma generate         # regenerate src/generated/prisma after schema changes
 npx prisma migrate reset    # wipe DB, re-run all migrations + seed
 ```
-_Update this section when scripts change._
 
 ## Current status
-_Keep a 3–5 line summary here of what works and what's next. Update it when merging._
-- Phase 0 (4 Dec): repo, docs, schema, client + server skeletons. Home page shows a
-  server/database health check. All routes exist as "coming soon" placeholders.
-  Working endpoints: GET /api/health, GET /api/universities. Seed: 4 universities,
-  faculties, programs, 1 admin.
-- Next: AUTH-01–03 register, AUTH-05 login + /auth/me, AUTH-10 email verification.
+_Keep a 3–5 line summary here. Update it when merging._
+- **6 Dec — foundation done (TypeScript rebuild, branch `fresh-start`).** Client: routing,
+  navbar, protected routes, api helper, AuthContext; every page is a placeholder except Home.
+  Server: Express + error handling; endpoints `GET /api/health`, `GET /api/universities`.
+  Database: all 11 tables migrated, seed with 4 universities + admin.
+- **No auth yet:** no register/login endpoints, no JWT middleware (`/api/auth/me` doesn't
+  exist, so AuthContext just clears any saved token).
+- **Next:** AUTH-01–03 register (backend + page using `/api/universities` dropdowns), then
+  AUTH-05 login + `/auth/me` + `requireAuth`, then AUTH-10 email verification.

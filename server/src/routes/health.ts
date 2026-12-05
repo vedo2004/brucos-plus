@@ -1,10 +1,9 @@
 import { Router } from 'express'
-import prisma from '../prisma.js'
+import prisma from '../prisma'
 
 const router = Router()
 
-// GET /api/health — Phase 0 check that the server and database are up.
-router.get('/', async (req, res) => {
+router.get('/', async (_req, res) => {
   try {
     await prisma.$queryRaw`SELECT 1`
     res.json({ server: 'ok', database: 'ok' })

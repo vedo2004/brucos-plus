@@ -2,40 +2,38 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { api, getToken, setToken } from '../api'
 import type { User } from '../types'
 
-// Holds the logged-in user for the whole app.
-// login/register calls are added in the AUTH tasks; this file gives them a home.
-
-// Everything the context offers to components:
+// Everything the context offers to components
 type AuthContextValue = {
-  user: User | null // null = nobody logged in
+  user: User | null
   loading: boolean
   saveLogin: (token: string, user: User) => void
   logout: () => void
-  setUser: (user: User | null) => void
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
-  const [loading, setLoading] = useState(true)
+type AuthProviderProps = {
+  children: ReactNode
+}
 
-  // On page refresh: if we have a token, ask the server who we are (GET /api/auth/me).
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(null)
+  const [loading, setLoading] = useState(() => getToken() !== null)
+
+  // When the app starts: if a token is saved, ask the backend who it belongs to.
   useEffect(() => {
-    if (!getToken()) {
-      setLoading(false)
-      return
-    }
+    if (!getToken()) return
+
     api
       .get<{ user: User }>('/auth/me')
       .then((data) => setUser(data.user))
-      .catch(() => setToken(null)) // expired or invalid token
+      .catch(() => setToken(null))
       .finally(() => setLoading(false))
   }, [])
 
-  function saveLogin(token: string, userData: User) {
+  function saveLogin(token: string, newUser: User) {
     setToken(token)
-    setUser(userData)
+    setUser(newUser)
   }
 
   function logout() {
@@ -44,14 +42,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, saveLogin, logout, setUser }}>
+    <AuthContext.Provider value={{ user, loading, saveLogin, logout }}>
       {children}
     </AuthContext.Provider>
   )
 }
 
-export function useAuth() {
+export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth must be used inside <AuthProvider>')
+  if (!context) {
+    throw new Error('useAuth must be used inside <AuthProvider>')
+  }
   return context
 }

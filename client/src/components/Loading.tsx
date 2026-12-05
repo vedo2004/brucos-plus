@@ -1,4 +1,3 @@
-// NFR-04: shared loading state
 export default function Loading() {
   return (
     <div className="d-flex justify-content-center my-5">

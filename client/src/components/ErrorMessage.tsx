@@ -1,9 +1,8 @@
-// NFR-04: shared error state
-type ErrorMessageProps = {
+type Props = {
   message: string | null
 }
 
-export default function ErrorMessage({ message }: ErrorMessageProps) {
+export default function ErrorMessage({ message }: Props) {
   if (!message) return null
   return <div className="alert alert-danger my-3">{message}</div>
 }

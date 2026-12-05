@@ -1,21 +1,26 @@
 # Setup guide (for each teammate)
 
-One-time setup to run Brucos+ on your computer. About 20–30 minutes.
+One-time setup to run Brucos+ on your computer. About 30 minutes.
+**Run backend commands in `server/`, frontend commands in `client/`.** Check the folder name
+in your terminal prompt before running anything.
 
 ## 1. Install the tools
 | Tool | Mac | Windows | Check |
 |---|---|---|---|
 | Git | `xcode-select --install` | git-scm.com installer | `git --version` |
 | Node.js 20+ (LTS) | nodejs.org installer | nodejs.org installer | `node -v` |
-| PostgreSQL | **Postgres.app** (postgresapp.com) → Initialize | postgresql.org installer (remember the password you set) | Postgres.app shows "Running" / Windows: pgAdmin opens |
-| VS Code | code.visualstudio.com | same | — |
-| Claude Code | `curl -fsSL https://claude.ai/install.sh \| bash` | `irm https://claude.ai/install.ps1 \| iex` (PowerShell) | `claude --version` |
+| PostgreSQL | **Postgres.app** (postgresapp.com) → Initialize | postgresql.org installer (remember the password) | Postgres.app says "Running" |
+| VS Code + **Prisma** extension | code.visualstudio.com | same | — |
+| Claude Code (optional) | `curl -fsSL https://claude.ai/install.sh \| bash` | `irm https://claude.ai/install.ps1 \| iex` | `claude --version` |
+
+If `claude` is "command not found" after installing, open a new terminal window; on Mac, if it
+still fails: `echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc && source ~/.zshrc`.
 
 ## 2. Get the code
 Accept the GitHub invite (check your email), then:
 ```bash
 cd ~                      # or wherever you keep projects
-git clone https://github.com/<owner>/brucos-plus.git
+git clone https://github.com/vedo2004/brucos-plus.git
 cd brucos-plus
 ```
 
@@ -26,30 +31,31 @@ cp .env.example .env      # Windows PowerShell: copy .env.example .env
 ```
 Open `server/.env` and set:
 - `DATABASE_URL`
-  - Mac + Postgres.app: `postgresql://YOUR_MAC_USERNAME@localhost:5432/brucos` (find the name with `whoami`)
+  - Mac + Postgres.app: `postgresql://YOUR_MAC_USERNAME@localhost:5432/brucos` (`whoami`
+    prints the username). If Postgres.app says port 5432 is in use, another PostgreSQL is
+    running: set Postgres.app to port 5433 (Server Settings) and use `:5433` here.
   - Windows: `postgresql://postgres:YOUR_PASSWORD@localhost:5432/brucos`
 - `JWT_SECRET`: any long random string (`openssl rand -hex 32` on Mac)
-- Shared secrets (Gmail app password, API keys): ask in the team chat. Never commit them.
+- Other shared secrets (later: Gmail app password, API keys): ask in the team chat.
 
 ```bash
 npm install
-npx prisma migrate dev    # creates the database and tables
-npx prisma db seed        # demo data
-npm run dev               # leave this running
+npx prisma migrate dev    # creates the "brucos" database + tables, generates the client
+npx prisma db seed        # prints "Seed finished: { universities: 4, ... }"
+npm run dev               # "Brucos+ server running on http://localhost:3000" — leave running
 ```
-You should see `Brucos+ server running on http://localhost:3000`.
+Check: http://localhost:3000/api/universities shows JSON.
 
 ## 4. Frontend (new terminal tab)
 ```bash
 cd client
-cp .env.example .env
 npm install
 npm run dev
 ```
-Open http://localhost:5173. The home page should show a green
-**"Server and database are connected."**
+Open http://localhost:5173. You should see a green **"Server and database are connected."**
+and four university cards.
 
-## 5. Claude Code
+## 5. Claude Code (optional)
 In the repo root, run `claude`. It reads `CLAUDE.md` automatically. Try:
 > Summarize the project status and tell me which Must requirements in my area are not done yet.
 
@@ -63,8 +69,13 @@ cd ../client && npm install
 | Problem | Fix |
 |---|---|
 | Red "Can't reach the server" on the home page | The server terminal isn't running or crashed; read its error |
-| Yellow "can't reach the database" | Postgres not running, or wrong `DATABASE_URL` |
-| `P1001: Can't reach database server` | Start Postgres.app / the PostgreSQL service |
-| `P1000: Authentication failed` | Wrong user/password in `DATABASE_URL` |
-| `EADDRINUSE :3000` | Server already running in another terminal; close it |
-| `claude: command not found` | Open a new terminal window after installing |
+| Yellow "database is not reachable" | Postgres not running, or wrong `DATABASE_URL` |
+| `Missing JWT_SECRET in server/.env` | Set it in `server/.env` |
+| `P1001: Can't reach database server` | Start Postgres.app; check the port in `DATABASE_URL` |
+| `P1000` / `P1010` access denied, or database "mydb" | Wrong `DATABASE_URL`, or you ran a prisma command outside `server/` |
+| Prisma message mentions Prisma 7/8 commands (`contract emit`…) | You're not in `server/` or ran `npm install` elsewhere; `cd server && npm install`, `npx prisma --version` must say 6.x |
+| "Drift detected … reset the public schema" | Your DB has tables from an old version: `npx prisma migrate reset` (deletes local data), then `npx prisma db seed` |
+| `Cannot find module './generated/prisma/client'` | `npx prisma generate`; then in VS Code: Cmd+Shift+P → "TypeScript: Restart TS Server" |
+| `npm error Missing script: "dev"` / `"build"` | You're in the repo root; `cd server` or `cd client` |
+| `ENOENT … uv_cwd` | The terminal is inside a folder that was deleted/recreated; `cd` into the path again |
+| `EADDRINUSE :3000` | The server is already running in another tab; close it |
