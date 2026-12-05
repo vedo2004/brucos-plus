@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router'
+import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
 import ComingSoonPage from './pages/ComingSoonPage'
@@ -20,38 +21,40 @@ export default function App() {
           <Route path="/reset-password" element={<ComingSoonPage title="Reset password" reqIds="AUTH-13" />} />
 
           {/* Dormitories */}
-          <Route path="/dormitories" element={<ComingSoonPage title="Dormitories" reqIds="DORM-01" />} />
-          <Route path="/dormitories/:id" element={<ComingSoonPage title="Dormitory details" reqIds="DORM-02" />} />
+          <Route path="/dormitories" element={<ProtectedRoute><ComingSoonPage title="Dormitories" reqIds="DORM-01" /></ProtectedRoute>} />
+          <Route path="/dormitories/:id" element={<ProtectedRoute><ComingSoonPage title="Dormitory details" reqIds="DORM-02" /></ProtectedRoute>} />
 
           {/* Student life */}
-          <Route path="/student-life" element={<ComingSoonPage title="Student life" reqIds="LIFE-01" />} />
-          <Route path="/student-life/:id" element={<ComingSoonPage title="Guide" reqIds="LIFE-02" />} />
+          <Route path="/student-life" element={<ProtectedRoute><ComingSoonPage title="Student life" reqIds="LIFE-01" /></ProtectedRoute>} />
+          <Route path="/student-life/:id" element={<ProtectedRoute><ComingSoonPage title="Guide" reqIds="LIFE-02" /></ProtectedRoute>} />
 
           {/* Scholarships */}
-          <Route path="/scholarships" element={<ComingSoonPage title="Scholarships" reqIds="SCH-01" />} />
-          <Route path="/scholarships/:id" element={<ComingSoonPage title="Scholarship details" reqIds="SCH-03" />} />
+          <Route path="/scholarships" element={<ProtectedRoute><ComingSoonPage title="Scholarships" reqIds="SCH-01" /></ProtectedRoute>} />
+          <Route path="/scholarships/:id" element={<ProtectedRoute><ComingSoonPage title="Scholarship details" reqIds="SCH-03" /></ProtectedRoute>} />
 
           {/* Instructions */}
-          <Route path="/instructions" element={<ComingSoonPage title="Instructions" reqIds="INS-03" />} />
-          <Route path="/instructions/new" element={<ComingSoonPage title="New post" reqIds="INS-01" />} />
-          <Route path="/instructions/:id" element={<ComingSoonPage title="Post details" reqIds="INS-05" />} />
-          <Route path="/instructions/:id/edit" element={<ComingSoonPage title="Edit post" reqIds="INS-02" />} />
-          <Route path="/instructions/:id/book" element={<ComingSoonPage title="Book appointment" reqIds="INS-06" />} />
+          <Route path="/instructions" element={<ProtectedRoute><ComingSoonPage title="Instructions" reqIds="INS-03" /></ProtectedRoute>} />
+          <Route path="/instructions/new" element={<ProtectedRoute><ComingSoonPage title="New post" reqIds="INS-01" /></ProtectedRoute>} />
+          <Route path="/instructions/:id" element={<ProtectedRoute><ComingSoonPage title="Post details" reqIds="INS-05" /></ProtectedRoute>} />
+          <Route path="/instructions/:id/edit" element={<ProtectedRoute><ComingSoonPage title="Edit post" reqIds="INS-02" /></ProtectedRoute>} />
+          <Route path="/instructions/:id/book" element={<ProtectedRoute><ComingSoonPage title="Book appointment" reqIds="INS-06" /></ProtectedRoute>} />
 
           {/* Appointments and profile */}
-          <Route path="/appointments" element={<ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" />} />
-          <Route path="/profile" element={<ComingSoonPage title="Profile" reqIds="AUTH-08" />} />
-          <Route path="/welcome/photo" element={<ComingSoonPage title="Add a profile picture" reqIds="AUTH-04" />} />
+          <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ComingSoonPage title="Profile" reqIds="AUTH-08" /></ProtectedRoute>} />
+          <Route path="/welcome/photo" element={<ProtectedRoute><ComingSoonPage title="Add a profile picture" reqIds="AUTH-04" /></ProtectedRoute>} />
 
           {/* Admin */}
-          <Route path="/admin" element={<ComingSoonPage title="Admin" reqIds="ADM-02" />} />
-          <Route path="/admin/dormitories" element={<ComingSoonPage title="Manage dormitories" reqIds="ADM-03" />} />
-          <Route path="/admin/guides" element={<ComingSoonPage title="Manage guides" reqIds="ADM-04" />} />
-          <Route path="/admin/scholarships" element={<ComingSoonPage title="Manage scholarships" reqIds="ADM-05" />} />
-          <Route path="/admin/users" element={<ComingSoonPage title="Manage users" reqIds="ADM-06" />} />
+          <Route path="/admin" element={<ProtectedRoute adminOnly><ComingSoonPage title="Admin" reqIds="ADM-02" /></ProtectedRoute>} />
+          <Route path="/admin/dormitories" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage dormitories" reqIds="ADM-03" /></ProtectedRoute>} />
+          <Route path="/admin/guides" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage guides" reqIds="ADM-04" /></ProtectedRoute>} />
+          <Route path="/admin/scholarships" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage scholarships" reqIds="ADM-05" /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage users" reqIds="ADM-06" /></ProtectedRoute>} />
 
           {/* Anything else */}
           <Route path="*" element={<NotFoundPage />} />
+
+          
         </Routes>
       </main>
     </>

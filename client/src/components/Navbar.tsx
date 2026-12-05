@@ -1,6 +1,17 @@
-import {Link, NavLink} from 'react-router'
+import { Link, NavLink, useNavigate } from 'react-router'
+import { useAuth } from '../context/AuthContext'
+
+
 
 export default function Navbar(){
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  function handleLogout() {
+    logout()
+    navigate('/login')
+  }
+
     return (
     <nav className="navbar navbar-expand-md navbar-dark bg-primary">
       <div className="container">
@@ -34,13 +45,33 @@ export default function Navbar(){
             </li>
           </ul>
 
-          <ul className="navbar-nav">
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/login">Log in</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/register">Register</NavLink>
-            </li>
+            <ul className="navbar-nav">
+            {user ? (
+              <>
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/profile">{user.firstName}</NavLink>
+                </li>
+                {user.role === 'ADMIN' && (
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/admin">Admin</NavLink>
+                  </li>
+                )}
+                <li className="nav-item">
+                  <button className="btn btn-outline-light btn-sm ms-md-2" onClick={handleLogout}>
+                    Log out
+                  </button>
+                </li>
+              </>
+            ) : (
+              <>
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/login">Log in</NavLink>
+                </li>
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/register">Register</NavLink>
+                </li>
+              </>
+            )}
           </ul>
         </div>
       </div>
