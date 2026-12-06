@@ -4,6 +4,8 @@ import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import NotFoundPage from './pages/NotFoundPage'
+import RegisterPage from './pages/auth/RegisterPage'
+import CheckEmailPage from './pages/auth/CheckEmailPage'
 
 export default function App() {
   return (
@@ -14,8 +16,8 @@ export default function App() {
           {/* Public */}
           <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<ComingSoonPage title="Log in" reqIds="AUTH-05" />} />
-          <Route path="/register" element={<ComingSoonPage title="Register" reqIds="AUTH-01" />} />
-          <Route path="/check-email" element={<ComingSoonPage title="Check your inbox" reqIds="AUTH-10" />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/check-email" element={<CheckEmailPage />} />
           <Route path="/verify-email" element={<ComingSoonPage title="Verify email" reqIds="AUTH-10" />} />
           <Route path="/forgot-password" element={<ComingSoonPage title="Forgot password" reqIds="AUTH-12" />} />
           <Route path="/reset-password" element={<ComingSoonPage title="Reset password" reqIds="AUTH-13" />} />
