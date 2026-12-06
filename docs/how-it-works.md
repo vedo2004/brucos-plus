@@ -21,8 +21,9 @@ Browser (React, :5173)          Vite dev server             Express (:3000)     
   then one `app.use('/api/<module>', <module>Routes)` per module, then `notFound` (404) and
   `errorHandler` **last** — order matters.
 - **Middleware** = a function `(req, res, next)` that runs before a route. It either answers
-  (and stops) or calls `next()`. Later: `requireAuth` (sets `req.user` from the JWT) and
-  `requireAdmin` (403 for students), e.g. `router.post('/', requireAuth, requireAdmin, handler)`.
+  or throws (and stops), or calls `next()`. Express runs them left to right:
+  `router.get('/', requireAuth, handler)`. `requireAuth` exists (sets `req.user` from the
+  JWT); `requireAdmin` (403 for students) is planned for ADM-02.
 - **Errors:** `throw new HttpError(404, 'Dormitory not found')` anywhere in a route. Express 5
   sends it to `errorHandler`, which answers `{ error }`. Any other thrown error is a bug: it's
   logged in the server terminal and the user only sees "Something went wrong" (500).
@@ -58,7 +59,47 @@ Where input comes from: `req.params` (`/:id` in the path — always strings, con
 `Number`), `req.query` (`?programId=3`), `req.body` (JSON sent with POST/PUT/PATCH).
 **Validate all of it on the server** (NFR-02).
 
-## 3. Database (Prisma)
+## 3. Login and protected routes
+```
+LoginPage → POST /api/auth/login { email, password }
+          ← { token, user }  → saveLogin(): token to localStorage, user to AuthContext state
+Every later request: api.ts adds  Authorization: Bearer <token>
+Server: requireAuth verifies the token's signature + expiry → req.user = { id, role }
+Page refresh: AuthContext calls GET /api/auth/me with the saved token → user back in state
+Logout: token removed + user = null (nothing to do on the server)
+```
+- A JWT has three parts: header.payload.signature. The payload (`{ userId, role, exp }`) is
+  readable by anyone — never put secrets in it. The signature (made with `JWT_SECRET`) is
+  what makes it impossible to change `STUDENT` to `ADMIN`.
+- In a protected handler, read the user from `req.user`. TypeScript marks it optional, so
+  narrow first: `if (!req.user) throw new HttpError(401, 'Please log in')`, then use
+  `req.user.id` / `req.user.role`. Never trust a user id sent in the request body.
+- To send a user to the browser, always use `select: publicUserFields`.
+
+### Recipe: a protected endpoint
+```ts
+import { requireAuth } from '../middleware/auth'
+
+// INS-09: my appointments
+router.get('/mine', requireAuth, async (req, res) => {
+  if (!req.user) throw new HttpError(401, 'Please log in')
+  const appointments = await prisma.appointment.findMany({
+    where: { studentId: req.user.id },
+    orderBy: { startTime: 'asc' },
+  })
+  res.json(appointments)
+})
+```
+On the frontend nothing extra is needed: `api.get(...)` already sends the token, and the page
+should be wrapped in `<ProtectedRoute>` in `App.tsx`.
+
+### Validation helpers (server/src/utils/validation.ts)
+`requireString(value, 'Field name')` (400 if missing/empty, returns trimmed text),
+`optionalString(value)` (empty → null), `isValidEmail`, `isStrongPassword` (AUTH-03, also for
+AUTH-09/13), `emailMatchesDomain`. Read input from `const body = req.body ?? {}` so a request
+without a body gives 400, not 500.
+
+## 4. Database (Prisma)
 - `prisma/schema.prisma` describes every table. A **relation** has a real `…Id` column plus a
   `@relation(...)` line on the "belongs to" side, and a list (`Faculty[]`) on the other side.
   `@unique` on a foreign key makes it one-to-one (Rating ↔ Appointment). Lists on both sides
@@ -76,7 +117,7 @@ Where input comes from: `req.params` (`/:id` in the path — always strings, con
 4. Commit the new `prisma/migrations/...` folder. Teammates run `npx prisma migrate dev`
    after pulling.
 
-## 4. Frontend
+## 5. Frontend
 - `main.tsx` wraps the app: `BrowserRouter` (routing) → `AuthProvider` (logged-in user) → `App`.
 - `App.tsx` lists every route. `<Navbar />` is outside `<Routes>`, so it's on every page.
   Protected pages: `<ProtectedRoute>…</ProtectedRoute>`; admin pages: `<ProtectedRoute adminOnly>`.
@@ -88,6 +129,18 @@ Where input comes from: `req.params` (`/:id` in the path — always strings, con
 - `types.ts` holds types for backend data. When a route's response changes, change its type.
 - Styling: Bootstrap classes only (`container`, `row`/`col-md-6`, `card`, `btn btn-primary`,
   `alert alert-danger`, spacing like `py-5`, `mb-3`, `me-2`).
+
+### Forms (see RegisterPage / LoginPage)
+- Controlled inputs: `value={form.x}` + `onChange={handleChange}`; every input's `name` matches
+  a field of the form state, and one handler updates it:
+  `setForm((previous) => ({ ...previous, [name]: value }))`.
+- Submit: `onSubmit={handleSubmit}` on `<form>`, `event.preventDefault()`, then
+  `try { await api.post(...) } catch (err) { setError(err instanceof Error ? err.message : '...') }
+  finally { setSubmitting(false) }`. Disable the button while `submitting`.
+- Lists that depend on other choices (faculties of the selected university) are calculated
+  from state on each render, not stored in state.
+- Browser checks (`required`, `type="email"`, `minLength`) are only for convenience; the
+  server checks everything again.
 
 ### Recipe: a page that loads data (the pattern every list/detail page uses)
 ```tsx
@@ -133,7 +186,7 @@ Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, a
 `types.ts`. Lists need a `key` (use the database `id`). For a detail page, read the id with
 `const { id } = useParams()` from `'react-router'` and use `[id]` as the `useEffect` dependency.
 
-## 5. TypeScript habits in this project
+## 6. TypeScript habits in this project
 - Props: `type Props = { title: string; reqIds?: string }` (`?` = optional).
 - Type-only imports: `import type { User } from '../types'` (required by `verbatimModuleSyntax`).
 - Unused parameter: prefix with `_` (`_req`).

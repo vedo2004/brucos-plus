@@ -33,12 +33,13 @@ laptops for the demo; it is **not** production software.
   `'react-router'`), `useState`/`useEffect`/Context (no Redux), Bootstrap 5 npm package
   imported once in `main.tsx` with plain class names (no React-Bootstrap), linter: oxlint.
 - **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
-  handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds).
+  handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds),
+  jsonwebtoken (JWT, 24 h, payload `{ userId, role }`).
 - **Database**: PostgreSQL + **Prisma 6** (pinned with `@6`; Prisma 7/8 work differently).
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
-- **Planned, not installed yet:** jsonwebtoken (24 h tokens), multer (uploads to
+- **Planned, not installed yet:** multer (uploads to
   `server/uploads/`), Nodemailer + Gmail SMTP, Google Maps JS API via
   `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
   event links, Calendarific (Should, server only). Distance = Haversine in
@@ -64,6 +65,10 @@ client/                      React app, dev server http://localhost:5173
                              EmptyState
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage, NotFoundPage
+  src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
+                             show-password checkbox), CheckEmailPage (reads email from
+                             navigate state), LoginPage (saveLogin → /dormitories;
+                             redirects home if already logged in)
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables
@@ -74,9 +79,17 @@ server/                      Express API, http://localhost:3000
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast)
   src/prisma.ts              the one shared PrismaClient
   src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler
+  src/middleware/auth.ts     signToken(user) → JWT; requireAuth → checks Bearer token,
+                             sets req.user = { id, role } or throws 401
+  src/types/express.d.ts     adds the optional req.user to Express's Request type
+  src/utils/validation.ts    requireString, optionalString, isValidEmail,
+                             isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02)
+  src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
+                             to send (never passwordHash); matches client User type
   src/routes/health.ts       GET /api/health → { server, database }
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
+  src/routes/auth.ts         POST /register, POST /login, GET /me (requireAuth)
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
 
@@ -87,8 +100,10 @@ docs/                        requirements, how-it-works, decisions, setup, workf
    (e.g. `INS-06`). Add a short comment like `// INS-06` above the main handler.
 3. **Must before Should.** Don't build a *Should* item unless asked; never build anything
    in "Out of scope" (roommate posts, study materials, Q&A forum, messaging).
-4. **Security is enforced on the server.** Auth middleware on every protected route, admin
-   middleware on admin routes. `ProtectedRoute` in React is only UX.
+4. **Security is enforced on the server.** `requireAuth` on every protected route
+   (`router.get('/', requireAuth, handler)`), admin middleware on admin routes (not written
+   yet — ADM-02). `ProtectedRoute` in React is only UX. Never send `passwordHash`: use
+   `select: publicUserFields`.
 5. **Server re-validates every input** even if the form already did (NFR-02).
 6. **One error format:** `throw new HttpError(409, 'message')` from `middleware/errors.ts`;
    the error handler sends `{ error: "message" }` (NFR-03). Use 400/401/403/404/409/500.
@@ -148,12 +163,24 @@ npx prisma migrate reset    # wipe DB, re-run all migrations + seed
 ```
 
 ## Current status
-_Keep a 3–5 line summary here. Update it when merging._
-- **6 Dec — foundation done (TypeScript rebuild, branch `fresh-start`).** Client: routing,
-  navbar, protected routes, api helper, AuthContext; every page is a placeholder except Home.
-  Server: Express + error handling; endpoints `GET /api/health`, `GET /api/universities`.
-  Database: all 11 tables migrated, seed with 4 universities + admin.
-- **No auth yet:** no register/login endpoints, no JWT middleware (`/api/auth/me` doesn't
-  exist, so AuthContext just clears any saved token).
-- **Next:** AUTH-01–03 register (backend + page using `/api/universities` dropdowns), then
-  AUTH-05 login + `/auth/me` + `requireAuth`, then AUTH-10 email verification.
+_Keep this short. Update it when merging._
+
+**Done (merged to `main`):**
+- Foundation (5–6 Dec): TypeScript client + server, Prisma with all 11 tables, seed
+  (4 universities, 9 faculties, 16 programs, admin `admin@unsa.ba` / `SEED_ADMIN_PASSWORD`).
+- AUTH-01, AUTH-02, AUTH-03 register: `POST /api/auth/register` + RegisterPage + CheckEmailPage.
+  New users are created with `emailVerified: false`. The "check your inbox" page shows, but
+  **no email is sent yet** (AUTH-10).
+- AUTH-05 login, AUTH-06 logout, AUTH-07 protected pages: `POST /api/auth/login` (JWT),
+  `GET /api/auth/me`, `requireAuth`, LoginPage. Login survives a page refresh.
+
+**Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
+AUTH-10–13 (email verification, resend, forgot/reset password), all of ADM-*, DORM-*,
+LIFE-*, SCH-*, INS-*.
+
+**Testing tip until AUTH-10:** a newly registered student can't log in (403 "Please verify your
+email first"). Set `emailVerified` to true for them in Prisma Studio.
+
+**Next:** ADM-02 `requireAdmin` middleware, then AUTH-10/11 email verification with
+Nodemailer (needs the team Gmail + app password — open question in decisions.md).
+Other modules can start now: protect their routes with `requireAuth`.

@@ -71,6 +71,32 @@ decision written here won't be "forgotten" in a teammate's session.
   reload of that one file).
 - 2026-12-05 — Code style: single quotes, no semicolons, imports without file extensions.
   Prisma-generated files (`prisma.config.ts`) keep Prisma's own style.
+- 2026-12-06 — Register derives the university from the chosen study program
+  (program → faculty → university) and ignores any university sent by the browser. Reason:
+  the domain check (AUTH-02) can't be tricked by sending a mismatched university.
+- 2026-12-06 — Emails are stored lowercase (register and login both lowercase the input).
+  Reason: `Ana@UNSA.ba` and `ana@unsa.ba` are the same mailbox; keeps the unique check and
+  login consistent.
+- 2026-12-06 — Email domain check accepts the exact domain or a subdomain (`etf.unsa.ba`), and
+  requires the dot before the domain so `fakeunsa.ba` is rejected.
+- 2026-12-06 — The email regex is only a basic format check (`text@text.text`, no spaces);
+  real proof the address exists is the verification link (AUTH-10).
+- 2026-12-06 — Passwords are not trimmed (spaces can be part of a password); other text
+  fields are trimmed. Password confirmation is checked only in the form.
+- 2026-12-06 — Login checks the password before `emailVerified` and uses one message,
+  "Invalid email or password", for unknown email and wrong password. Unverified → 403.
+  Reason: never reveal whether an account exists (AUTH-05).
+- 2026-12-06 — JWT payload is only `{ userId, role }` (readable by anyone holding the token —
+  no secrets), signed with `JWT_SECRET`, expires in 24 h. No token storage on the server.
+- 2026-12-06 — The client keeps the token in localStorage (`brucos_token`); `api.ts` sends it as
+  `Authorization: Bearer …`. Accepted for a local course project.
+- 2026-12-06 — `GET /api/auth/me` re-reads the user from the database (not just the token), so
+  deleted users are logged out and name/picture changes show after refresh.
+- 2026-12-06 — `publicUserFields` (server/src/utils/users.ts) is the one list of user fields
+  that may be sent to the browser. Login queries the user twice (once with the hash to
+  compare, once with `select`) — simplest way to never return `passwordHash`.
+- 2026-12-06 — After login the app goes to `/dormitories` (temporary; AUTH-04's
+  "add a profile picture" step after the first login will change this).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
