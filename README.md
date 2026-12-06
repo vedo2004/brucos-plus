@@ -29,7 +29,9 @@ Reset to a clean demo state any time (in `server/`): `npx prisma migrate reset`.
 |---|---|---|
 | Admin | admin@unsa.ba | value of `SEED_ADMIN_PASSWORD` (default `Admin12345`) |
 
-Student accounts will be added to the seed with the auth features (NFR-06).
+Student accounts will be added to the seed later (NFR-06). Until email verification (AUTH-10)
+exists, a student you register yourself must be verified by hand in Prisma Studio
+(`emailVerified` → true) before they can log in.
 
 ## Project docs
 - `CLAUDE.md` — one-page project context (for Claude Code and for us)

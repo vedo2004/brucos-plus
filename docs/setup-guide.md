@@ -79,3 +79,6 @@ cd ../client && npm install
 | `npm error Missing script: "dev"` / `"build"` | You're in the repo root; `cd server` or `cd client` |
 | `ENOENT … uv_cwd` | The terminal is inside a folder that was deleted/recreated; `cd` into the path again |
 | `EADDRINUSE :3000` | The server is already running in another tab; close it |
+| "Cannot GET /" | You opened http://localhost:3000 (the API). The app is at http://localhost:5173 |
+| Login says "Please verify your email first" | Email verification isn't built yet (AUTH-10): Prisma Studio → User → set `emailVerified` to true |
+| Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |
