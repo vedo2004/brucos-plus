@@ -11,6 +11,8 @@ import {
   optionalString,
   requireString,
 } from '../utils/validation'
+import { requireAuth, signToken } from '../middleware/auth'
+import { publicUserFields } from '../utils/users'
 
 const router = Router()
 
@@ -74,6 +76,52 @@ router.post('/register', async(req, res) => {
         message: 'Account created. Please check your inbox to verify your email.',
         user,
     })
+})
+
+// AUTH-05: log in with email and password, get a token
+router.post('/login', async (req, res) => {
+  const body = req.body ?? {}
+  const email = requireString(body.email, 'Email').toLowerCase()
+  const password = body.password
+  if (typeof password !== 'string' || password === '') {
+    throw new HttpError(400, 'Password is required')
+  }
+
+  const user = await prisma.user.findUnique({ where: { email } })
+  const passwordCorrect = user !== null && (await bcrypt.compare(password, user.passwordHash))
+  if (!user || !passwordCorrect) {
+    throw new HttpError(401, 'Invalid email or password')
+  }
+
+  if (!user.emailVerified) {
+    throw new HttpError(403, 'Please verify your email first')
+  }
+
+  const token = signToken(user) // creates token
+  // query again to get only safe fields (not to get hash)
+  const publicUser = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: publicUserFields,
+  })
+
+  res.json({ token, user: publicUser })
+})
+
+// Who am I? Used by the frontend after a page refresh.
+router.get('/me', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: publicUserFields,
+  })
+  if (!user) { // check database since user may be deleted by admin but its token is still active
+    throw new HttpError(401, 'Please log in')
+  }
+
+  res.json({ user })
 })
 
 export default router
