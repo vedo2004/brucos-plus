@@ -21,7 +21,7 @@ laptops for the demo; it is **not** production software.
 | Person | Area | GitHub | Works with Claude Code how |
 |---|---|---|---|
 | Vedad | _fill in_ | vedo2004 | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
-| _Teammate 2_ | _fill in_ | _fill in_ | _fill in_ |
+| Husein | Student life and Dormitories | huseinjasic | Claude explains and generates code, I review and approve code. |
 | _Teammate 3_ | _fill in_ | _fill in_ | _fill in_ |
 
 ## Tech stack (fixed — do not add libraries without a decision in docs/decisions.md)
