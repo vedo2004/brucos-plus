@@ -1,3 +1,5 @@
+import PageHeader from "../components/PageHeader" 
+
 type Props = {
     title: string
     reqIds?: string
@@ -6,10 +8,7 @@ type Props = {
 export default function ComingSoonPage({title, reqIds}: Props){
     return(
         <div className="containter py-5">
-            <h1 className="h3">{title}</h1>
-            <p className="text-muted">
-                Not built yet{reqIds && <span> ({reqIds})</span>}.
-            </p>
+            <PageHeader title={title} subtitle={`Not built yet${reqIds ? ` (${reqIds})` : ''}`} />
         </div>
     )
 }

@@ -7,10 +7,12 @@ import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import CheckEmailPage from './pages/auth/CheckEmailPage'
 import LoginPage from './pages/auth/LoginPage'
+import AnimatedBackground from './components/AnimatedBackground'
 
 export default function App() {
   return (
     <>
+      <AnimatedBackground />
       <Navbar />
       <main>
         <Routes>

@@ -1,0 +1,241 @@
+/* ---------- Light mode ---------- */
+:root,
+[data-bs-theme='light'] {
+  /* our own names, used by our own classes below */
+  --brucos-bg: #f8fafc;
+  --brucos-glass: rgba(255, 255, 255, 0.5);
+  --brucos-glass-border: rgba(30, 58, 138, 0.12);
+  --brucos-primary: #1e3a8a;
+  --brucos-primary-rgb: 30, 58, 138;
+  --brucos-accent: #f59e0b;
+  --brucos-text: #1e293b;
+  --brucos-muted: #64748b;
+  --brucos-on-primary: #ffffff;
+  --brucos-on-accent: #1e293b;
+  --brucos-glass-shine: rgba(255, 255, 255, 0.45);
+  --brucos-glass-edge: rgba(255, 255, 255, 0.95);
+  --brucos-shadow: rgba(30, 58, 138, 0.12);
+  --brucos-glow-blue: rgba(30, 58, 138, 0.32);
+  --brucos-glow-sky: rgba(59, 130, 246, 0.22);
+  --brucos-glow-gold: rgba(245, 158, 11, 0.3);
+
+  /* Bootstrap's own variables, pointed at our colors */
+  --bs-body-bg: var(--brucos-bg);
+  --bs-body-color: var(--brucos-text);
+  --bs-secondary-color: var(--brucos-muted);
+  --bs-border-color: var(--brucos-glass-border);
+  --bs-primary: var(--brucos-primary);
+  --bs-primary-rgb: var(--brucos-primary-rgb);
+  --bs-link-color-rgb: var(--brucos-primary-rgb);
+  --bs-link-hover-color-rgb: var(--brucos-primary-rgb);
+  --bs-emphasis-color: var(--brucos-text);
+}
+
+/* ---------- Dark mode ---------- */
+[data-bs-theme='dark'] {
+  --brucos-bg: #0b1120;
+  --brucos-glass: rgba(15, 23, 42, 0.55);
+  --brucos-glass-border: rgba(255, 255, 255, 0.12);
+  --brucos-primary: #3b82f6;
+  --brucos-primary-rgb: 59, 130, 246;
+  --brucos-accent: #fbbf24;
+  --brucos-text: #f1f5f9;
+  --brucos-muted: #94a3b8;
+  --brucos-on-primary: #0b1120;
+  --brucos-on-accent: #0b1120;
+  --brucos-glass-shine: rgba(255, 255, 255, 0.07);
+  --brucos-glass-edge: rgba(255, 255, 255, 0.14);
+  --brucos-shadow: rgba(0, 0, 0, 0.45);
+  --brucos-glow-blue: rgba(59, 130, 246, 0.3);
+  --brucos-glow-sky: rgba(99, 102, 241, 0.22);
+  --brucos-glow-gold: rgba(251, 191, 36, 0.16);
+
+  --bs-body-bg: var(--brucos-bg);
+  --bs-body-color: var(--brucos-text);
+  --bs-secondary-color: var(--brucos-muted);
+  --bs-border-color: var(--brucos-glass-border);
+  --bs-primary: var(--brucos-primary);
+  --bs-primary-rgb: var(--brucos-primary-rgb);
+  --bs-link-color-rgb: var(--brucos-primary-rgb);
+  --bs-link-hover-color-rgb: var(--brucos-primary-rgb);
+  --bs-emphasis-color: var(--brucos-text);
+}
+
+/* ---------- Page ---------- */
+body {
+  font-family: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  background-color: var(--brucos-bg);
+}
+
+/* ---------- Animated background ---------- */
+.bg-clouds {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cloud {
+  position: absolute;
+  width: 45rem;
+  height: 36rem;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.cloud-blue {
+  top: 5%;
+  left: 5%;
+  background: radial-gradient(closest-side, var(--brucos-glow-blue), transparent);
+  animation: float-blue 26s ease-in-out infinite alternate;
+}
+
+.cloud-gold {
+  top: 30%;
+  right: 0%;
+  background: radial-gradient(closest-side, var(--brucos-glow-gold), transparent);
+  animation: float-gold 32s ease-in-out infinite alternate;
+}
+
+.cloud-sky {
+  bottom: -15%;
+  left: 25%;
+  width: 55rem;
+  background: radial-gradient(closest-side, var(--brucos-glow-sky), transparent);
+  animation: float-sky 38s ease-in-out infinite alternate;
+}
+
+@keyframes float-blue {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(25vw, 15vh) scale(1.15); }
+  100% { transform: translate(10vw, 35vh) scale(0.9); }
+}
+
+@keyframes float-gold {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-30vw, -20vh) scale(0.85); }
+  100% { transform: translate(-15vw, 15vh) scale(1.1); }
+}
+
+@keyframes float-sky {
+  0% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-20vw, -30vh) scale(1.2); }
+  100% { transform: translate(20vw, -10vh) scale(0.95); }
+}
+
+/* People who turn on "Reduce motion" in their system settings get still clouds */
+@media (prefers-reduced-motion: reduce) {
+  .cloud {
+    animation: none;
+  }
+}
+
+/* ---------- Glass surfaces ---------- */
+.glass,
+.card {
+  /* a soft sheen from the top-left corner, over the see-through glass color */
+  background:
+    linear-gradient(135deg, var(--brucos-glass-shine), transparent 50%),
+    var(--brucos-glass);
+  border: 1px solid var(--brucos-glass-border);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  /* a bright line along the top edge + a soft shadow under the card */
+  box-shadow:
+    inset 0 1px 0 var(--brucos-glass-edge),
+    0 12px 40px var(--brucos-shadow);
+}
+
+.card {
+  --bs-card-bg: transparent;
+  --bs-card-border-color: var(--brucos-glass-border);
+  border-radius: 1.5rem;
+}
+
+.navbar.glass {
+  border-width: 0 0 1px 0;
+  box-shadow: 0 4px 24px var(--brucos-shadow);
+}
+
+/* ---------- Buttons ---------- */
+.btn-primary {
+  --bs-btn-bg: var(--brucos-primary);
+  --bs-btn-border-color: var(--brucos-primary);
+  --bs-btn-color: var(--brucos-on-primary);
+  --bs-btn-hover-bg: var(--brucos-primary);
+  --bs-btn-hover-border-color: var(--brucos-primary);
+  --bs-btn-hover-color: var(--brucos-on-primary);
+  --bs-btn-active-bg: var(--brucos-primary);
+  --bs-btn-active-border-color: var(--brucos-primary);
+  --bs-btn-active-color: var(--brucos-on-primary);
+  --bs-btn-disabled-bg: var(--brucos-primary);
+  --bs-btn-disabled-border-color: var(--brucos-primary);
+  --bs-btn-disabled-color: var(--brucos-on-primary);
+}
+.btn-primary:hover {
+  filter: brightness(1.1);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brucos-primary);
+  --bs-btn-border-color: var(--brucos-primary);
+  --bs-btn-hover-bg: var(--brucos-primary);
+  --bs-btn-hover-border-color: var(--brucos-primary);
+  --bs-btn-hover-color: var(--brucos-on-primary);
+  --bs-btn-active-bg: var(--brucos-primary);
+  --bs-btn-active-border-color: var(--brucos-primary);
+  --bs-btn-active-color: var(--brucos-on-primary);
+}
+
+/* Accent: always dark text on gold (white on gold is hard to read) */
+.btn-accent {
+  --bs-btn-bg: var(--brucos-accent);
+  --bs-btn-border-color: var(--brucos-accent);
+  --bs-btn-color: var(--brucos-on-accent);
+  --bs-btn-hover-bg: var(--brucos-accent);
+  --bs-btn-hover-border-color: var(--brucos-accent);
+  --bs-btn-hover-color: var(--brucos-on-accent);
+  --bs-btn-active-bg: var(--brucos-accent);
+  --bs-btn-active-border-color: var(--brucos-accent);
+  --bs-btn-active-color: var(--brucos-on-accent);
+}
+.btn-accent:hover {
+  filter: brightness(1.05);
+}
+
+/* ---------- Small helpers ---------- */
+.text-brand {
+  color: var(--brucos-primary);
+}
+
+.text-accent {
+  color: var(--brucos-accent);
+}
+
+.badge-accent {
+  background-color: var(--brucos-accent);
+  color: var(--brucos-on-accent);
+}
+
+/* A short gold line, used under page titles */
+.accent-bar {
+  width: 3rem;
+  height: 0.25rem;
+  border-radius: 1rem;
+  background-color: var(--brucos-accent);
+}
+
+/* ---------- Form fields ---------- */
+.form-control,
+.form-select {
+  background-color: var(--brucos-glass);
+  border-color: var(--brucos-glass-border);
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brucos-primary);
+  box-shadow: 0 0 0 0.2rem rgba(var(--brucos-primary-rgb), 0.2);
+}
+
