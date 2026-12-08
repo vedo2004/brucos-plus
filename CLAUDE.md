@@ -34,8 +34,10 @@ laptops for the demo; it is **not** production software.
   imported once in `main.tsx` with plain class names (no React-Bootstrap), linter: oxlint.
 - **Design**: our own theme on top of Bootstrap in `client/src/index.css` (light + dark mode via
   Bootstrap's `data-bs-theme`, "Liquid Glass" cards/navbar, animated color clouds behind the
-  page). Font: DM Sans (`@fontsource-variable/dm-sans`, imported in `main.tsx`). See
-  "Design rules" below and `docs/how-it-works.md` → Design.
+  page). Fonts: **Oswald** for headings, `.display-*` and the navbar brand, **Manrope** for
+  all other text (`@fontsource-variable/oswald` + `@fontsource-variable/manrope`, imported in
+  `main.tsx`, applied in `index.css`). See "Design rules" below and `docs/how-it-works.md` →
+  Design.
 - **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
   handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds),
   jsonwebtoken (JWT, 24 h, payload `{ userId, role }`).
@@ -54,7 +56,7 @@ laptops for the demo; it is **not** production software.
 client/                      React app, dev server http://localhost:5173
   vite.config.ts             proxy: /api and /uploads → :3000 (so no CORS setup)
   tsconfig.app.json          TS rules for src/ (verbatimModuleSyntax, noUnused*)
-  src/main.tsx               Bootstrap CSS+JS, DM Sans, index.css, applyTheme() before
+  src/main.tsx               Bootstrap CSS+JS, Manrope + Oswald, index.css, applyTheme() before
                              render, <BrowserRouter>, <AuthProvider>, <App>
   src/index.css              THE theme: --brucos-* palette for light and dark, Bootstrap
                              variables pointed at it, .glass/.card, buttons, helpers,
@@ -92,7 +94,8 @@ server/                      Express API, http://localhost:3000
   src/prisma.ts              the one shared PrismaClient
   src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler
   src/middleware/auth.ts     signToken(user) → JWT; requireAuth → checks Bearer token,
-                             sets req.user = { id, role } or throws 401
+                             sets req.user = { id, role } or throws 401; requireAdmin
+                             (ADM-02, after requireAuth) → 403 unless role is ADMIN
   src/types/express.d.ts     adds the optional req.user to Express's Request type
   src/utils/validation.ts    requireString, optionalString, isValidEmail,
                              isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02)
@@ -102,6 +105,8 @@ server/                      Express API, http://localhost:3000
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
   src/routes/auth.ts         POST /register, POST /login, GET /me (requireAuth)
+  src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
+                             every route in it; no routes yet (ADM-06 users go here)
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
 
@@ -113,8 +118,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 3. **Must before Should.** Don't build a *Should* item unless asked; never build anything
    in "Out of scope" (roommate posts, study materials, Q&A forum, messaging).
 4. **Security is enforced on the server.** `requireAuth` on every protected route
-   (`router.get('/', requireAuth, handler)`), admin middleware on admin routes (not written
-   yet — ADM-02). `ProtectedRoute` in React is only UX. Never send `passwordHash`: use
+   (`router.get('/', requireAuth, handler)`), `requireAuth, requireAdmin` on admin routes
+   (`router.post('/', requireAuth, requireAdmin, handler)`). Admin routes under `/api/admin`
+   go in `routes/admin.ts`, which is already guarded as a whole. Never put
+   `router.use(requireAuth, requireAdmin)` in a module file whose GETs students use.
+   `ProtectedRoute` in React is only UX. Never send `passwordHash`: use
    `select: publicUserFields`.
 5. **Server re-validates every input** even if the form already did (NFR-02).
 6. **One error format:** `throw new HttpError(409, 'message')` from `middleware/errors.ts`;
@@ -202,15 +210,23 @@ _Keep this short. Update it when merging._
 - AUTH-05 login, AUTH-06 logout, AUTH-07 protected pages: `POST /api/auth/login` (JWT),
   `GET /api/auth/me`, `requireAuth`, LoginPage. Login survives a page refresh.
 - Design (8 Dec): theme with light/dark toggle, glass cards and navbar, animated background,
-  DM Sans, PageHeader. Register/Login/ComingSoon pages already use it.
+  PageHeader. Register/Login/ComingSoon pages already use it. Fonts: Oswald headings +
+  Manrope text (replaced DM Sans, PR #9).
+- ADM-01: admins exist only from the seed; register never sets `role`, so new users get the
+  schema default `STUDENT`.
+- ADM-02 (PR #10): `requireAdmin` in `middleware/auth.ts` (403 for students) and the guarded
+  `/api/admin` router in `routes/admin.ts`. The React side (`ProtectedRoute adminOnly`, Admin
+  link only for admins) already existed. `/admin` page is still a ComingSoonPage.
+- Fix (PR #11): register's email format check now actually runs (`isValidEmail(email)`;
+  before, the function was never called, so `@unsa.ba` was accepted).
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-AUTH-10–13 (email verification, resend, forgot/reset password), all of ADM-*, DORM-*,
-LIFE-*, SCH-*, INS-*.
+AUTH-10–13 (email verification, resend, forgot/reset password), ADM-03–08, DORM-*,
+LIFE-* (Husein's `LIFE-01-guides` branch is open, not merged), SCH-*, INS-*.
 
 **Testing tip until AUTH-10:** a newly registered student can't log in (403 "Please verify your
 email first"). Set `emailVerified` to true for them in Prisma Studio.
 
-**Next:** ADM-02 `requireAdmin` middleware, then AUTH-10/11 email verification with
-Nodemailer (needs the team Gmail + app password — open question in decisions.md).
-Other modules can start now: protect their routes with `requireAuth`.
+**Next:** AUTH-10/11 email verification with Nodemailer (needs the team Gmail + app
+password — open question in decisions.md). Other modules can start now: protect their routes
+with `requireAuth`, and their admin write routes (ADM-03–05) with `requireAuth, requireAdmin`.

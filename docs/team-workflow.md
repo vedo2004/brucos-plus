@@ -19,6 +19,17 @@ Anything Claude should know in everyone's sessions must be in `CLAUDE.md` or `do
 7. Before the PR, update `CLAUDE.md` "Current status" and `docs/decisions.md` (or ask Claude to).
 8. `git push -u origin AUTH-01-register`, open a PR, a teammate clicks through it and merges,
    then click **Delete branch**.
+9. Clean up your laptop after the merge (from the repo root):
+   ```bash
+   git checkout main
+   git pull
+   git branch -d AUTH-01-register   # -d refuses if the work isn't in main yet; don't force with -D
+   git fetch --prune                # forget branches that were deleted on GitHub
+   ```
+
+Run git commands from the **repo root** (`brucos-plus`): paths like `server/src/...` are
+relative to the folder you're in. Before `git add .`, run `git status` and check that only
+this feature's files are listed.
 
 ## Rules that keep context in sync
 - Long chats lose detail. Start a fresh session per task; rely on files, not chat history.

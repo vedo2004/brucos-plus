@@ -22,8 +22,9 @@ Browser (React, :5173)          Vite dev server             Express (:3000)     
   `errorHandler` **last** — order matters.
 - **Middleware** = a function `(req, res, next)` that runs before a route. It either answers
   or throws (and stops), or calls `next()`. Express runs them left to right:
-  `router.get('/', requireAuth, handler)`. `requireAuth` exists (sets `req.user` from the
-  JWT); `requireAdmin` (403 for students) is planned for ADM-02.
+  `router.get('/', requireAuth, handler)`. `requireAuth` sets `req.user` from the JWT (401
+  without a valid token); `requireAdmin` comes **after** it and answers 403 unless
+  `req.user.role` is `ADMIN` (ADM-02). See "Recipe: an admin-only endpoint" below.
 - **Errors:** `throw new HttpError(404, 'Dormitory not found')` anywhere in a route. Express 5
   sends it to `errorHandler`, which answers `{ error }`. Any other thrown error is a bug: it's
   logged in the server terminal and the user only sees "Something went wrong" (500).
@@ -93,11 +94,50 @@ router.get('/mine', requireAuth, async (req, res) => {
 On the frontend nothing extra is needed: `api.get(...)` already sends the token, and the page
 should be wrapped in `<ProtectedRoute>` in `App.tsx`.
 
+### Recipe: an admin-only endpoint (ADM-02)
+```
+request → requireAuth → requireAdmin → handler
+             ↓ 401         ↓ 403
+       not logged in    student
+```
+Two ways to use it — pick by **where the route lives**:
+
+1. **Under `/api/admin`** (e.g. ADM-06 users): add the route to `src/routes/admin.ts`.
+   That file starts with `router.use(requireAuth, requireAdmin)`, which runs both checks
+   before every route in it, so you don't add anything per route:
+   ```ts
+   // ADM-06
+   router.get('/users', async (req, res) => { ... })
+   ```
+2. **In a module file where students can also read** (e.g. dormitories): put the guards on
+   each admin route only:
+   ```ts
+   router.get('/', requireAuth, handler)                 // students and admins
+   router.post('/', requireAuth, requireAdmin, handler)  // ADM-03: admins only
+   ```
+   Never `router.use(requireAuth, requireAdmin)` in such a file — it would lock students out
+   of the GETs too.
+
+Notes:
+- The role comes from the signed JWT, so no database query is needed, and a student can't
+  change it (editing the token breaks the signature → 401).
+- Order matters: `requireAdmin` before `requireAuth` would see no `req.user` and answer 401.
+- Under `/api/admin`, a path with no route answers 403 to students and 404 to admins (the
+  admin passes both checks, then nothing matches and `notFound` answers).
+- On the frontend: admin pages use `<ProtectedRoute adminOnly>` (sends students home), and
+  the Navbar shows the Admin link only when `user.role === 'ADMIN'`. That's UX only; the
+  server check above is the real protection.
+
 ### Validation helpers (server/src/utils/validation.ts)
 `requireString(value, 'Field name')` (400 if missing/empty, returns trimmed text),
 `optionalString(value)` (empty → null), `isValidEmail`, `isStrongPassword` (AUTH-03, also for
 AUTH-09/13), `emailMatchesDomain`. Read input from `const body = req.body ?? {}` so a request
 without a body gives 400, not 500.
+
+Call the check functions with their argument: `if (!isValidEmail(email))`. Writing
+`if (!isValidEmail)` tests whether the function *exists* (always true), so the check never
+runs — and TypeScript warns about `if (fn)` but **not** about `if (!fn)`. This bug was in
+register until PR #11.
 
 ## 4. Database (Prisma)
 - `prisma/schema.prisma` describes every table. A **relation** has a real `…Id` column plus a
@@ -199,6 +239,9 @@ Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, a
   because Bootstrap's button colors are fixed in its CSS; they set `--bs-btn-*` variables.
   `--brucos-on-primary` / `--brucos-on-accent` are the text colors on top (chosen for contrast:
   dark text on gold; dark text on the bright blue in dark mode).
+- **Fonts:** Oswald (`'Oswald Variable'`) for `h1`–`h6`, `.h1`–`.h6`, `.display-5` and
+  `.navbar-brand`; Manrope (`'Manrope Variable'`) for everything else (`body`). Both come from
+  npm (`@fontsource-variable/...`, imported in `main.tsx`), so no request to Google Fonts.
 - **Glass** (`.glass` and every `.card`): see-through color + `backdrop-filter: blur(24px)
   saturate(180%)` + a sheen gradient + `inset` top-edge highlight + soft shadow, rounded
   `1.5rem`. Glass only looks like glass when something colorful is behind it — that's the job

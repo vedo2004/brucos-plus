@@ -117,7 +117,31 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-08 — Light/dark mode via Bootstrap 5.3's `data-bs-theme` on `<html>`; default follows
   the OS, user choice saved in localStorage.
 - 2026-12-08 — Font: DM Sans (variable, installed from npm via `@fontsource-variable/dm-sans`,
-  so no request to Google Fonts).
+  so no request to Google Fonts). *Replaced the same day by Oswald + Manrope, see below.*
+- 2026-12-08 — Fonts: **Oswald** for headings (`h1`–`h6`, `.display-5`, navbar brand) and
+  **Manrope** for all other text, replacing DM Sans (PR #9). Still installed from npm
+  (`@fontsource-variable/oswald`, `@fontsource-variable/manrope`). Reason: _(Vedad: fill in)_
+- 2026-12-08 — ADM-01 needs no code: the only admin is created by the seed, and register never
+  sets `role`, so every new user gets the schema default `STUDENT`. Register must keep
+  ignoring any `role` sent by the browser.
+- 2026-12-08 — ADM-02: `requireAdmin` reads the role from the JWT (`req.user.role`, set by
+  `requireAuth`) instead of querying the database. Reason: the token is signed, so the role
+  can't be faked (tested: an edited token gets 401), and it needs no extra query. Trade-off: a
+  role change only takes effect at the next login (token lasts 24 h) — fine, because roles
+  never change in our app (admins only from the seed, ADM-01).
+- 2026-12-08 — `requireAdmin` also answers 401 if `req.user` is missing. Reason: TypeScript
+  needs the narrowing (`user` is optional), and a route that lists the middleware in the wrong
+  order fails closed instead of letting the request through.
+- 2026-12-08 — Admin routes: everything under `/api/admin` lives in `routes/admin.ts`, guarded
+  once with `router.use(requireAuth, requireAdmin)`. Admin write routes that live in module
+  files (POST/PUT/DELETE `/dormitories`, `/guides`, `/scholarships`) use
+  `requireAuth, requireAdmin` per route. Reason: one guard can't be forgotten in the admin file;
+  per-route guards keep students' GETs open in mixed files. Accepted side effect: unknown
+  `/api/admin/*` paths answer 403 to students and 404 to admins.
+- 2026-12-08 — Bug fix (PR #11): register had `if (!isValidEmail)` (function never called), so
+  the email format check never ran and `@unsa.ba` / `a b@unsa.ba` were accepted (the domain
+  check only looks after the `@`). Now `isValidEmail(email)`. Lesson: TypeScript warns about
+  `if (fn)` but not `if (!fn)`.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
