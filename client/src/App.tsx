@@ -7,6 +7,7 @@ import NotFoundPage from './pages/NotFoundPage'
 import RegisterPage from './pages/auth/RegisterPage'
 import CheckEmailPage from './pages/auth/CheckEmailPage'
 import LoginPage from './pages/auth/LoginPage'
+import VerifyEmailPage from './pages/auth/VerifyEmailPage'
 import AnimatedBackground from './components/AnimatedBackground'
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/check-email" element={<CheckEmailPage />} />
-          <Route path="/verify-email" element={<ComingSoonPage title="Verify email" reqIds="AUTH-10" />} />
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/forgot-password" element={<ComingSoonPage title="Forgot password" reqIds="AUTH-12" />} />
           <Route path="/reset-password" element={<ComingSoonPage title="Reset password" reqIds="AUTH-13" />} />
 

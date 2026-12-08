@@ -13,8 +13,29 @@ import {
 } from '../utils/validation'
 import { requireAuth, signToken } from '../middleware/auth'
 import { publicUserFields } from '../utils/users'
+import { CLIENT_URL } from '../config'
+import { createEmailToken } from '../utils/emailTokens'
+import { sendEmail } from '../utils/mailer'
 
 const router = Router()
+
+// AUTH-10, AUTH-11: makes a new verification token and emails the link to the user
+async function sendVerificationEmail(user: { id: number; email: string; firstName: string }) {
+  const token = await createEmailToken(user.id, 'VERIFY')
+  const link = `${CLIENT_URL}/verify-email?token=${token}`
+
+  await sendEmail({
+    to: user.email,
+    subject: 'Verify your Brucoš+ account',
+    text: `Hi ${user.firstName},
+
+Welcome to Brucoš+! Please confirm your email address by opening this link:
+
+${link}
+
+The link works for 24 hours. If you didn't create a Brucos+ account, you can ignore this email.`,
+  })
+}
 
 // AUTH-01, AUTH-02, AUTH-03: creating a new student account with post method
 router.post('/register', async(req, res) => {
@@ -72,6 +93,16 @@ router.post('/register', async(req, res) => {
         select: {id: true, email: true, firstName: true, lastName: true}, // make sure only these fields are returned, secrets never leave the server
     })
 
+    // AUTH-10: email the verification link. If sending fails, undo the account so the
+    // student can simply register again (deleting the user also deletes its token).
+    try {
+        await sendVerificationEmail(user)
+    } catch (err) {
+        console.error(err)
+        await prisma.user.delete({ where: { id: user.id } })
+        throw new HttpError(500, 'We could not send the verification email. Please try again.')
+    }
+
     res.status(201).json({
         message: 'Account created. Please check your inbox to verify your email.',
         user,
@@ -105,6 +136,25 @@ router.post('/login', async (req, res) => {
   })
 
   res.json({ token, user: publicUser })
+})
+
+// AUTH-10: the /verify-email page sends the token from the email link
+router.post('/verify-email', async (req, res) => {
+  const body = req.body ?? {}
+  const token = requireString(body.token, 'Token')
+
+  const emailToken = await prisma.emailToken.findUnique({ where: { token } })
+  if (!emailToken || emailToken.type !== 'VERIFY' || emailToken.expiresAt < new Date()) {
+    throw new HttpError(400, 'This verification link is invalid or has expired')
+  }
+
+  // Both or neither: mark the user verified and delete the token (single use)
+  await prisma.$transaction([
+    prisma.user.update({ where: { id: emailToken.userId }, data: { emailVerified: true } }),
+    prisma.emailToken.delete({ where: { id: emailToken.id } }),
+  ])
+
+  res.json({ message: 'Your email is verified. You can now log in.' })
 })
 
 // Who am I? Used by the frontend after a page refresh.
