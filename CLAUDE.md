@@ -40,13 +40,14 @@ laptops for the demo; it is **not** production software.
   Design.
 - **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
   handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds),
-  jsonwebtoken (JWT, 24 h, payload `{ userId, role }`).
+  jsonwebtoken (JWT, 24 h, payload `{ userId, role }`), Nodemailer 10 (Gmail SMTP; ships its
+  own types, no `@types/nodemailer`).
 - **Database**: PostgreSQL + **Prisma 6** (pinned with `@6`; Prisma 7/8 work differently).
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
 - **Planned, not installed yet:** multer (uploads to
-  `server/uploads/`), Nodemailer + Gmail SMTP, Google Maps JS API via
+  `server/uploads/`), Google Maps JS API via
   `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
   event links, Calendarific (Should, server only). Distance = Haversine in
   `server/src/utils/distance.ts`.
@@ -82,7 +83,8 @@ client/                      React app, dev server http://localhost:5173
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (saveLogin → /dormitories;
-                             redirects home if already logged in)
+                             redirects home if already logged in), VerifyEmailPage
+                             (reads ?token=, POSTs it once — useRef guard for StrictMode)
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables
@@ -90,7 +92,8 @@ server/                      Express API, http://localhost:3000
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD)
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   src/index.ts               app setup: express.json(), route mounts, notFound, errorHandler
-  src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast)
+  src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
+                             SMTP_USER/SMTP_PASS (optional); CLIENT_URL constant for links
   src/prisma.ts              the one shared PrismaClient
   src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler
   src/middleware/auth.ts     signToken(user) → JWT; requireAuth → checks Bearer token,
@@ -101,10 +104,16 @@ server/                      Express API, http://localhost:3000
                              isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
+  src/utils/mailer.ts        sendEmail({ to, subject, text }) — Gmail via Nodemailer, or
+                             prints the email in the server terminal if SMTP isn't set
+  src/utils/emailTokens.ts   createEmailToken(userId, 'VERIFY' | 'RESET') → 64-char token,
+                             24 h / 1 h, deletes the user's older token of that type
   src/routes/health.ts       GET /api/health → { server, database }
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
-  src/routes/auth.ts         POST /register, POST /login, GET /me (requireAuth)
+  src/routes/auth.ts         POST /register (+ sends verification email), POST /login,
+                             POST /verify-email, GET /me (requireAuth);
+                             sendVerificationEmail(user) helper (reuse for AUTH-11)
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; no routes yet (ADM-06 users go here)
 docs/                        requirements, how-it-works, decisions, setup, workflow
@@ -164,7 +173,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - Unverified users cannot log in. Login error never says which field was wrong.
 - Forgot-password always answers "If an account exists, we sent a reset link".
 - Email tokens: 32 random bytes (`crypto`), single use; verify 24 h, reset 1 h; new link
-  deletes the older token of the same type.
+  deletes the older token of the same type. Use `createEmailToken` — don't write this again.
+- If the verification email can't be sent, register deletes the new user and answers 500
+  ("please try again"), so the student is never stuck with an unverifiable account.
 - Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `RESCHEDULE_PROPOSED`,
   `CANCELLED`. "Completed" is **calculated** (APPROVED and endTime passed), never stored.
 - Slots: start at 07:00, step = session length, last session must end by 22:00; booking window
@@ -205,8 +216,7 @@ _Keep this short. Update it when merging._
 - Foundation (5–6 Dec): TypeScript client + server, Prisma with all 11 tables, seed
   (4 universities, 9 faculties, 16 programs, admin `admin@unsa.ba` / `SEED_ADMIN_PASSWORD`).
 - AUTH-01, AUTH-02, AUTH-03 register: `POST /api/auth/register` + RegisterPage + CheckEmailPage.
-  New users are created with `emailVerified: false`. The "check your inbox" page shows, but
-  **no email is sent yet** (AUTH-10).
+  New users are created with `emailVerified: false`.
 - AUTH-05 login, AUTH-06 logout, AUTH-07 protected pages: `POST /api/auth/login` (JWT),
   `GET /api/auth/me`, `requireAuth`, LoginPage. Login survives a page refresh.
 - Design (8 Dec): theme with light/dark toggle, glass cards and navbar, animated background,
@@ -219,14 +229,23 @@ _Keep this short. Update it when merging._
   link only for admins) already existed. `/admin` page is still a ComingSoonPage.
 - Fix (PR #11): register's email format check now actually runs (`isValidEmail(email)`;
   before, the function was never called, so `@unsa.ba` was accepted).
+- AUTH-10 email verification (PR #13): register creates a VERIFY token and emails
+  `http://localhost:5173/verify-email?token=…` from the team Gmail (`brucos.plus.team@gmail.com`,
+  owner Vedad; app password shared privately). `/verify-email` page →
+  `POST /api/auth/verify-email` (checks type + expiry, sets `emailVerified`, deletes the token in
+  one transaction). Without `SMTP_USER`/`SMTP_PASS` in `.env` the email is printed in the
+  server terminal.
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-AUTH-10–13 (email verification, resend, forgot/reset password), ADM-03–08, DORM-*,
+AUTH-11–13 (resend verification, forgot/reset password), ADM-03–08, DORM-*,
 LIFE-* (Husein's `LIFE-01-guides` branch is open, not merged), SCH-*, INS-*.
+Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
+recognises `HttpError` (NFR-03).
 
-**Testing tip until AUTH-10:** a newly registered student can't log in (403 "Please verify your
-email first"). Set `emailVerified` to true for them in Prisma Studio.
+**Testing tip:** to verify a student you registered, open the link from the email — or, without
+SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
 
-**Next:** AUTH-10/11 email verification with Nodemailer (needs the team Gmail + app
-password — open question in decisions.md). Other modules can start now: protect their routes
-with `requireAuth`, and their admin write routes (ADM-03–05) with `requireAuth, requireAdmin`.
+**Next:** AUTH-11 resend verification (reuse `sendVerificationEmail`; old link stops working
+because `createEmailToken` deletes it), then AUTH-12/13 forgot/reset password (RESET tokens,
+1 h). Other modules can start now: protect their routes with `requireAuth`, and their admin
+write routes (ADM-03–05) with `requireAuth, requireAdmin`.

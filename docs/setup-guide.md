@@ -36,7 +36,10 @@ Open `server/.env` and set:
     running: set Postgres.app to port 5433 (Server Settings) and use `:5433` here.
   - Windows: `postgresql://postgres:YOUR_PASSWORD@localhost:5432/brucos`
 - `JWT_SECRET`: any long random string (`openssl rand -hex 32` on Mac)
-- Other shared secrets (later: Gmail app password, API keys): ask in the team chat.
+- `SMTP_USER` / `SMTP_PASS` (optional): the team Gmail address and its app password — ask
+  in the team chat. Leave them empty and verification emails are printed in the server
+  terminal instead, which is enough for development.
+- Other shared secrets (later: API keys): ask in the team chat.
 
 ```bash
 npm install
@@ -80,5 +83,8 @@ cd ../client && npm install
 | `ENOENT … uv_cwd` | The terminal is inside a folder that was deleted/recreated; `cd` into the path again |
 | `EADDRINUSE :3000` | The server is already running in another tab; close it |
 | "Cannot GET /" | You opened http://localhost:3000 (the API). The app is at http://localhost:5173 |
-| Login says "Please verify your email first" | Email verification isn't built yet (AUTH-10): Prisma Studio → User → set `emailVerified` to true |
+| Login says "Please verify your email first" | Open the verification link from the email. Without SMTP settings the email (with the link) is printed in the server terminal |
+| Register says "We could not send the verification email" | Gmail refused: check `SMTP_USER`/`SMTP_PASS` in `server/.env` (app password without spaces); the real reason is in the server terminal. Or remove both lines to print emails instead |
+| Verification email doesn't arrive | Look in Spam; the address must be the one you registered with (a university address) |
+| Page shows only the background, no navbar | A React component crashed: open the browser console (Chrome on Mac ⌥⌘J) and read the red error |
 | Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |

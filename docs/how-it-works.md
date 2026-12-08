@@ -128,6 +128,48 @@ Notes:
   the Navbar shows the Admin link only when `user.role === 'ADMIN'`. That's UX only; the
   server check above is the real protection.
 
+### Email verification and sending email (AUTH-10)
+```
+Register → user saved (emailVerified false) → createEmailToken(user.id, 'VERIFY')
+         → sendEmail(...)  link: http://localhost:5173/verify-email?token=<64 hex chars>
+Student opens the link → VerifyEmailPage reads ?token= → POST /api/auth/verify-email { token }
+Server: token exists? type VERIFY? not expired?  no → 400 "invalid or has expired"
+        yes → $transaction [ user.emailVerified = true, delete token ] → 200 → page: "Log in"
+```
+- **`sendEmail({ to, subject, text })`** (`utils/mailer.ts`) is the only way to send email.
+  With `SMTP_USER` + `SMTP_PASS` in `server/.env` it sends through the team Gmail
+  (`service: 'gmail'`, app password). Without them it **prints the email in the server
+  terminal** — that's how you test links without the Gmail password. If Gmail refuses (wrong
+  app password, no internet) `sendEmail` **throws**; decide in the route what happens then.
+- **`createEmailToken(userId, type)`** (`utils/emailTokens.ts`) makes the token: 32 random
+  bytes from `crypto` as 64 hex characters, expiry 24 h (`VERIFY`) or 1 h (`RESET`), and it
+  **deletes the user's older token of the same type first** — so a new link always kills the
+  old one (AUTH-11 needs exactly that).
+- **Why the link opens a React page that POSTs**, not a GET straight to the API: email
+  scanners pre-open links, and a GET would verify the account without the student.
+- **One error message** for unknown, used, expired and wrong-type tokens: nothing to gain for
+  an attacker, nothing different for the student to do.
+- **`prisma.$transaction([a, b])`** runs both writes as one: if one fails, neither happens.
+  Used here because "token deleted but user not verified" would leave the student stuck.
+- Register: if sending fails, the new user is deleted (`onDelete: Cascade` removes its token)
+  and the answer is 500 "please try again".
+
+### Recipe: an endpoint that emails a link (AUTH-11/12 will look like this)
+```ts
+import { createEmailToken } from '../utils/emailTokens'
+import { sendEmail } from '../utils/mailer'
+import { CLIENT_URL } from '../config'
+
+const token = await createEmailToken(user.id, 'RESET')
+await sendEmail({
+  to: user.email,
+  subject: 'Reset your Brucos+ password',
+  text: `Open this link to choose a new password:\n\n${CLIENT_URL}/reset-password?token=${token}`,
+})
+```
+Using a token = `findUnique({ where: { token } })` → check `type` and `expiresAt < new Date()`
+→ do the change and `delete` the token in one `$transaction` (see `POST /verify-email`).
+
 ### Validation helpers (server/src/utils/validation.ts)
 `requireString(value, 'Field name')` (400 if missing/empty, returns trimmed text),
 `optionalString(value)` (empty → null), `isValidEmail`, `isStrongPassword` (AUTH-03, also for
@@ -181,6 +223,30 @@ register until PR #11.
   from state on each render, not stored in state.
 - Browser checks (`required`, `type="email"`, `minLength`) are only for convenience; the
   server checks everything again.
+
+### One-time actions when a page opens (StrictMode)
+`main.tsx` wraps the app in `<StrictMode>`, which in **development** runs every `useEffect`
+twice. Harmless for loading data, wrong for something that may happen only once (using an
+email token). Guard it with a ref — see `VerifyEmailPage`:
+```tsx
+const alreadySent = useRef(false)
+
+useEffect(() => {
+  if (!token || alreadySent.current) return
+  alreadySent.current = true
+  api.post('/auth/verify-email', { token }) // ...then/catch
+}, [token])
+```
+`useRef` keeps a value between renders without re-rendering, and React keeps it through
+StrictMode's double run. Tested without the guard: the account got verified, but the second
+request failed and the page showed the error. Read query parameters (`?token=`) with
+`const [searchParams] = useSearchParams()` and `searchParams.get('token')` (from
+`'react-router'`; `null` if missing).
+
+**Blank page with only the background?** A component threw while rendering, so React removed
+everything. Open the browser console (Chrome on Mac: ⌥⌘J) — the red error names the problem.
+TypeScript doesn't catch all of these (e.g. a `<Route>` placed inside another route's
+`element`).
 
 ### Recipe: a page that loads data (the pattern every list/detail page uses)
 ```tsx
