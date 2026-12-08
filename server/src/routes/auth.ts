@@ -28,8 +28,8 @@ router.post('/register', async(req, res) => {
     const password = body.password
     const studyProgramId = Number(body.studyProgramId)
 
-    if (!isValidEmail){
-        throw new HttpError(400, 'Email adress is not valid')
+    if (!isValidEmail(email)){
+        throw new HttpError(400, 'Email address is not valid')
     }
 
     if (typeof password != 'string' || !isStrongPassword(password)){
