@@ -175,3 +175,4 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
 -->
+

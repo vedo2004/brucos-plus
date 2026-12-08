@@ -186,6 +186,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - Average rating is per **instructor** (all their posts), calculated not stored, shown as
   `4.3 (12)` or "No ratings yet".
 - Prices are whole KM (`Int`). Empty post price (`null`) shows "Free".
+- Guide categories (exact spelling, tab order): Transport, Banking, Telecom plans, Health, Other.
 
 ## Commands
 Run backend commands in `server/`, frontend commands in `client/`, git from the repo root.

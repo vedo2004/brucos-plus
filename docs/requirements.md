@@ -77,14 +77,15 @@ Seed 3–5 real Sarajevo dorms (details from official pages, coordinates from Go
 Route link format: `https://www.google.com/maps/dir/?api=1&origin=LAT,LNG&destination=LAT,LNG&travelmode=walking`
 
 ## 6. Student life (LIFE)
-Admin-written guides; plain text with line breaks edited in a `<textarea>`. Starting guides:
-GRAS student card, BH Telecom Student NET, UniCredit student card, student healthcare.
+Admin-written guides; plain text with line breaks edited in a `<textarea>`. Categories, in tab
+order: Transport, Banking, Telecom plans, Health, Other. Starting guides: GRAS student pass,
+UniCredit student card, student healthcare.
 
 | ID | Requirement | Pri |
 |---|---|---|
-| LIFE-01 | `/student-life`: grid of cards — title, image, category, one-line summary. | Must |
+| LIFE-01 | `/student-life`: tabbed panel, one tab per category (Bootstrap nav tabs on screens ≥ 768 px, a dropdown on smaller screens). The selected category shows its guides as cards — title, image, one-line summary. Empty category → "No guides in this category yet". | Must |
 | LIFE-02 | `/student-life/:id`: what it is, who can get it, documents, where to go, cost, official link. | Must |
-| LIFE-03 | Filter by category (Transport, Internet and phone, Banking, Health, Other). | Should |
+| LIFE-03 | *Merged into LIFE-01 (category tabs), 8 Dec 2026.* | – |
 
 ## 7. Scholarships (SCH)
 | ID | Requirement | Pri |
