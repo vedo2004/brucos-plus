@@ -32,6 +32,10 @@ laptops for the demo; it is **not** production software.
   **React Router 8 — package `react-router`** (not `react-router-dom`; import everything from
   `'react-router'`), `useState`/`useEffect`/Context (no Redux), Bootstrap 5 npm package
   imported once in `main.tsx` with plain class names (no React-Bootstrap), linter: oxlint.
+- **Design**: our own theme on top of Bootstrap in `client/src/index.css` (light + dark mode via
+  Bootstrap's `data-bs-theme`, "Liquid Glass" cards/navbar, animated color clouds behind the
+  page). Font: DM Sans (`@fontsource-variable/dm-sans`, imported in `main.tsx`). See
+  "Design rules" below and `docs/how-it-works.md` → Design.
 - **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
   handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds),
   jsonwebtoken (JWT, 24 h, payload `{ userId, role }`).
@@ -50,8 +54,14 @@ laptops for the demo; it is **not** production software.
 client/                      React app, dev server http://localhost:5173
   vite.config.ts             proxy: /api and /uploads → :3000 (so no CORS setup)
   tsconfig.app.json          TS rules for src/ (verbatimModuleSyntax, noUnused*)
-  src/main.tsx               Bootstrap CSS+JS, <BrowserRouter>, <AuthProvider>, <App>
-  src/App.tsx                Navbar + all routes from requirements §10;
+  src/main.tsx               Bootstrap CSS+JS, DM Sans, index.css, applyTheme() before
+                             render, <BrowserRouter>, <AuthProvider>, <App>
+  src/index.css              THE theme: --brucos-* palette for light and dark, Bootstrap
+                             variables pointed at it, .glass/.card, buttons, helpers,
+                             animated .cloud background (stills for reduced motion)
+  src/theme/theme.ts         getInitialTheme() (saved choice or OS setting), applyTheme()
+                             (sets <html data-bs-theme>, saves to localStorage brucos_theme)
+  src/App.tsx                AnimatedBackground + Navbar + all routes from requirements §10;
                              unbuilt pages are <ComingSoonPage title reqIds>
   src/api.ts                 ONLY place that calls fetch: api.get<T>(path), post, put,
                              patch, delete. Adds /api prefix + Bearer token, throws
@@ -60,11 +70,13 @@ client/                      React app, dev server http://localhost:5173
                              Faculty, StudyProgram (add new ones here)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, logout };
                              on start calls GET /api/auth/me if a token is saved
-  src/components/            Navbar (shows name/Admin/Log out when logged in),
-                             ProtectedRoute (adminOnly prop), Loading, ErrorMessage,
-                             EmptyState
+  src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
+                             ThemeToggle), ProtectedRoute (adminOnly prop), Loading,
+                             ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
+                             optional subtitle and actions), ThemeToggle (🌙/☀️),
+                             AnimatedBackground (3 drifting color clouds)
   src/pages/                 HomePage (health check + university cards),
-                             ComingSoonPage, NotFoundPage
+                             ComingSoonPage (uses PageHeader), NotFoundPage
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (saveLogin → /dormitories;
@@ -120,6 +132,22 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 11. **Keep it explainable.** We must defend every line at the exam. Prefer simple, readable
     code over clever code; no new dependencies without recording why in `docs/decisions.md`.
 12. **Record decisions** in `docs/decisions.md` (date, decision, reason).
+13. **Follow the design rules** below.
+
+## Design rules
+- **Colors only through the theme.** No hex/rgb colors and no inline `style={{...}}` in
+  components. Use Bootstrap classes (`btn-primary`, `btn-outline-primary`, `text-body-secondary`,
+  `card`, `alert-*`) and our classes: `btn-accent` (gold, dark text — use rarely),
+  `text-brand`, `badge-accent`, `accent-bar`, `glass`. Need a new color? Add a `--brucos-*`
+  variable to **both** mode blocks in `index.css`.
+- **Every page starts with `<PageHeader title subtitle? actions? />`** inside a
+  `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid.
+- **Cards are glass automatically.** Don't add `shadow-*` or `bg-*` utility classes to cards
+  or `.glass` elements — Bootstrap utilities are `!important` and break the glass effect.
+- **Contrast:** never white text on the gold accent; don't use gold (`text-accent`) for small
+  text in light mode. Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
+- Polish (images, icons, landing page) is planned for **15–17 Dec**; until then, functionality
+  first with these shared pieces.
 
 ## Key domain rules (easy to get wrong)
 - Email domain must match the chosen university, subdomains allowed
@@ -173,6 +201,8 @@ _Keep this short. Update it when merging._
   **no email is sent yet** (AUTH-10).
 - AUTH-05 login, AUTH-06 logout, AUTH-07 protected pages: `POST /api/auth/login` (JWT),
   `GET /api/auth/me`, `requireAuth`, LoginPage. Login survives a page refresh.
+- Design (8 Dec): theme with light/dark toggle, glass cards and navbar, animated background,
+  DM Sans, PageHeader. Register/Login/ComingSoon pages already use it.
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
 AUTH-10–13 (email verification, resend, forgot/reset password), all of ADM-*, DORM-*,

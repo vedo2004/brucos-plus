@@ -186,7 +186,54 @@ Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, a
 `types.ts`. Lists need a `key` (use the database `id`). For a detail page, read the id with
 `const { id } = useParams()` from `'react-router'` and use `[id]` as the `useEffect` dependency.
 
-## 6. TypeScript habits in this project
+## 6. Design and theme
+- **All colors live in `client/src/index.css`.** Two blocks define the same `--brucos-*`
+  variables: `:root, [data-bs-theme='light']` and `[data-bs-theme='dark']`. Each block also
+  points Bootstrap's variables (`--bs-body-bg`, `--bs-primary`, `--bs-secondary-color`, link
+  colors…) at ours, so Bootstrap classes follow the palette.
+- **Dark mode** = the attribute `<html data-bs-theme="dark">`. `theme/theme.ts` sets it
+  (`applyTheme`) and remembers the choice in localStorage (`brucos_theme`); without a saved
+  choice it follows the computer's setting. `main.tsx` applies it before React renders (no
+  white flash); `ThemeToggle` in the navbar switches it.
+- **Buttons** need their own rules (`.btn-primary`, `.btn-outline-primary`, `.btn-accent`)
+  because Bootstrap's button colors are fixed in its CSS; they set `--bs-btn-*` variables.
+  `--brucos-on-primary` / `--brucos-on-accent` are the text colors on top (chosen for contrast:
+  dark text on gold; dark text on the bright blue in dark mode).
+- **Glass** (`.glass` and every `.card`): see-through color + `backdrop-filter: blur(24px)
+  saturate(180%)` + a sheen gradient + `inset` top-edge highlight + soft shadow, rounded
+  `1.5rem`. Glass only looks like glass when something colorful is behind it — that's the job
+  of `AnimatedBackground`.
+- **Animated background:** three `.cloud` divs (radial gradients) in a fixed layer behind the
+  page (`z-index: -1`, `pointer-events: none`), each moved by a `@keyframes` animation on
+  `transform` only (GPU, cheap), 26/32/38 s, `alternate`. Turned off for users with
+  "Reduce motion" (`@media (prefers-reduced-motion: reduce)`).
+
+### Recipe: a new page that looks right
+```tsx
+import PageHeader from '../components/PageHeader'
+
+export default function ScholarshipsPage() {
+  return (
+    <div className="container py-4">
+      <PageHeader
+        title="Scholarships"
+        subtitle="For your study program"
+        actions={<button className="btn btn-outline-primary">Show all</button>}
+      />
+      <div className="row g-3">
+        <div className="col-md-6 col-lg-4">
+          <div className="card h-100">
+            <div className="card-body">…</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+```
+Then look at it in light **and** dark mode and at phone width.
+
+## 7. TypeScript habits in this project
 - Props: `type Props = { title: string; reqIds?: string }` (`?` = optional).
 - Type-only imports: `import type { User } from '../types'` (required by `verbatimModuleSyntax`).
 - Unused parameter: prefix with `_` (`_req`).

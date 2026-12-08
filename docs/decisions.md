@@ -97,6 +97,27 @@ decision written here won't be "forgotten" in a teammate's session.
   compare, once with `select`) — simplest way to never return `passwordHash`.
 - 2026-12-06 — After login the app goes to `/dormitories` (temporary; AUTH-04's
   "add a profile picture" step after the first login will change this).
+- 2026-12-07 — Functionality first with plain Bootstrap + shared components; visual polish
+  (images, icons, landing page, phone check) in a window on **15–17 Dec**, before the feature
+  freeze. Reason: Must requirements decide the grade; a shared theme makes late polish cheap.
+- 2026-12-08 — Palette (light / dark): background #F8FAFC / #0B1120, glass white / obsidian,
+  primary #1E3A8A / #3B82F6, accent gold #F59E0B / #FBBF24, text #1E293B / #F1F5F9,
+  muted #64748B / #94A3B8. Defined once as `--brucos-*` variables in `client/src/index.css`.
+- 2026-12-08 — Contrast fixes (checked against the 4.5:1 minimum): dark text on the gold accent
+  in both modes (white on gold was 2.2); dark text on primary buttons in dark mode (white on
+  #3B82F6 was 3.7); gold not used as small text in light mode (2.05).
+- 2026-12-08 — Glass is more transparent than the first palette (white 0.72 → 0.5, obsidian
+  0.75 → 0.55). Reason: at 0.72 the background barely showed through, so cards looked solid.
+- 2026-12-08 — "Liquid Glass" look in CSS: blur + saturation, sheen gradient, inset top-edge
+  highlight, soft shadow, 1.5rem radius. (Apple's lens-like edge refraction isn't possible in
+  plain CSS.) Bootstrap `shadow-*`/`bg-*` utilities are not used on glass elements.
+- 2026-12-08 — Animated background (three drifting color clouds, CSS only, transform-only
+  animation); disabled with "Reduce motion". If it's ever slow on weak laptops, slow it down
+  or remove `<AnimatedBackground />` from App.tsx.
+- 2026-12-08 — Light/dark mode via Bootstrap 5.3's `data-bs-theme` on `<html>`; default follows
+  the OS, user choice saved in localStorage.
+- 2026-12-08 — Font: DM Sans (variable, installed from npm via `@fontsource-variable/dm-sans`,
+  so no request to Google Fonts).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
