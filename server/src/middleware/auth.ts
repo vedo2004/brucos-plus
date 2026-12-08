@@ -35,3 +35,15 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   req.user = { id: payload.userId, role: payload.role }
   next()
 }
+
+// ADM-02: put this AFTER requireAuth on every admin-only route.
+// requireAuth has already checked the token and set req.user, so here we only check the role.
+export function requireAdmin(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  if (req.user.role !== 'ADMIN') {
+    throw new HttpError(403, 'Only admins can do this')
+  }
+  next()
+}
