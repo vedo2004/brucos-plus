@@ -4,9 +4,12 @@ import { BrowserRouter } from 'react-router'
 import { AuthProvider } from './context/AuthContext'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
+import '@fontsource-variable/dm-sans'
 import './index.css'
+import { applyTheme, getInitialTheme } from './theme/theme'
 import App from './App'
 
+applyTheme(getInitialTheme())
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

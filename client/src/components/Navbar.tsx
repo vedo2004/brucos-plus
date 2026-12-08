@@ -1,7 +1,6 @@
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
-
-
+import ThemeToggle from './ThemeToggle'
 
 export default function Navbar(){
   const { user, logout } = useAuth()
@@ -13,10 +12,10 @@ export default function Navbar(){
   }
 
     return (
-    <nav className="navbar navbar-expand-md navbar-dark bg-primary">
+    <nav className="navbar navbar-expand-md sticky-top glass">
       <div className="container">
-        <Link className="navbar-brand fw-bold" to="/">
-          Brucos+
+        <Link className="navbar-brand fw-bold text-brand" to="/">
+            Brucos<span className="text-accent">+</span>
         </Link>
 
         <button
@@ -30,7 +29,7 @@ export default function Navbar(){
         </button>
 
         <div className="collapse navbar-collapse" id="mainNav">
-          <ul className="navbar-nav me-auto">
+          <ul className="navbar-nav me-auto align-items-md-center">
             <li className="nav-item">
               <NavLink className="nav-link" to="/dormitories">Dormitories</NavLink>
             </li>
@@ -45,7 +44,7 @@ export default function Navbar(){
             </li>
           </ul>
 
-            <ul className="navbar-nav">
+            <ul className="navbar-nav align-items-md-center">
             {user ? (
               <>
                 <li className="nav-item">
@@ -57,7 +56,7 @@ export default function Navbar(){
                   </li>
                 )}
                 <li className="nav-item">
-                  <button className="btn btn-outline-light btn-sm ms-md-2" onClick={handleLogout}>
+                  <button className="btn btn-outline-primary btn-sm ms-md-2" onClick={handleLogout}>
                     Log out
                   </button>
                 </li>
@@ -72,6 +71,9 @@ export default function Navbar(){
                 </li>
               </>
             )}
+            <li className="nav-item">
+              <ThemeToggle />
+            </li>
           </ul>
         </div>
       </div>

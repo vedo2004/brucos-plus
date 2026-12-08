@@ -47,7 +47,7 @@ export default function LoginPage() {
     <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-md-6 col-lg-4">
-          <div className="card shadow-sm">
+          <div className="card">
             <div className="card-body p-4">
               <h1 className="h3 mb-4">Log in</h1>
 
