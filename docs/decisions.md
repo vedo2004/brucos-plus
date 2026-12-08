@@ -20,7 +20,9 @@ decision written here won't be "forgotten" in a teammate's session.
 ## Open questions
 - [ ] Does the professor accept Google Calendar event links as a "calendar API", or expect a
       full API call? If the latter, the holiday API (INS-15) becomes a Must.
-- [ ] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
+- [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
+      → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
+      phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
 - [ ] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
 - [ ] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
 - [ ] Requirements §1 says "No email sending" under *Not a goal*, but AUTH-10–13 require
@@ -142,6 +144,33 @@ decision written here won't be "forgotten" in a teammate's session.
   the email format check never ran and `@unsa.ba` / `a b@unsa.ba` were accepted (the domain
   check only looks after the `@`). Now `isValidEmail(email)`. Lesson: TypeScript warns about
   `if (fn)` but not `if (!fn)`.
+- 2026-12-08 — AUTH-10: Nodemailer **10** for email (`service: 'gmail'`, app password). It
+  ships its own TypeScript types, so no `@types/nodemailer`. Emails are plain text (no HTML):
+  simpler, and Gmail makes links clickable anyway.
+- 2026-12-08 — `SMTP_USER`/`SMTP_PASS` are **optional**. Without them `sendEmail` prints the
+  email in the server terminal. Reason: everyone can test verification links without the Gmail
+  password, and the demo still works if Gmail is down. `CLIENT_URL` (`http://localhost:5173`)
+  is a constant in `config.ts`, not an env variable: links always point to localhost.
+- 2026-12-08 — Email tokens: `randomBytes(32).toString('hex')` (64 chars), made only by
+  `createEmailToken`, which deletes the user's older token of the same type before creating
+  the new one. No transaction there: if the create fails, the student just asks for a new link.
+- 2026-12-08 — Register: if the verification email can't be sent, the new user is deleted
+  (its token goes with it, `onDelete: Cascade`) and the answer is 500 "We could not send the
+  verification email. Please try again." Reason: otherwise the account exists but can't be
+  verified, and registering again says "already exists" — the student would be stuck.
+- 2026-12-08 — Verification goes through the React page `/verify-email?token=…`, which
+  POSTs to `/api/auth/verify-email` (not a GET link to the API). Reason: email scanners
+  pre-open links. The endpoint answers one message for unknown/used/expired/wrong-type tokens
+  (400), and marks the user verified + deletes the token in one `$transaction`.
+- 2026-12-08 — `VerifyEmailPage` sends the token once using a `useRef` flag. Reason: StrictMode
+  runs effects twice in development; without the flag the account was verified but the page
+  showed the second request's error.
+- 2026-12-08 — Known edge case, accepted: two verify requests at the same instant → the second
+  can get 500 (its delete finds nothing). Data stays correct (transaction rolls back) and the
+  page sends only one request.
+- 2026-12-09 — Found, not fixed yet: a request with invalid JSON answers 500 "Something went
+  wrong" instead of 400, because `errorHandler` only recognises `HttpError` (Express marks
+  body-parser errors with `status: 400`). Small fix for its own branch (NFR-03).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
