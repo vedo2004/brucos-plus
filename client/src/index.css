@@ -63,9 +63,18 @@
 
 /* ---------- Page ---------- */
 body {
-  font-family: 'DM Sans Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   min-height: 100vh;
   background-color: var(--brucos-bg);
+}
+
+/* Headings, the logo and big titles use Oswald; all other text stays DM Sans */
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6,
+.display-5,
+.navbar-brand {
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  letter-spacing: 0.01em;
 }
 
 /* ---------- Animated background ---------- */
