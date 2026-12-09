@@ -26,7 +26,7 @@ export async function sendEmail(email: Email) {
   }
 
   await transporter.sendMail({
-    from: `Brucos+ <${SMTP_USER}>`,
+    from: `Brucoš+ <${SMTP_USER}>`,
     to: email.to,
     subject: email.subject,
     text: email.text,
