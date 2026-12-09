@@ -39,3 +39,13 @@ export function emailMatchesDomain(email: string, domain: string): boolean {
   }
   return emailDomain === domain || emailDomain.endsWith('.' + domain)
 }
+
+// Reads an id from the URL (e.g. "/api/guides/3" gives "3").
+// URL parts are always text, so we convert to a number and check it's a positive whole number.
+export function parseId(value: unknown): number {
+  const id = Number(value)
+  if (isNaN(id) || id <= 0 || !Number.isInteger(id)) {
+    throw new HttpError(400, 'Invalid id')
+  }
+  return id 
+}
