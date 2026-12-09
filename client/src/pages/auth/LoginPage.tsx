@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { api, ApiError } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import type { User } from '../../types'
@@ -12,7 +12,6 @@ type LoginResponse = {
 
 export default function LoginPage() {
   const { user, saveLogin } = useAuth()
-  const navigate = useNavigate()
 
   const [form, setForm] = useState({ email: '', password: '' })
   const [showPassword, setShowPassword] = useState(false)
@@ -22,8 +21,8 @@ export default function LoginPage() {
   const [needsVerification, setNeedsVerification] = useState(false) // AUTH-11: show "Resend" button, should the button be visible
   const [resendMessage, setResendMessage] = useState<string | null>(null) // green success text or null for none
   const [resending, setResending] = useState(false) // true while waiting for server so that the button is disabled
-
-  // Already logged in? Then there's nothing to do here. User is redirected to home page
+  
+  // Logged in (just now, or already before): go to the home page
   if (user) return <Navigate to="/" replace />
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
@@ -40,7 +39,6 @@ export default function LoginPage() {
     try {
       const data = await api.post<LoginResponse>('/auth/login', form)
       saveLogin(data.token, data.user) // saves token in localStorage, navbar reads from localStorage and displays name of user
-      navigate('/dormitories') // default redirect after initial login
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
 
