@@ -153,7 +153,7 @@ const guides: SeedGuide[] = [
       '- Renew the card at the start of every academic year with a new student status certificate. An expired card is treated the same as no card.',
     ].join('\n'),
     officialUrl: 'https://gras.ba/karte/',
-    imageUrl: 'https://placehold.co/600x400?text=GRAS',
+    imageUrl: '/images/guides/gras.png',
   },
     {
     title: 'Centrotrans Student Monthly Card',
@@ -184,7 +184,7 @@ const guides: SeedGuide[] = [
       '- Questions: Viber/WhatsApp +387 62 72 11 18, weekdays 08:00–16:00.',
     ].join('\n'),
     officialUrl: 'https://centrotrans.com/gradski-prevoz/mjesecne-karte/studentske-mjesecne-karte/',
-    imageUrl: 'https://placehold.co/600x400?text=Centrotrans',
+    imageUrl: '/images/guides/centrotrans.png',
   },
     {
     title: 'UniCredit Student Package',
@@ -210,7 +210,7 @@ const guides: SeedGuide[] = [
       'Free with proof of student status (the regular fee is 5.49 KM per month).',
     ].join('\n'),
     officialUrl: 'https://www.unicredit.ba/ba/stanovnistvo/proizvodi_i_usluge/student_paket_racun.html',
-    imageUrl: 'https://placehold.co/600x400?text=UniCredit',
+    imageUrl: '/images/guides/unicredit.png',
   },
   {
     title: 'Raiffeisen CLUB Package',
@@ -238,7 +238,7 @@ const guides: SeedGuide[] = [
       '- Referral bonus: 50 KM for each friend who opens an account through you.',
     ].join('\n'),
     officialUrl: 'https://www.raiffeisenbank.ba/bs/marketing/raiffeisen-club/home.html',
-    imageUrl: 'https://placehold.co/600x400?text=Raiffeisen',
+    imageUrl: '/images/guides/raiffeisen.png',
   },
   {
     title: 'Sparkasse Full Cool Package',
@@ -264,7 +264,7 @@ const guides: SeedGuide[] = [
       'Free.',
     ].join('\n'),
     officialUrl: 'https://www.sparkasse.ba/bs/stanovnistvo/racuni/paketi/full-cool',
-    imageUrl: 'https://placehold.co/600x400?text=Sparkasse',
+    imageUrl: '/images/guides/sparkasse.png',
   },
   {
     title: 'ASA Banka Youth Package',
@@ -288,7 +288,7 @@ const guides: SeedGuide[] = [
       'Free (0 KM per month).',
     ].join('\n'),
     officialUrl: 'https://www.asabanka.ba/paket-za-mlade/',
-    imageUrl: 'https://placehold.co/600x400?text=ASA+Banka',
+    imageUrl: '/images/guides/asabanka.png',
   },
   {
     title: 'Ziraat Bank Gen-Z Package',
@@ -312,7 +312,7 @@ const guides: SeedGuide[] = [
       'Free, with no hidden costs.',
     ].join('\n'),
     officialUrl: 'https://ziraatbank.ba/bs/gen-z',
-    imageUrl: 'https://placehold.co/600x400?text=Ziraat+Bank',
+    imageUrl: '/images/guides/ziraatbank.png',
   },
   {
     title: 'BBI Aktiv Package',
@@ -342,7 +342,7 @@ const guides: SeedGuide[] = [
       '- Withdrawals at other banks\' ATMs cost 2.5% (at least 15 KM), so use BBI or BH-network ATMs.',
     ].join('\n'),
     officialUrl: 'https://bbi.ba/wp-content/uploads/2025/01/INFO-LIST-BBI-AKTIV-PAKET-15.01.2025.pdf',
-    imageUrl: 'https://placehold.co/600x400?text=BBI',
+    imageUrl: '/images/guides/bbi.png',
   },
     {
     title: 'Student Health Clinic',
@@ -375,7 +375,7 @@ const guides: SeedGuide[] = [
       '- Opening hours of the specialist units may differ. Call before you go.',
     ].join('\n'),
     officialUrl: 'https://zdravljestudenata.ba/?page_id=98',
-    imageUrl: 'https://placehold.co/600x400?text=Student+Clinic',
+    imageUrl: '/images/guides/student-clinic.png',
   },
     {
     title: 'BH Telecom Student NET',
@@ -405,7 +405,7 @@ const guides: SeedGuide[] = [
       '- BH Telecom often runs promotions, such as 50% off the first 12 months. Ask in the shop what is on offer.',
     ].join('\n'),
     officialUrl: 'https://mojwebshop.bhtelecom.ba/INTERSHOP/web/BOS/BHTelecomWebShop-BHTelecom-Site/bs_BA/-/BAM/ViewProduct-Start?SKU=461600',
-    imageUrl: 'https://placehold.co/600x400?text=BH+Telecom',
+    imageUrl: '/images/guides/bhtelecom.png',
   },
 ]
 async function main() {

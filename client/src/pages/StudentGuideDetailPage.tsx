@@ -49,7 +49,7 @@ export default function StudentGuideDetailPage() {
 
       {guide && (
         <div className="card">
-          <img src={guide.imageUrl} className="card-img-top" alt={guide.title} />
+          <img src={guide.imageUrl} className="card-img-top guide-logo guide-logo-lg" alt={guide.title} />
           <div className="card-body p-4">
             <span className="badge badge-accent mb-2">{guide.category}</span>
             <h1 className="h2 fw-bold mb-4">{guide.title}</h1>

@@ -171,6 +171,9 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-09 — Found, not fixed yet: a request with invalid JSON answers 500 "Something went
   wrong" instead of 400, because `errorHandler` only recognises `HttpError` (Express marks
   body-parser errors with `status: 400`). Small fix for its own branch (NFR-03).
+- 2026-12-09 — Guide images are company logos in `client/public/images/guides/`, shown whole
+  (`object-fit: contain`) on a white panel via `.guide-logo` in index.css, so they work in
+  both light and dark mode. Logos belong to their owners and only identify the service.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

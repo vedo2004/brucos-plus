@@ -76,7 +76,7 @@ export default function StudentLifePage() {
             {visibleGuides.map((guide) => (
               <div className="col-12 col-sm-6 col-lg-4" key={guide.id}>
                 <div className="card h-100">
-                  <img src={guide.imageUrl} className="card-img-top" alt={guide.title} />
+                  <img src={guide.imageUrl} className="card-img-top guide-logo" alt={guide.title} />
                   <div className="card-body d-flex flex-column">
                     <h2 className="h5 card-title">{guide.title}</h2>
                     <p className="card-text text-body-secondary flex-grow-1">{guide.summary}</p>
