@@ -23,7 +23,10 @@ export default function StudentGuideDetailPage() {
 
   return (
     <div className="container py-5">
-      <Link to="/student-life" className="d-inline-block mb-4">
+      <Link
+        to={guide ? `/student-life?tab=${encodeURIComponent(guide.category)}` : '/student-life'}
+        className="d-inline-block mb-4"
+      >
         ← Back to Student life
       </Link>
 

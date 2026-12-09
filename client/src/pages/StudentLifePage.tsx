@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api } from '../api'
 import { GUIDE_CATEGORIES, type StudentGuide } from '../types'
 import PageHeader from '../components/PageHeader'
@@ -13,8 +13,14 @@ export default function StudentLifePage() {
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState<string | null>(null)
     // Which tab is selected. Starts with the first category (Transport).
-    const [activeCategory, setActiveCategory] = useState(GUIDE_CATEGORIES[0])
+    const [searchParams, setSearchParams] = useSearchParams()
+    const tab = searchParams.get('tab')
+    const activeCategory = tab && GUIDE_CATEGORIES.includes(tab) ? tab : GUIDE_CATEGORIES[0]
 
+    //function to change the selected tab and update the URL query parameter
+    function selectCategory(category: string) {
+    setSearchParams({ tab: category }, { replace: true })
+    } 
     useEffect(() => {
             api
             .get<StudentGuide[]>('/guides')//call the endpoint that returns all guides, the type of the response is StudentGuide[]
@@ -41,7 +47,7 @@ export default function StudentLifePage() {
                 <button
                   type="button"
                   className={category === activeCategory ? 'nav-link active' : 'nav-link'}
-                  onClick={() => setActiveCategory(category)}
+                  onClick={() => selectCategory(category)}
                 >
                   {category}
                 </button>
@@ -54,7 +60,7 @@ export default function StudentLifePage() {
             className="form-select mb-4 d-md-none"
             aria-label="Guide category"
             value={activeCategory}
-            onChange={(e) => setActiveCategory(e.target.value)}
+            onChange={(e) => selectCategory(e.target.value)}
           >
             {GUIDE_CATEGORIES.map((category) => (
               <option key={category} value={category}>
