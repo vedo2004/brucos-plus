@@ -117,6 +117,9 @@ export default function LoginPage() {
                     autoComplete="current-password"
                     required
                   />
+                  <div className="text-end mt-1">
+                    <Link to="/forgot-password" className="small">Forgot password?</Link>
+                  </div>
                 </div>
 
                 <div className="form-check mb-4">

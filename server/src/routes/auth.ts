@@ -37,6 +37,25 @@ The link works for 24 hours. If you didn't create a Brucoš+ account, you can ig
   })
 }
 
+
+// AUTH-12: makes a new reset token (1 hour) and emails the link to the user
+async function sendPasswordResetEmail(user: { id: number; email: string; firstName: string }) {
+  const token = await createEmailToken(user.id, 'RESET')
+  const link = `${CLIENT_URL}/reset-password?token=${token}`
+
+  await sendEmail({
+    to: user.email,
+    subject: 'Reset your Brucoš+ password',
+    text: `Hi ${user.firstName},
+
+Someone asked to reset the password of your Brucoš+ account. Open this link to choose a new password:
+
+${link}
+
+The link works for 1 hour. If you didn't ask for this, you can ignore this email. Your password stays the same.`,
+  })
+}
+
 // AUTH-01, AUTH-02, AUTH-03: creating a new student account with post method
 router.post('/register', async(req, res) => {
     const body = req.body ?? {} // ?? {} replaces empty body request with empty object so that requireString gives proper error
@@ -169,6 +188,20 @@ router.post('/resend-verification', async (req, res) => {
   }
 
   res.json({ message: 'If this account still needs verifying, we sent a new link. Check your inbox.' })
+})
+
+// AUTH-12: "Forgot password?" page. Always gives the same answer, so nobody can use this
+// endpoint to find out which emails have an account.
+router.post('/forgot-password', async (req, res) => {
+  const body = req.body ?? {}
+  const email = requireString(body.email, 'Email').toLowerCase()
+
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (user) {
+    await sendPasswordResetEmail(user) // new token; createEmailToken deletes the old one
+  }
+
+  res.json({ message: 'If an account exists, we sent a reset link' })
 })
 
 // Who am I? Used by the frontend after a page refresh.
