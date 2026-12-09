@@ -236,10 +236,13 @@ _Keep this short. Update it when merging._
   `POST /api/auth/verify-email` (checks type + expiry, sets `emailVerified`, deletes the token in
   one transaction). Without `SMTP_USER`/`SMTP_PASS` in `.env` the email is printed in the
   server terminal.
+- LIFE-01, LIFE-02 (incl. LIFE-03 as tabs): `GET /api/guides`, `GET /api/guides/:id`
+  (`requireAuth`), `parseId` helper in `utils/validation.ts`. StudentLifePage: category tabs
+  (≥ 768 px) / dropdown (smaller), selected tab kept in the URL (`?tab=`). Detail page splits
+  content into headings and lists. Seed: 10 guides with logos in `client/public/images/guides/`.
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-AUTH-11–13 (resend verification, forgot/reset password), ADM-03–08, DORM-*,
-LIFE-* (Husein's `LIFE-01-guides` branch is open, not merged), SCH-*, INS-*.
+AUTH-11–13 (resend verification, forgot/reset password), ADM-03–08, DORM-*, SCH-*, INS-*.
 Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
 recognises `HttpError` (NFR-03).
 
