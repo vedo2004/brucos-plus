@@ -33,7 +33,7 @@ Welcome to Brucoš+! Please confirm your email address by opening this link:
 
 ${link}
 
-The link works for 24 hours. If you didn't create a Brucos+ account, you can ignore this email.`,
+The link works for 24 hours. If you didn't create a Brucoš+ account, you can ignore this email.`,
   })
 }
 

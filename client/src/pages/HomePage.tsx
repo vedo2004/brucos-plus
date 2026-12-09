@@ -39,7 +39,7 @@ export default function HomePage() {
     return (
     <div className="container py-5">
       <div className="text-center mb-5">
-        <h1 className="display-5 fw-bold">Brucos+</h1>
+        <h1 className="display-5 fw-bold">Brucoš+</h1>
         <p className="lead">
           Dormitories, student life, scholarships and peer tutoring — everything a
           student in Sarajevo needs, in one place.

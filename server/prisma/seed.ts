@@ -160,7 +160,7 @@ async function main() {
       email: 'admin@unsa.ba',
       passwordHash: await bcrypt.hash(adminPassword, 10),
       emailVerified: true,
-      firstName: 'Brucos',
+      firstName: 'Brucoš',
       lastName: 'Admin',
       role: 'ADMIN',
       studyProgramId: adminProgram.id,

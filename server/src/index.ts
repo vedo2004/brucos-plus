@@ -22,5 +22,5 @@ app.use(errorHandler)
 
 
 app.listen(PORT, () => {
-  console.log(`Brucos+ server running on http://localhost:${PORT}`)
+  console.log(`Brucoš+ server running on http://localhost:${PORT}`)
 })

@@ -15,7 +15,7 @@ export default function Navbar(){
     <nav className="navbar navbar-expand-md sticky-top glass">
       <div className="container">
         <Link className="navbar-brand fw-bold text-brand" to="/">
-            Brucos<span className="text-accent">+</span>
+            Brucoš<span className="text-accent">+</span>
         </Link>
 
         <button
