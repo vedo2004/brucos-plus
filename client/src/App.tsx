@@ -11,6 +11,7 @@ import VerifyEmailPage from './pages/auth/VerifyEmailPage'
 import AnimatedBackground from './components/AnimatedBackground'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import StudentLifePage from './pages/StudentLifePage'
+import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 
 
 export default function App() {
@@ -36,7 +37,7 @@ export default function App() {
 
           {/* Student life */}
           <Route path="/student-life" element={<ProtectedRoute><StudentLifePage /></ProtectedRoute>} />
-          <Route path="/student-life/:id" element={<ProtectedRoute><ComingSoonPage title="Guide" reqIds="LIFE-02" /></ProtectedRoute>} />
+          <Route path="/student-life/:id" element={<ProtectedRoute><StudentGuideDetailPage /></ProtectedRoute>} />
 
           {/* Scholarships */}
           <Route path="/scholarships" element={<ProtectedRoute><ComingSoonPage title="Scholarships" reqIds="SCH-01" /></ProtectedRoute>} />
