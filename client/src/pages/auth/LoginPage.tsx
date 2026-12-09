@@ -1,6 +1,6 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
-import { api } from '../../api'
+import { api, ApiError } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import type { User } from '../../types'
 import ErrorMessage from '../../components/ErrorMessage'
@@ -19,6 +19,10 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
+  const [needsVerification, setNeedsVerification] = useState(false) // AUTH-11: show "Resend" button, should the button be visible
+  const [resendMessage, setResendMessage] = useState<string | null>(null) // green success text or null for none
+  const [resending, setResending] = useState(false) // true while waiting for server so that the button is disabled
+
   // Already logged in? Then there's nothing to do here. User is redirected to home page
   if (user) return <Navigate to="/" replace />
 
@@ -30,6 +34,8 @@ export default function LoginPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    setNeedsVerification(false)
+    setResendMessage(null)
     setSubmitting(true)
     try {
       const data = await api.post<LoginResponse>('/auth/login', form)
@@ -37,8 +43,28 @@ export default function LoginPage() {
       navigate('/dormitories') // default redirect after initial login
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')
+
+      // AUTH-05: 403 means "Please verify your email first" → offer a new link
+      if (err instanceof ApiError && err.status === 403) {
+        setNeedsVerification(true)
+      }
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  // AUTH-11: send a new verification link to the email typed in the form
+  async function handleResend() {
+    setResending(true)
+    try {
+      const data = await api.post<{ message: string }>('/auth/resend-verification', { email: form.email })
+      setError(null)
+      setNeedsVerification(false)
+      setResendMessage(data.message)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not send a new link')
+    } finally {
+      setResending(false)
     }
   }
 
@@ -52,6 +78,19 @@ export default function LoginPage() {
               <h1 className="h3 mb-4">Log in</h1>
 
               <ErrorMessage message={error} />
+
+                {needsVerification && (
+                <button
+                  type="button"
+                  className="btn btn-outline-primary w-100 mb-3"
+                  onClick={handleResend}
+                  disabled={resending}
+                >
+                  {resending ? 'Sending…' : 'Resend verification link'}
+                </button>
+              )}
+
+              {resendMessage && <div className="alert alert-success my-3">{resendMessage}</div>}
 
               <form onSubmit={handleSubmit}>
                 <div className="mb-3">
