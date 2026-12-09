@@ -157,6 +157,20 @@ router.post('/verify-email', async (req, res) => {
   res.json({ message: 'Your email is verified. You can now log in.' })
 })
 
+// AUTH-11: the login page's "Resend link" button. Always gives the same answer, so nobody can
+// use this endpoint to find out which emails have an account.
+router.post('/resend-verification', async (req, res) => {
+  const body = req.body ?? {}
+  const email = requireString(body.email, 'Email').toLowerCase()
+
+  const user = await prisma.user.findUnique({ where: { email } })
+  if (user && !user.emailVerified) {
+    await sendVerificationEmail(user) // new token; createEmailToken deletes the old one
+  }
+
+  res.json({ message: 'If this account still needs verifying, we sent a new link. Check your inbox.' })
+})
+
 // Who am I? Used by the frontend after a page refresh.
 router.get('/me', requireAuth, async (req, res) => {
   if (!req.user) {
