@@ -769,6 +769,142 @@ function pick<T>(map: Map<string, T>, key: string): T {
   return value
 }
 
+//what a dormitory should look like in the seed
+type SeedDorm = {
+  name: string
+  shortDescription: string
+  description: string
+  pricePerMonth: number
+  address: string
+  latitude: number
+  longitude: number
+  roomTypes: string
+  amenities: string
+  contact: string
+  imageUrl: string
+  applicationUrl: string
+}
+
+// DORM-01, DORM-02: real Sarajevo dorms. Coordinates copied from Google Maps.
+// pricePerMonth = the cheapest option in KM per month (shown as "from … KM").
+const dorms: SeedDorm[] = [
+  {
+    name: 'Studentski dom Nedžarići',
+    shortDescription: 'The biggest public student dorm in Sarajevo: 960 beds, and every room has its own bathroom.',
+    description: [
+      'Run by the public institution Studentski centar Sarajevo in Novi Grad. All rooms are double or triple, each with its own bathroom. The dorm has its own restaurant, so meals are available on site.',
+      'Places are given through a konkurs every year; you apply online. At check-in you pay the check-in costs, bring a medical certificate and show proof of rent payment.',
+    ].join('\n'),
+    pricePerMonth: 154,
+    address: 'Aleja Bosne Srebrene bb, Sarajevo',
+    latitude: 43.843386,
+    longitude: 18.339704,
+    roomTypes: ['Double room with private bathroom', 'Triple room with private bathroom'].join('\n'),
+    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Fitness centre'].join('\n'),
+    contact: 'nedzarici@studentskicentar.ba · +387 33 778 582 (Mon–Fri 8:00–20:00)',
+    imageUrl: '/images/dorms/nedzarici.jpg',
+    applicationUrl: 'https://prijava.studentskicentar.com',
+  },
+  {
+    name: 'Studentsko naselje Bjelave',
+    shortDescription: 'Large public dorm close to the city centre, with about 1,000 beds in nine pavilions.',
+    description: [
+      'Run by the public institution Studentski centar Sarajevo in the Centar municipality, within walking distance of many University of Sarajevo faculties. It has 2-, 3- and 4-bed rooms; 108 rooms have a private bathroom, the others share bathrooms on the floor. The renovated II Pavilion has 100 beds with its own canteen, reading room, internet café, laundry and fitness centre.',
+      'Places are given through the same yearly konkurs as Nedžarići; you apply online. At check-in you pay the check-in costs and bring a medical certificate.',
+    ].join('\n'),
+    pricePerMonth: 160,
+    address: 'Bardakčije 1, Sarajevo',
+    latitude: 43.867636,
+    longitude: 18.421501,
+    roomTypes: [
+      'Double room',
+      'Triple room',
+      'Four-bed room',
+      'Some rooms with private bathroom, most with shared bathrooms',
+    ].join('\n'),
+    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Laundry (II Pavilion)', 'Fitness centre (II Pavilion)'].join('\n'),
+    contact: 'bjelave@studentskicentar.ba · +387 33 568 641 (Mon–Fri 8:00–20:00)',
+    imageUrl: '/images/dorms/bjelave.jpg',
+    applicationUrl: 'https://prijava.studentskicentar.com',
+  },
+  {
+    name: 'Studentski centar Islamske zajednice',
+    shortDescription: 'Modern dorm in the old town with separate male and female pavilions, for University of Sarajevo students.',
+    description: [
+      'Opened in 2018 in Logavina street, close to Baščaršija. It has two pavilions, one for male and one for female students, and offers accommodation and meals.',
+      'Open to all full-time University of Sarajevo students; students of the Faculty of Islamic Sciences have priority. Places are given through a konkurs published before every academic year.',
+      'The full price is 400 KM per month, but many cantons subsidise their students. For example, students from Tuzla Canton pay 151 KM. Ask your canton\'s ministry of education whether it covers part of the cost.',
+    ].join('\n'),
+    pricePerMonth: 400,
+    address: 'Logavina 75, Sarajevo',
+    latitude: 43.865357,
+    longitude: 18.428274,
+    roomTypes: ['Rooms in separate male and female pavilions'].join('\n'),
+    amenities: ['Meals included', 'Restaurant', 'Café', 'Library', 'Reading room', 'Multimedia hall', 'Recreation rooms'].join('\n'),
+    contact: 'Logavina 75, Sarajevo · studentskicentariz.ba',
+    imageUrl: '/images/dorms/student-center-iz.jpg',
+    applicationUrl: 'https://studentskicentariz.ba',
+  },
+  {
+    name: 'IUS Plavi Leptir (male dormitory)',
+    shortDescription: 'Male dormitory on the IUS campus, a short walk from the university. Breakfast included.',
+    description: [
+      'Run by Ilim Yayma Cemiyeti on the campus of the International University of Sarajevo. The yearly fee covers 9 months and includes breakfast, internet, hot water and cleaning of common areas. Lunch and dinner are available at the campus cafeteria.',
+      'Applying includes an interview (in person or online) and an orientation session. Fees are paid in advance in euros, plus a €100 deposit that is returned at the end of the year.',
+    ].join('\n'),
+    pricePerMonth: 478,
+    address: 'Hrasnička cesta 15, Ilidža',
+    latitude: 43.820521,
+    longitude: 18.3109,
+    roomTypes: [
+      'VIP double room (€3,600 per year)',
+      'Double room (€2,700 per year)',
+      'Three-person room (€2,700 per year)',
+      'Four/five-person room (€2,200 per year)',
+    ].join('\n'),
+    amenities: ['Breakfast included', 'Library', 'Prayer room', 'Study rooms', 'Conference room', 'Laundry', 'Table tennis and foosball'].join('\n'),
+    contact: 'info@plavileptir.com · +387 33 957 470',
+    imageUrl: '/images/dorms/plavi-leptir.jpg',
+    applicationUrl: 'https://ius.edu.ba/en/dormitories',
+  },
+  {
+    name: 'IUS Mehmet Çakır (female dormitory)',
+    shortDescription: 'Female dormitory on the IUS campus with private bathrooms and a shared kitchen.',
+    description: [
+      'Four-floor dormitory on the campus of the International University of Sarajevo, within walking distance of the university. Every room has internet, a study desk, a bookshelf and its own bathroom. Four-person rooms are split into a study room and a bedroom.',
+      'Each floor has laundry and ironing rooms, and there is a fully equipped kitchen for students. Security guards and cameras protect the building, and every student has her own room key.',
+      'The price shown is based on the IUS male dormitory; ask the dormitory for this year\'s fees.',
+    ].join('\n'),
+    pricePerMonth: 478,
+    address: 'Hrasnička cesta 15, Ilidža',
+    latitude: 43.82084,
+    longitude: 18.30989,
+    roomTypes: ['Double room with bathroom', 'Four-person room (study room + bedroom) with bathroom'].join('\n'),
+    amenities: ['Shared kitchen', 'Laundry and ironing rooms', 'Library', 'Study room', 'Computer room', 'TV lounge', '24/7 security'].join('\n'),
+    contact: 'info@ius.edu.ba · +387 33 957 101',
+    imageUrl: '/images/dorms/mehmet-cakir.jpg',
+    applicationUrl: 'https://femaledormitory.ius.edu.ba/en',
+  },
+  {
+    name: 'Studentski dom Izvor nade',
+    shortDescription: 'Foundation-run dorm in Ilidža for 128 students, with two meals a day and scholarships up to 100%.',
+    description: [
+      'The student dorm "Prof. dr. Fikret Hadžić" is run by the Izvor nade Foundation in Ilidža. It houses 128 students in separate male and female sections, and two meals a day are included.',
+      'Rooms are double or triple. Two rooms share a toilet, except on the third floor and in the newer rooms built in 2021, which have their own.',
+      'Besides accommodation, the foundation offers volunteering opportunities and career orientation programs. Scholarships cover 10% to 100% of the price.',
+    ].join('\n'),
+    pricePerMonth: 300,
+    address: 'Butmirska cesta 18d, Ilidža',
+    latitude: 43.826493,
+    longitude: 18.315091,
+    roomTypes: ['Double room', 'Triple room', 'Two rooms share a toilet (own toilet on the third floor and in rooms built in 2021)'].join('\n'),
+    amenities: ['Two meals a day', 'Cafeteria', 'Gym', 'Library', 'Volunteering opportunities', 'Career orientation programs'].join('\n'),
+    contact: 'info@izvornade.com · +387 33 778 662',
+    imageUrl: '/images/dorms/izvor-nade.jpg',
+    applicationUrl: 'https://www.izvornade.com',
+  },
+]
+
 async function main() {
   // 1. Start clean: delete children before parents
   await prisma.rating.deleteMany()
@@ -827,7 +963,7 @@ async function main() {
     },
   })
 
-  //4. Student life guides (LIFE-01, LIFE-02)
+  // 4. Student life guides (LIFE-01, LIFE-02)
   await prisma.studentGuide.createMany({ data: guides })
 
   // 5. Scholarships with the study programs each one is for (SCH-01–04)
@@ -914,7 +1050,11 @@ async function main() {
     })
   }
 
-  // 7. Show what was created
+ 
+  // 7. Dormitories (DORM-01, DORM-02)
+  await prisma.dormitory.createMany({ data: dorms })
+
+  // 8. Show what was created
   console.log('Seed finished:', {
     universities: await prisma.university.count(),
     faculties: await prisma.faculty.count(),
@@ -925,6 +1065,7 @@ async function main() {
     lecturePosts: await prisma.lecturePost.count(),
     appointments: await prisma.appointment.count(),
     ratings: await prisma.rating.count(),
+    dorms: await prisma.dormitory.count(),
   })
   console.log(`Admin login: admin@unsa.ba / ${adminPassword}`)
   console.log(`Demo students: ${demoStudents.map((s) => s.email).join(', ')} / ${demoPassword}`)
