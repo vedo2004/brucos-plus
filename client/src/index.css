@@ -276,3 +276,12 @@ h1, h2, h3, h4, h5, h6,
   color: var(--brucos-on-primary);
   font-weight: 700;
 }
+/* DORM-01, DORM-02: dorm photos fill their box (cropped, not stretched) */
+.dorm-photo {
+  height: 200px;
+  object-fit: cover;
+}
+
+.dorm-photo-lg {
+  height: 320px;
+}
