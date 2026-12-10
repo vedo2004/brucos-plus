@@ -439,6 +439,18 @@ _Keep this short. Update it when merging._
 **on hold** until the professor answers whether scholarships may come from an RSS feed). Who
 builds ADM-03/05/07 is still to agree in the team. Also open: ADM-07–08, DORM-*, INS-06–17 (code: appointments, ratings, pause, search),
 SCH-05 and SCH-07 (Should), NFR-06 (seed: 3 students, dorms, posts, ratings), NFR-07 (README).
+- DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
+  reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
+  DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
+  page in a new tab). Seed: 6 dorms with coordinates and photos in `client/public/images/dorms/`.
+  No distance or maps yet.
+
+**Not done yet:** AUTH-04 (profile picture, incl. AUTH-08's picture part), ADM-03–08, DORM-*,
+SCH-*, INS-*.
+**Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
+ADM-03–08, DORM-03, DORM-05–08 (maps, search/filter, distance, sort), SCH-_, INS-\*.
+Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
+recognises `HttpError` (NFR-03).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
