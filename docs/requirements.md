@@ -86,6 +86,9 @@ UniCredit student card, student healthcare.
 | LIFE-01 | `/student-life`: tabbed panel, one tab per category (Bootstrap nav tabs on screens ≥ 768 px, a dropdown on smaller screens). The selected category shows its guides as cards — title, image, one-line summary. Empty category → "No guides in this category yet". | Must |
 | LIFE-02 | `/student-life/:id`: what it is, who can get it, documents, where to go, cost, official link. | Must |
 | LIFE-03 | *Merged into LIFE-01 (category tabs), 8 Dec 2026.* | – |
+| LIFE-04 | Guide cards fade/slide in when the page or a tab loads (short, staggered). No animation when the user's system has "Reduce motion" on. | Should |
+| LIFE-05 | Hovering a guide card lifts it slightly (move up + stronger shadow), so it's clear the card is clickable. Same reduce-motion rule. | Should |
+| LIFE-06 | Guide detail page: map of nearby places for that guide (e.g. GRAS ticket offices, bank branches, the student clinic). Marker popup shows name and address; "Show route" opens Google Maps walking directions. Guides without places show no map. | Should |
 
 ## 7. Scholarships (SCH)
 | ID | Requirement | Pri |
@@ -140,6 +143,7 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | Appointment | postId, studentId, startTime, endTime (= start + sessionLength), status, studentNote?, ownerMessage?, proposedStartTime? |
 | Rating | appointmentId (unique), score 1–5, comment? |
 | EmailToken | token (unique), type (VERIFY/RESET), expiresAt, userId — deleted once used |
+| GuideLocation | guideId (→ StudentGuide, delete with guide), name, address, latitude, longitude |
 
 Average rating = average score of ratings whose appointment belongs to one of the user's posts.
 
@@ -178,7 +182,7 @@ Average rating = average score of ratings whose appointment belongs to one of th
 | GET | /scholarships/:id | Login | |
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
 | GET | /posts?programId= | Login | With average rating (INS-03, 04) |
-| GET | /posts/:id | Login | |
+| GET | /posts/:id | Login | `/:id` also returns `locations` (LIFE-06) |
 | POST | /posts | Login | INS-01 |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07 |
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06 |

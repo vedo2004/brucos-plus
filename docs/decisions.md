@@ -245,6 +245,12 @@ decision written here won't be "forgotten" in a teammate's session.
   fall back to Profile. The password form is its own component (`ChangePasswordForm`); leaving the
   tab removes it, so typed passwords are cleared. Reason: the page was getting long, and the two
   tasks are separate.
+- 2026-12-10 — Student life extras (LIFE-04–06), agreed in the team. Animations and hover are
+  CSS only (transform + opacity) and are switched off with `prefers-reduced-motion`, like the
+  animated background. Nearby places are a new `GuideLocation` table (one guide → many places),
+  returned with `GET /guides/:id`, and shown with the same map component as the dorm maps
+  (DORM-03/07), so LIFE-06 is built after the dorm maps. Places are seed-only for now; the
+  ADM-04 admin form does not edit them. Reason: keeps the admin form simple.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
