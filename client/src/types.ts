@@ -34,3 +34,18 @@ export type University = {
   emailDomain: string
   faculties: Faculty[]
 }
+
+// LIFE-01, LIFE-02: what GET /api/guides sends (one row of the StudentGuide table)
+export type StudentGuide = {
+  id: number
+  title: string
+  category: string
+  summary: string
+  content: string
+  officialUrl: string
+  imageUrl: string
+  createdAt: string
+}
+
+// LIFE-01: the tabs, in this order. Must match the categories used in the seed exactly.
+export const GUIDE_CATEGORIES = ['Transport', 'Banking', 'Telecom plans', 'Health', 'Other']
