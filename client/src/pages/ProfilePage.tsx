@@ -1,10 +1,12 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router'
 import { api } from '../api'
 import type { University, User } from '../types'
 import { useAuth } from '../context/AuthContext'
 import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
+import ChangePasswordForm from '../components/ChangePasswordForm'
 
 // AUTH-08: the user only stores studyProgramId. Find the program, its faculty and its
 // university in the tree from GET /api/universities.
@@ -41,6 +43,14 @@ export default function ProfilePage() {
   const [saveError, setSaveError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
+
+  // AUTH-08 / AUTH-09: which tab is open, kept in the URL (?tab=password) like Student life
+  const [searchParams, setSearchParams] = useSearchParams()
+  const activeTab = searchParams.get('tab') === 'password' ? 'password' : 'profile'
+
+  function selectTab(tab: 'profile' | 'password') {
+    setSearchParams(tab === 'profile' ? {} : { tab }, { replace: true })
+  }
 
   useEffect(() => {
     api
@@ -108,120 +118,148 @@ export default function ProfilePage() {
     }
   }
 
-    return (
+  return (
     <div className="container py-4">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader title="My profile" subtitle="Your Brucoš+ account" />
           <ErrorMessage message={error} />
-          {saved && <div className="alert alert-success">Your profile has been saved.</div>}
 
-          <div className="card">
-            <div className="card-body p-4">
-              {editing && form ? (
-                <form onSubmit={handleSubmit}>
-                  <h2 className="h4 fw-bold mb-4">Edit profile</h2>
-                  <ErrorMessage message={saveError} />
+          <ul className="nav nav-tabs mb-4">
+            <li className="nav-item">
+              <button
+                type="button"
+                className={activeTab === 'profile' ? 'nav-link active' : 'nav-link'}
+                onClick={() => selectTab('profile')}
+              >
+                Profile
+              </button>
+            </li>
+            <li className="nav-item">
+              <button
+                type="button"
+                className={activeTab === 'password' ? 'nav-link active' : 'nav-link'}
+                onClick={() => selectTab('password')}
+              >
+                Change password
+              </button>
+            </li>
+          </ul>
 
-                  <div className="row g-3 mb-3">
-                    <div className="col-sm-6">
-                      <label htmlFor="firstName" className="form-label">First name</label>
-                      <input id="firstName" name="firstName" className="form-control"
-                        value={form.firstName} onChange={handleChange} required />
-                    </div>
-                    <div className="col-sm-6">
-                      <label htmlFor="lastName" className="form-label">Last name</label>
-                      <input id="lastName" name="lastName" className="form-control"
-                        value={form.lastName} onChange={handleChange} required />
-                    </div>
-                  </div>
+          {activeTab === 'password' && <ChangePasswordForm />}
 
-                  <div className="mb-3">
-                    <label htmlFor="placeOfBirth" className="form-label">
-                      Place of birth <span className="text-body-secondary">(optional)</span>
-                    </label>
-                    <input id="placeOfBirth" name="placeOfBirth" className="form-control"
-                      value={form.placeOfBirth} onChange={handleChange} />
-                  </div>
+          {activeTab === 'profile' && (
+            <>
+              {saved && <div className="alert alert-success">Your profile has been saved.</div>}
 
-                  <div className="mb-3">
-                    <label htmlFor="email" className="form-label">Email</label>
-                    <input id="email" className="form-control" value={user.email} disabled />
-                    <div className="form-text">Your email can't be changed.</div>
-                  </div>
+              <div className="card">
+                <div className="card-body p-4">
+                  {editing && form ? (
+                    <form onSubmit={handleSubmit}>
+                      <h2 className="h4 fw-bold mb-4">Edit profile</h2>
+                      <ErrorMessage message={saveError} />
 
-                  <div className="mb-3">
-                    <label htmlFor="university" className="form-label">University</label>
-                    <input id="university" className="form-control" value={studyPlace?.university.name ?? ''} disabled />
-                    <div className="form-text">Set by your email address.</div>
-                  </div>
+                      <div className="row g-3 mb-3">
+                        <div className="col-sm-6">
+                          <label htmlFor="firstName" className="form-label">First name</label>
+                          <input id="firstName" name="firstName" className="form-control"
+                            value={form.firstName} onChange={handleChange} required />
+                        </div>
+                        <div className="col-sm-6">
+                          <label htmlFor="lastName" className="form-label">Last name</label>
+                          <input id="lastName" name="lastName" className="form-control"
+                            value={form.lastName} onChange={handleChange} required />
+                        </div>
+                      </div>
 
-                  <div className="mb-3">
-                    <label htmlFor="facultyId" className="form-label">Faculty</label>
-                    <select id="facultyId" name="facultyId" className="form-select"
-                      value={form.facultyId} onChange={handleChange} required>
-                      <option value="">Choose your faculty</option>
-                      {faculties.map((faculty) => (
-                        <option key={faculty.id} value={faculty.id}>{faculty.name}</option>
-                      ))}
-                    </select>
-                  </div>
+                      <div className="mb-3">
+                        <label htmlFor="placeOfBirth" className="form-label">
+                          Place of birth <span className="text-body-secondary">(optional)</span>
+                        </label>
+                        <input id="placeOfBirth" name="placeOfBirth" className="form-control"
+                          value={form.placeOfBirth} onChange={handleChange} />
+                      </div>
 
-                  <div className="mb-4">
-                    <label htmlFor="studyProgramId" className="form-label">Study program</label>
-                    <select id="studyProgramId" name="studyProgramId" className="form-select"
-                      value={form.studyProgramId} onChange={handleChange} disabled={!selectedFaculty} required>
-                      <option value="">Choose your study program</option>
-                      {programs.map((program) => (
-                        <option key={program.id} value={program.id}>{program.name}</option>
-                      ))}
-                    </select>
-                  </div>
+                      <div className="mb-3">
+                        <label htmlFor="email" className="form-label">Email</label>
+                        <input id="email" className="form-control" value={user.email} disabled />
+                        <div className="form-text">Your email can't be changed.</div>
+                      </div>
 
-                  <div className="d-flex flex-wrap gap-2">
-                    <button type="submit" className="btn btn-primary" disabled={saving}>
-                      {saving ? 'Saving…' : 'Save changes'}
-                    </button>
-                    <button type="button" className="btn btn-outline-primary"
-                      onClick={() => setEditing(false)} disabled={saving}>
-                      Cancel
-                    </button>
-                  </div>
-                </form>
-              ) : (
-                <>
-                  <h2 className="h4 fw-bold mb-4">
-                    {user.firstName} {user.lastName}
-                    {user.role === 'ADMIN' && <span className="badge badge-accent ms-2">Admin</span>}
-                  </h2>
+                      <div className="mb-3">
+                        <label htmlFor="university" className="form-label">University</label>
+                        <input id="university" className="form-control" value={studyPlace?.university.name ?? ''} disabled />
+                        <div className="form-text">Set by your email address.</div>
+                      </div>
 
-                  <dl className="row mb-0">
-                    <dt className="col-sm-4">Email</dt>
-                    <dd className="col-sm-8 text-break">{user.email}</dd>
+                      <div className="mb-3">
+                        <label htmlFor="facultyId" className="form-label">Faculty</label>
+                        <select id="facultyId" name="facultyId" className="form-select"
+                          value={form.facultyId} onChange={handleChange} required>
+                          <option value="">Choose your faculty</option>
+                          {faculties.map((faculty) => (
+                            <option key={faculty.id} value={faculty.id}>{faculty.name}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <dt className="col-sm-4">Place of birth</dt>
-                    <dd className="col-sm-8">
-                      {user.placeOfBirth ?? <span className="text-body-secondary">Not set</span>}
-                    </dd>
+                      <div className="mb-4">
+                        <label htmlFor="studyProgramId" className="form-label">Study program</label>
+                        <select id="studyProgramId" name="studyProgramId" className="form-select"
+                          value={form.studyProgramId} onChange={handleChange} disabled={!selectedFaculty} required>
+                          <option value="">Choose your study program</option>
+                          {programs.map((program) => (
+                            <option key={program.id} value={program.id}>{program.name}</option>
+                          ))}
+                        </select>
+                      </div>
 
-                    <dt className="col-sm-4">University</dt>
-                    <dd className="col-sm-8">{studyPlace?.university.name ?? '—'}</dd>
+                      <div className="d-flex flex-wrap gap-2">
+                        <button type="submit" className="btn btn-primary" disabled={saving}>
+                          {saving ? 'Saving…' : 'Save changes'}
+                        </button>
+                        <button type="button" className="btn btn-outline-primary"
+                          onClick={() => setEditing(false)} disabled={saving}>
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <h2 className="h4 fw-bold mb-4">
+                        {user.firstName} {user.lastName}
+                        {user.role === 'ADMIN' && <span className="badge badge-accent ms-2">Admin</span>}
+                      </h2>
 
-                    <dt className="col-sm-4">Faculty</dt>
-                    <dd className="col-sm-8">{studyPlace?.faculty.name ?? '—'}</dd>
+                      <dl className="row mb-0">
+                        <dt className="col-sm-4">Email</dt>
+                        <dd className="col-sm-8 text-break">{user.email}</dd>
 
-                    <dt className="col-sm-4">Study program</dt>
-                    <dd className="col-sm-8 mb-0">{studyPlace?.program.name ?? '—'}</dd>
-                  </dl>
-                  {studyPlace && (
-                    <button type="button" className="btn btn-primary mt-4" onClick={startEditing}>
-                      Edit profile
-                    </button>
+                        <dt className="col-sm-4">Place of birth</dt>
+                        <dd className="col-sm-8">
+                          {user.placeOfBirth ?? <span className="text-body-secondary">Not set</span>}
+                        </dd>
+
+                        <dt className="col-sm-4">University</dt>
+                        <dd className="col-sm-8">{studyPlace?.university.name ?? '—'}</dd>
+
+                        <dt className="col-sm-4">Faculty</dt>
+                        <dd className="col-sm-8">{studyPlace?.faculty.name ?? '—'}</dd>
+
+                        <dt className="col-sm-4">Study program</dt>
+                        <dd className="col-sm-8 mb-0">{studyPlace?.program.name ?? '—'}</dd>
+                      </dl>
+                      {studyPlace && (
+                        <button type="button" className="btn btn-primary mt-4" onClick={startEditing}>
+                          Edit profile
+                        </button>
+                      )}
+                    </>
                   )}
-                </>
-              )}
-            </div>
-          </div>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>
