@@ -8,6 +8,7 @@ import authRoutes from './routes/auth'
 import adminRoutes from './routes/admin'
 import guideRoutes from './routes/guides'
 import userRoutes from './routes/users'
+import scholarshipRoutes from './routes/scholarships'
 
 const app = express()
 
@@ -21,9 +22,12 @@ app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/guides', guideRoutes)
 app.use('/api/users', userRoutes)
+app.use('/api/users', userRoutes)
+app.use('/api/scholarships', scholarshipRoutes)
 
 app.use('/api', notFound)
 app.use(errorHandler)
+
 
 
 app.listen(PORT, () => {
