@@ -13,6 +13,7 @@ import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import StudentLifePage from './pages/StudentLifePage'
 import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
+import ProfilePage from './pages/ProfilePage'
 
 export default function App() {
   return (
@@ -51,7 +52,7 @@ export default function App() {
 
           {/* Appointments and profile */}
           <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><ComingSoonPage title="Profile" reqIds="AUTH-08" /></ProtectedRoute>} />
+          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/welcome/photo" element={<ProtectedRoute><ComingSoonPage title="Add a profile picture" reqIds="AUTH-04" /></ProtectedRoute>} />
 
           {/* Admin */}
