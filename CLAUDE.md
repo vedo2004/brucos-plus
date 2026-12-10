@@ -4,6 +4,7 @@ Context for Claude Code. Read this first in every session. Keep it short and cur
 detailed specs live in `docs/`.
 
 ## What we are building
+
 Brucos+ is a course-project web app (CS412 Web Application Development) for students in
 Sarajevo: dormitories, student life guides, scholarships and peer tutoring
 (instructions/lectures) with appointments and ratings. Admins manage content. It runs on our
@@ -18,13 +19,15 @@ laptops for the demo; it is **not** production software.
 **Deadlines:** feature freeze **18 Dec 2026** · submission and defense **24 Dec 2026**.
 
 ## Team
-| Person | Area | GitHub | Works with Claude Code how |
-|---|---|---|---|
-| Vedad | _fill in_ | vedo2004 | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
-| Husein | Student life and Dormitories | huseinjasic | Claude explains and generates code, I review and approve code. |
-| _Teammate 3_ | _fill in_ | _fill in_ | _fill in_ |
+
+| Person         | Area                          | GitHub      | Works with Claude Code how                                                      |
+| -------------- | ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| Vedad          | _fill in_                     | vedo2004    | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
+| Husein         | Student life and Dormitories  | huseinjasic | Claude explains and generates code, I review and approve code.                  |
+| Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude writes and explains, I review and aprove code.                           |
 
 ## Tech stack (fixed — do not add libraries without a decision in docs/decisions.md)
+
 - **TypeScript everywhere** (`.tsx` for components, `.ts` otherwise), like the CS412 lectures.
   TypeScript 7, strict. Code style: single quotes, no semicolons, imports without file
   extensions (`'./App'`, not `'./App.tsx'`), `import type` for type-only imports.
@@ -53,6 +56,7 @@ laptops for the demo; it is **not** production software.
   `server/src/utils/distance.ts`.
 
 ## Repository layout (what exists now)
+
 ```
 client/                      React app, dev server http://localhost:5173
   vite.config.ts             proxy: /api and /uploads → :3000 (so no CORS setup)
@@ -129,11 +133,12 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 ```
 
 ## Rules Claude must follow in this repo
+
 1. **Respect who writes what.** Check the Team table. For a teammate who writes code by hand,
    explain and review — don't rewrite or "fix" their files unless they ask.
 2. **Cite requirement IDs.** Every task, branch, commit and PR names the ID it implements
    (e.g. `INS-06`). Add a short comment like `// INS-06` above the main handler.
-3. **Must before Should.** Don't build a *Should* item unless asked; never build anything
+3. **Must before Should.** Don't build a _Should_ item unless asked; never build anything
    in "Out of scope" (roommate posts, study materials, Q&A forum, messaging).
 4. **Security is enforced on the server.** `requireAuth` on every protected route
    (`router.get('/', requireAuth, handler)`), `requireAuth, requireAdmin` on admin routes
@@ -161,6 +166,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 13. **Follow the design rules** below.
 
 ## Design rules
+
 - **Colors only through the theme.** No hex/rgb colors and no inline `style={{...}}` in
   components. Use Bootstrap classes (`btn-primary`, `btn-outline-primary`, `text-body-secondary`,
   `card`, `alert-*`) and our classes: `btn-accent` (gold, dark text — use rarely),
@@ -180,6 +186,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   first with these shared pieces.
 
 ## Key domain rules (easy to get wrong)
+
 - Email domain must match the chosen university, subdomains allowed
   (UNSA `unsa.ba`, IUS `ius.edu.ba`, SSST `ssst.edu.ba`, IBU `ibu.edu.ba`).
 - Password: ≥ 8 chars, at least one letter and one digit.
@@ -207,7 +214,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - Guide categories (exact spelling, tab order): Transport, Banking, Telecom plans, Health, Other.
 
 ## Commands
+
 Run backend commands in `server/`, frontend commands in `client/`, git from the repo root.
+
 ```
 # server (terminal 1)
 npm install
@@ -229,9 +238,11 @@ npx prisma migrate reset    # wipe DB, re-run all migrations + seed
 ```
 
 ## Current status
+
 _Keep this short. Update it when merging._
 
 **Done (merged to `main`):**
+
 - Foundation (5–6 Dec): TypeScript client + server, Prisma with all 11 tables, seed
   (4 universities, 9 faculties, 16 programs, admin `admin@unsa.ba` / `SEED_ADMIN_PASSWORD`).
 - AUTH-01, AUTH-02, AUTH-03 register: `POST /api/auth/register` + RegisterPage + CheckEmailPage.
@@ -268,7 +279,7 @@ _Keep this short. Update it when merging._
   home, no jump through `/dormitories` (PR #17).
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-ADM-03–08, DORM-*, SCH-*, INS-*.
+ADM-03–08, DORM-_, SCH-_, INS-\*.
 Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
 recognises `HttpError` (NFR-03).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
