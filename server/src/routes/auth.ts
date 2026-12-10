@@ -204,6 +204,39 @@ router.post('/forgot-password', async (req, res) => {
   res.json({ message: 'If an account exists, we sent a reset link' })
 })
 
+// AUTH-13: the /reset-password page sends the token from the email link and the new password
+// Someone who was already logged in stays logged in until their JWT expires
+// Can be fixed with counter implementation that goes up and saves in JWT on every password reset
+// DISCLAIMER: not implemented since it requires schema change and migration
+router.post('/reset-password', async (req, res) => {
+  const body = req.body ?? {}
+  const token = requireString(body.token, 'Token')
+  const password = body.password
+
+  const emailToken = await prisma.emailToken.findUnique({ where: { token } })
+  if (!emailToken || emailToken.type !== 'RESET' || emailToken.expiresAt < new Date()) {
+    throw new HttpError(400, 'This reset link is invalid or has expired')
+  }
+
+  if (typeof password !== 'string' || !isStrongPassword(password)) {
+    throw new HttpError(400, 'Password must have at least 8 characters, including a letter and a number')
+  }
+
+  const passwordHash = await bcrypt.hash(password, 10)
+
+  // Both or neither: save the new password and delete the user's email tokens (this reset link
+  // is single use). Opening the link proves the student owns the inbox, so it also verifies them.
+  await prisma.$transaction([
+    prisma.user.update({
+      where: { id: emailToken.userId },
+      data: { passwordHash, emailVerified: true },
+    }),
+    prisma.emailToken.deleteMany({ where: { userId: emailToken.userId } }),
+  ])
+
+  res.json({ message: 'Your password has been changed. You can now log in.' })
+})
+
 // Who am I? Used by the frontend after a page refresh.
 router.get('/me', requireAuth, async (req, res) => {
   if (!req.user) {
