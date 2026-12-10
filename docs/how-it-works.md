@@ -28,6 +28,14 @@ Browser (React, :5173)          Vite dev server             Express (:3000)     
 - **Errors:** `throw new HttpError(404, 'Dormitory not found')` anywhere in a route. Express 5
   sends it to `errorHandler`, which answers `{ error }`. Any other thrown error is a bug: it's
   logged in the server terminal and the user only sees "Something went wrong" (500).
+  One exception (NFR-03, PR #22): a body that isn't valid JSON makes `express.json()` throw a
+  `SyntaxError` before any route runs; `errorHandler` answers that with 400 "The request body
+  is not valid JSON" and doesn't log it (it's bad input, not a bug). At request time nothing
+  else in our server throws a SyntaxError (a typo in our code stops `tsx` from starting).
+- **Each route starts at the left edge.** `router.put(...)` is just a function call, so pasted
+  *inside* another handler it still compiles — but then it's only registered when that other
+  route runs (until then: 404). Happened once with `/me/password` inside `/me`. If the lines
+  around a pasted route are indented, you're inside something; ⇧⌥F (Format Document) shows it.
 - `src/config.ts` reads `.env` values once; a missing required value stops the server at start.
 
 ### Recipe: a new endpoint
@@ -99,6 +107,26 @@ router.get('/mine', requireAuth, async (req, res) => {
 ```
 On the frontend nothing extra is needed: `api.get(...)` already sends the token, and the page
 should be wrapped in `<ProtectedRoute>` in `App.tsx`.
+
+### The "me" routes: profile and password (AUTH-08, AUTH-09)
+All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
+
+| Endpoint | Body | Does | Answers |
+|---|---|---|---|
+| `PUT /me` | `firstName, lastName, placeOfBirth, studyProgramId` | Saves only these 4 fields | `{ user }` (`publicUserFields`, same shape as `/auth/me`) |
+| `PUT /me/password` | `currentPassword, newPassword` | bcrypt-compares the current one, checks AUTH-03, saves the new hash | `{ message }` |
+| `POST /me/avatar` | (AUTH-04, not built yet) | | |
+
+- **Whose data = `req.user.id` from the token.** Never read an id, `email` or `role` from the
+  body — they aren't in `data`, so they can't change, even when sent from DevTools.
+- **Re-check the rules that register checks:** `requireString`/`optionalString` for names, and
+  the new program must be at the university of the student's email (`emailMatchesDomain` with
+  the email **from the database**), otherwise a UNSA student could switch to an IUS program.
+- **Loading the user with its hash** (`findUnique` without `select`) is fine when you need
+  `passwordHash` to compare — as long as that object is never sent; answer with a message or
+  with `select: publicUserFields`.
+- **Wrong current password → 400**, not 401: 401 means "not logged in", and the student is.
+  The current password is checked before the new password's rule.
 
 ### Recipe: an admin-only endpoint (ADM-02)
 ```
@@ -182,7 +210,9 @@ Server: token exists? type VERIFY? not expired?  no → 400 "invalid or has expi
 `requireString(value, 'Field name')` (400 if missing/empty, returns trimmed text),
 `optionalString(value)` (empty → null), `isValidEmail`, `isStrongPassword` (AUTH-03, also for
 AUTH-09/13), `emailMatchesDomain`. Read input from `const body = req.body ?? {}` so a request
-without a body gives 400, not 500.
+without a body gives 400, not 500. **Passwords never go through `requireString`** (it trims,
+and spaces can be part of a password): check them by hand,
+`typeof password !== 'string' || password === ''` (login, AUTH-09).
 
 Call the check functions with their argument: `if (!isValidEmail(email))`. Writing
 `if (!isValidEmail)` tests whether the function *exists* (always true), so the check never
@@ -214,8 +244,10 @@ register until PR #11.
 - `api.ts` is the **only** place that calls `fetch`: `api.get<Type>('/path')`,
   `api.post<Type>('/path', body)`. It adds the token and throws `ApiError` with the server's
   message. The `<Type>` is a generic: you tell it what comes back, and TypeScript checks the rest.
-- `useAuth()` gives `{ user, loading, saveLogin, logout }` anywhere. After a successful login,
-  call `saveLogin(token, user)`; the Navbar updates by itself.
+- `useAuth()` gives `{ user, loading, saveLogin, updateUser, logout }` anywhere. After a
+  successful login, call `saveLogin(token, user)`; the Navbar updates by itself. After the
+  server changed the user (profile save), call `updateUser(data.user)` with the user **the
+  server sent back** (trimmed, `null` for an empty place of birth) — the token stays the same.
 - `types.ts` holds types for backend data. When a route's response changes, change its type.
 - Styling: Bootstrap classes only (`container`, `row`/`col-md-6`, `card`, `btn btn-primary`,
   `alert alert-danger`, spacing like `py-5`, `mb-3`, `me-2`).
@@ -243,6 +275,37 @@ register until PR #11.
   ```
   (LoginPage shows "Resend verification link" only for 403, not for 401.)
 - Extra buttons in or near a form get `type="button"`, otherwise they submit the form.
+
+### Tabs (ProfilePage, StudentLifePage)
+Bootstrap draws the tabs (`ul.nav.nav-tabs` > `li.nav-item` > `button.nav-link`, plus `active`
+on the open one); **React** decides which panel shows — no Bootstrap JavaScript. The open tab
+lives in the URL so a refresh keeps it:
+```tsx
+const [searchParams, setSearchParams] = useSearchParams()
+const activeTab = searchParams.get('tab') === 'password' ? 'password' : 'profile' // unknown → first tab
+
+function selectTab(tab: 'profile' | 'password') {
+  setSearchParams(tab === 'profile' ? {} : { tab }, { replace: true }) // replace: no Back-button trail
+}
+// ...
+{activeTab === 'password' && <ChangePasswordForm />}
+```
+`useSearchParams` is a hook → above any early `return`. A panel that isn't shown is removed, so a
+component inside it (e.g. `ChangePasswordForm`) loses its state — the password fields are empty
+when you come back. State kept in the page itself (the Edit profile form) survives tab switches.
+On small screens StudentLifePage swaps its 5 tabs for a `<select>`; ProfilePage's 2 tabs fit.
+
+### Splitting a page into components
+When part of a page has its own fields, messages and request and shares nothing with the rest
+(the Change password form), give it its own file in `components/` with its own `useState`s and
+render it with one line (`<ChangePasswordForm />`). Keeps the page short enough to explain.
+
+### Profile page notes (AUTH-08)
+- The user only stores `studyProgramId`; `findStudyPlace(universities, id)` in ProfilePage walks
+  the `/api/universities` tree to get program, faculty and university names.
+- Edit profile: university and email are shown **disabled** (not changeable); the faculty
+  dropdown lists only the student's own university. The form state is `ProfileForm | null`,
+  filled when Edit is clicked (`startEditing`).
 
 ### One-time actions when a page opens (StrictMode)
 `main.tsx` wraps the app in `<StrictMode>`, which in **development** runs every `useEffect`
@@ -367,6 +430,8 @@ Then look at it in light **and** dark mode and at phone width.
 - Type-only imports: `import type { User } from '../types'` (required by `verbatimModuleSyntax`).
 - Unused parameter: prefix with `_` (`_req`).
 - Narrowing: after `if (!x) throw …` or `if (err instanceof HttpError)`, TypeScript knows more.
+  It does **not** carry that into a function that runs later (a click handler declared in the
+  component): `startEditing` needs its own `if (!user || !studyPlace) return`.
 - `!` ("this isn't null") only when truly certain — e.g. `getElementById('root')!`.
 - Errors show as red underlines in VS Code; `npm run typecheck` (server) and `npm run build`
   (client) check the whole project.

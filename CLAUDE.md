@@ -71,17 +71,22 @@ client/                      React app, dev server http://localhost:5173
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
                              Faculty, StudyProgram, StudentGuide (add new ones here)
-  src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, logout };
-                             on start calls GET /api/auth/me if a token is saved
+  src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
+                             on start calls GET /api/auth/me if a token is saved;
+                             updateUser(user) after a profile save (navbar name updates)
   src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
                              ThemeToggle), ProtectedRoute (adminOnly prop), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
                              optional subtitle and actions), ThemeToggle (🌙/☀️),
-                             AnimatedBackground (3 drifting color clouds)
+                             AnimatedBackground (3 drifting color clouds),
+                             ChangePasswordForm (AUTH-09: current/new/confirm, own state)
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
-                             StudentGuideDetailPage (content as headings and lists)
+                             StudentGuideDetailPage (content as headings and lists),
+                             ProfilePage (AUTH-08/09: tabs Profile | Change password,
+                             open tab in the URL ?tab=password; Profile = details +
+                             Edit profile form; names found in the /api/universities tree)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -101,7 +106,9 @@ server/                      Express API, http://localhost:3000
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
                              SMTP_USER/SMTP_PASS (optional); CLIENT_URL constant for links
   src/prisma.ts              the one shared PrismaClient
-  src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler
+  src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler (HttpError →
+                             its status; SyntaxError from express.json() → 400 "not valid
+                             JSON" (NFR-03); anything else → logged + 500)
   src/middleware/auth.ts     signToken(user) → JWT; requireAuth → checks Bearer token,
                              sets req.user = { id, role } or throws 401; requireAdmin
                              (ADM-02, after requireAuth) → 403 unless role is ADMIN
@@ -123,6 +130,8 @@ server/                      Express API, http://localhost:3000
                              /reset-password, GET /me (requireAuth); helpers
                              sendVerificationEmail(user), sendPasswordResetEmail(user)
   src/routes/guides.ts       GET /api/guides, GET /api/guides/:id (requireAuth)
+  src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
+                             PUT /me/password (AUTH-09); POST /me/avatar comes with AUTH-04
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; no routes yet (ADM-06 users go here)
 docs/                        requirements, how-it-works, decisions, setup, workflow
@@ -194,6 +203,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - A password reset also **verifies** the account (opening the link proves inbox ownership) and
   deletes all of the user's email tokens.
 - After login the app goes to the home page `/` (LoginPage's guard is the only redirect).
+- Profile (AUTH-08): email and role are never editable (the server doesn't read them). The study
+  program can only change **within the student's own university** — the email domain decides
+  it (AUTH-02), checked again on the server.
+- Change password (AUTH-09) needs the current password; wrong current → **400** (not 401: the
+  student is logged in, the form input is wrong). The current session stays logged in.
 - Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `RESCHEDULE_PROPOSED`,
   `CANCELLED`. "Completed" is **calculated** (APPROVED and endTime passed), never stored.
 - Slots: start at 07:00, step = session length, last session must end by 22:00; booking window
@@ -266,11 +280,16 @@ _Keep this short. Update it when merging._
   bcrypt) + `/reset-password` page (new + confirm). Also verifies the account.
 - Fixes: display name "Brucoš+" everywhere users see it (PR #15); after login go straight to
   home, no jump through `/dormitories` (PR #17).
+- NFR-03 fix (PR #22): a request with broken JSON answers 400 "The request body is not valid
+  JSON" instead of 500 (`errorHandler` recognises the `SyntaxError` from `express.json()`).
+- AUTH-08 profile (PR #23, without the picture part): `PUT /api/users/me` (new
+  `routes/users.ts`) + `/profile` page (details, Edit profile form, centered card). The picture
+  (upload/replace/remove) comes with AUTH-04.
+- AUTH-09 change password (PR #24): `PUT /api/users/me/password` + `ChangePasswordForm`; the
+  profile page has two tabs, Profile and Change password (`?tab=password`).
 
-**Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-ADM-03–08, DORM-*, SCH-*, INS-*.
-Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
-recognises `HttpError` (NFR-03).
+**Not done yet:** AUTH-04 (profile picture, incl. AUTH-08's picture part), ADM-03–08, DORM-*,
+SCH-*, INS-*.
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists.
 
@@ -280,6 +299,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next (auth):** the broken-JSON 400 fix, then AUTH-08/09 profile + change password, then
-AUTH-04 profile picture (multer, planned). Other modules: protect routes with `requireAuth`,
+**Next (auth):** AUTH-04 profile picture: multer (planned, record the decision first),
+`POST /api/users/me/avatar`, `/welcome/photo` after the first login, and upload/replace/remove
+on the profile page. Other modules: protect routes with `requireAuth`,
 admin write routes (ADM-03–05) with `requireAuth, requireAdmin`.

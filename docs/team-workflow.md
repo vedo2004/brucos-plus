@@ -55,6 +55,23 @@ git push
 To make conflicts rarer: if a teammate merged while you worked, `git merge main` into your
 branch **before** opening the PR.
 
+## Two common Git fixes
+**Wrote (or `git add`-ed) code on `main` by mistake, not committed yet?** Nothing to undo —
+uncommitted changes aren't tied to a branch, they move with you:
+```bash
+git pull                              # fresh main; your changes stay
+git checkout -b <ID-what-it-is>       # new branch, your changes come along
+git status                            # On branch <ID-...>, your files listed
+```
+
+**Last commit has a mistake and isn't pushed yet?** Fix the file, then replace the commit
+instead of adding a "fix" commit:
+```bash
+git add <the fixed file>
+git commit --amend --no-edit          # --no-edit keeps the message, no editor opens
+```
+Only for commits that are **not pushed**: after amending a pushed commit, `git push` refuses.
+
 ## Rules that keep context in sync
 - Long chats lose detail. Start a fresh session per task; rely on files, not chat history.
 - A good design discussion in chat? Copy its conclusion into `docs/decisions.md`. You can also

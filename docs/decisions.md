@@ -171,7 +171,8 @@ decision written here won't be "forgotten" in a teammate's session.
   page sends only one request.
 - 2026-12-09 — Found, not fixed yet: a request with invalid JSON answers 500 "Something went
   wrong" instead of 400, because `errorHandler` only recognises `HttpError` (Express marks
-  body-parser errors with `status: 400`). Small fix for its own branch (NFR-03).
+  body-parser errors with `status: 400`). Small fix for its own branch (NFR-03). *Fixed 10 Dec,
+  PR #22, see below.*
 - 2026-12-09 — Guide images are company logos in `client/public/images/guides/`, shown whole
   (`object-fit: contain`) on a white panel via `.guide-logo` in index.css, so they work in
   both light and dark mode. Logos belong to their owners and only identify the service.
@@ -214,6 +215,36 @@ decision written here won't be "forgotten" in a teammate's session.
   like phishing (seen 10 Dec: a verification and a reset email were in Gmail's Sent folder but
   never arrived). Mitigation: add `brucos.plus.team@gmail.com` to Safe senders on every demo
   account. **Demo plan B:** comment out the `SMTP_` lines → links are printed in the terminal.
+- 2026-12-10 — NFR-03 fix (PR #22): `errorHandler` answers **400** "The request body is not valid
+  JSON" for any `SyntaxError`, without logging it. Checked with `err instanceof SyntaxError` only
+  (not express's `type: 'entity.parse.failed'` field). Reason: simpler to explain, and at request
+  time only `express.json()` throws a SyntaxError in our server (a code typo stops `tsx` from
+  starting). If a route ever calls `JSON.parse` itself, its error would also become 400.
+- 2026-12-10 — AUTH-08: profile and password routes live in a new `routes/users.ts` mounted at
+  `/api/users` (matches requirements §10), `requireAuth` on each route. `PUT /users/me` reads only
+  first name, last name, place of birth and study program — email and role are never read, so
+  they can't change. Same validation as register.
+- 2026-12-10 — AUTH-08: the new study program must belong to the university of the student's
+  email (checked on the server with `emailMatchesDomain`, email from the database). Reason:
+  otherwise the profile would bypass AUTH-02. The form shows the university as a disabled field
+  and lists only that university's faculties.
+- 2026-12-10 — AUTH-08: `PUT /users/me` answers `{ user }` (same shape as `/auth/me`), and the page
+  puts it into AuthContext with the new `updateUser(user)`, so the navbar name changes without a
+  refresh. The server's version is used because the server trims/cleans the input.
+- 2026-12-10 — AUTH-08 picture part (upload/replace/remove) is left for AUTH-04, which brings
+  multer. Profile page layout: one centered column (`row justify-content-center` + `col-lg-8`)
+  holding the header and the card; "Edit profile" sits under the details.
+- 2026-12-10 — AUTH-09: `PUT /users/me/password` with `currentPassword` + `newPassword`. Wrong
+  current password → **400** "Current password is incorrect" (not 401, which means "not logged
+  in"). The current password is checked before the AUTH-03 rule; the rule's message is the same
+  as register/reset. Confirm is checked only in the form. Answers only `{ message }`.
+- 2026-12-10 — AUTH-09: after a password change the student **stays logged in** (same JWT). Same
+  known limitation as reset: other logged-in sessions also stay valid until their token expires.
+- 2026-12-10 — Profile page in **two tabs**, Profile and Change password (PR #24), like
+  StudentLifePage: open tab in the URL (`/profile?tab=password`, `replace: true`), unknown values
+  fall back to Profile. The password form is its own component (`ChangePasswordForm`); leaving the
+  tab removes it, so typed passwords are cleared. Reason: the page was getting long, and the two
+  tasks are separate.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
