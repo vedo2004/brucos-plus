@@ -24,7 +24,7 @@ laptops for the demo; it is **not** production software.
 | -------------- | ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
 | Vedad          | _fill in_                     | vedo2004    | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
 | Husein         | Student life and Dormitories  | huseinjasic | Claude explains and generates code, I review and approve code.                  |
-| Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude explains and generates code, I review and approve code.                  |
+| Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude writes and explains, I review and aprove code.                           |
 
 ## Tech stack (fixed — do not add libraries without a decision in docs/decisions.md)
 
