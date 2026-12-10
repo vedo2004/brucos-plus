@@ -10,6 +10,7 @@ import LoginPage from './pages/auth/LoginPage'
 import VerifyEmailPage from './pages/auth/VerifyEmailPage'
 import AnimatedBackground from './components/AnimatedBackground'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
+import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 
 export default function App() {
   return (
@@ -23,10 +24,9 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/check-email" element={<CheckEmailPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-                    
+          <Route path="/verify-email" element={<VerifyEmailPage />} />   
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ComingSoonPage title="Reset password" reqIds="AUTH-13" />} />
+          <Route path="/reset-password" element={<ResetPasswordPage />} />
 
           {/* Dormitories */}
           <Route path="/dormitories" element={<ProtectedRoute><ComingSoonPage title="Dormitories" reqIds="DORM-01" /></ProtectedRoute>} />
