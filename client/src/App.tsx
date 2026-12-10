@@ -27,6 +27,7 @@ import InstructionsPage from './pages/instructions/InstructionsPage'
 import EditPostPage from './pages/instructions/EditPostPage'
 import PostDetailPage from './pages/instructions/PostDetailPage'
 import DormitoriesPage from './pages/DormitoriesPage'
+import DormitoryDetailPage from './pages/DormitoryDetailPage'
 
 export default function App() {
   return (
@@ -46,7 +47,7 @@ export default function App() {
 
           {/* Dormitories */}
           <Route path="/dormitories" element={<ProtectedRoute><DormitoriesPage /></ProtectedRoute>} />
-          <Route path="/dormitories/:id" element={<ProtectedRoute><ComingSoonPage title="Dormitory details" reqIds="DORM-02" /></ProtectedRoute>} />
+          <Route path="/dormitories/:id" element={<ProtectedRoute><DormitoryDetailPage /></ProtectedRoute>} />
 
           {/* Student life */}
           <Route path="/student-life" element={<ProtectedRoute><StudentLifePage /></ProtectedRoute>} />
