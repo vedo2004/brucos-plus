@@ -7,6 +7,7 @@ type AuthContextValue = {
   user: User | null
   loading: boolean
   saveLogin: (token: string, user: User) => void
+  updateUser: (user: User) => void
   logout: () => void
 }
 
@@ -36,13 +37,18 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setUser(newUser)
   }
 
+  // AUTH-08: after the profile is saved, show the new data everywhere (e.g. the navbar name)
+  function updateUser(newUser: User) {
+    setUser(newUser)
+  }
+
   function logout() {
     setToken(null)
     setUser(null)
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, saveLogin, logout }}>
+    <AuthContext.Provider value={{ user, loading, saveLogin, updateUser, logout }}>
       {children}
     </AuthContext.Provider>
   )
