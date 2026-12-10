@@ -70,7 +70,7 @@ client/                      React app, dev server http://localhost:5173
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram (add new ones here)
+                             Faculty, StudyProgram, StudentGuide (add new ones here)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, logout };
                              on start calls GET /api/auth/me if a token is saved
   src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
@@ -79,17 +79,23 @@ client/                      React app, dev server http://localhost:5173
                              optional subtitle and actions), ThemeToggle (🌙/☀️),
                              AnimatedBackground (3 drifting color clouds)
   src/pages/                 HomePage (health check + university cards),
-                             ComingSoonPage (uses PageHeader), NotFoundPage
+                             ComingSoonPage (uses PageHeader), NotFoundPage,
+                             StudentLifePage (category tabs / dropdown, ?tab= in URL),
+                             StudentGuideDetailPage (content as headings and lists)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
-                             navigate state), LoginPage (saveLogin → /dormitories;
-                             redirects home if already logged in), VerifyEmailPage
-                             (reads ?token=, POSTs it once — useRef guard for StrictMode)
+                             navigate state), LoginPage (after saveLogin its "already
+                             logged in" guard sends to / — the only redirect; on 403 shows
+                             "Resend verification link"; "Forgot password?" link),
+                             VerifyEmailPage (reads ?token=, POSTs it once — useRef guard
+                             for StrictMode), ForgotPasswordPage (email → neutral message),
+                             ResetPasswordPage (?token= + new/confirm password)
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
-                             1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD)
+                             1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
+                             "Brucoš"), 10 student guides (logos in client/public/images/guides/)
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   src/index.ts               app setup: express.json(), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -101,7 +107,8 @@ server/                      Express API, http://localhost:3000
                              (ADM-02, after requireAuth) → 403 unless role is ADMIN
   src/types/express.d.ts     adds the optional req.user to Express's Request type
   src/utils/validation.ts    requireString, optionalString, isValidEmail,
-                             isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02)
+                             isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02),
+                             parseId (route :id → number or 400)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
   src/utils/mailer.ts        sendEmail({ to, subject, text }) — Gmail via Nodemailer, or
@@ -112,8 +119,10 @@ server/                      Express API, http://localhost:3000
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
   src/routes/auth.ts         POST /register (+ sends verification email), POST /login,
-                             POST /verify-email, GET /me (requireAuth);
-                             sendVerificationEmail(user) helper (reuse for AUTH-11)
+                             POST /verify-email, /resend-verification, /forgot-password,
+                             /reset-password, GET /me (requireAuth); helpers
+                             sendVerificationEmail(user), sendPasswordResetEmail(user)
+  src/routes/guides.ts       GET /api/guides, GET /api/guides/:id (requireAuth)
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; no routes yet (ADM-06 users go here)
 docs/                        requirements, how-it-works, decisions, setup, workflow
@@ -163,6 +172,10 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   or `.glass` elements — Bootstrap utilities are `!important` and break the glass effect.
 - **Contrast:** never white text on the gold accent; don't use gold (`text-accent`) for small
   text in light mode. Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
+- **Display name is "Brucoš+"** (with š) in everything users see: page text, titles, emails,
+  the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
+  `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
+  database name.
 - Polish (images, icons, landing page) is planned for **15–17 Dec**; until then, functionality
   first with these shared pieces.
 
@@ -176,6 +189,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   deletes the older token of the same type. Use `createEmailToken` — don't write this again.
 - If the verification email can't be sent, register deletes the new user and answers 500
   ("please try again"), so the student is never stuck with an unverifiable account.
+- Resend verification and forgot-password **always give the same answer**, whether the email
+  has an account or not (no account enumeration).
+- A password reset also **verifies** the account (opening the link proves inbox ownership) and
+  deletes all of the user's email tokens.
+- After login the app goes to the home page `/` (LoginPage's guard is the only redirect).
 - Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `RESCHEDULE_PROPOSED`,
   `CANCELLED`. "Completed" is **calculated** (APPROVED and endTime passed), never stored.
 - Slots: start at 07:00, step = session length, last session must end by 22:00; booking window
@@ -240,16 +258,28 @@ _Keep this short. Update it when merging._
   (`requireAuth`), `parseId` helper in `utils/validation.ts`. StudentLifePage: category tabs
   (≥ 768 px) / dropdown (smaller), selected tab kept in the URL (`?tab=`). Detail page splits
   content into headings and lists. Seed: 10 guides with logos in `client/public/images/guides/`.
+- AUTH-11 resend verification (PR #16): `POST /api/auth/resend-verification` (new link, old one
+  dies, same answer always) + "Resend verification link" button on login when it answers 403.
+- AUTH-12 forgot password (PR #18): `POST /api/auth/forgot-password` (1 h RESET link, same
+  answer always) + `/forgot-password` page + "Forgot password?" link under the password field.
+- AUTH-13 reset password (PR #20): `POST /api/auth/reset-password` (RESET token, AUTH-03 rule,
+  bcrypt) + `/reset-password` page (new + confirm). Also verifies the account.
+- Fixes: display name "Brucoš+" everywhere users see it (PR #15); after login go straight to
+  home, no jump through `/dormitories` (PR #17).
 
 **Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-AUTH-11–13 (resend verification, forgot/reset password), ADM-03–08, DORM-*, SCH-*, INS-*.
+ADM-03–08, DORM-*, SCH-*, INS-*.
 Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
 recognises `HttpError` (NFR-03).
+Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
+until they expire (24 h); forgot-password answers a bit slower when the account exists.
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
+University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.team@gmail.com` to
+Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
+server terminal.
 
-**Next:** AUTH-11 resend verification (reuse `sendVerificationEmail`; old link stops working
-because `createEmailToken` deletes it), then AUTH-12/13 forgot/reset password (RESET tokens,
-1 h). Other modules can start now: protect their routes with `requireAuth`, and their admin
-write routes (ADM-03–05) with `requireAuth, requireAdmin`.
+**Next (auth):** the broken-JSON 400 fix, then AUTH-08/09 profile + change password, then
+AUTH-04 profile picture (multer, planned). Other modules: protect routes with `requireAuth`,
+admin write routes (ADM-03–05) with `requireAuth, requireAdmin`.

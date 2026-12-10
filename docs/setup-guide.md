@@ -45,7 +45,7 @@ Open `server/.env` and set:
 npm install
 npx prisma migrate dev    # creates the "brucos" database + tables, generates the client
 npx prisma db seed        # prints "Seed finished: { universities: 4, ... }"
-npm run dev               # "Brucos+ server running on http://localhost:3000" — leave running
+npm run dev               # "Brucoš+ server running on http://localhost:3000" — leave running
 ```
 Check: http://localhost:3000/api/universities shows JSON.
 
@@ -85,6 +85,7 @@ cd ../client && npm install
 | "Cannot GET /" | You opened http://localhost:3000 (the API). The app is at http://localhost:5173 |
 | Login says "Please verify your email first" | Open the verification link from the email. Without SMTP settings the email (with the link) is printed in the server terminal |
 | Register says "We could not send the verification email" | Gmail refused: check `SMTP_USER`/`SMTP_PASS` in `server/.env` (app password without spaces); the real reason is in the server terminal. Or remove both lines to print emails instead |
-| Verification email doesn't arrive | Look in Spam; the address must be the one you registered with (a university address) |
+| Verification or reset email doesn't arrive | Look in the team Gmail's **Sent** folder: if it's there, our side worked and your university's filter has it. Search your mailbox for "Brucoš", check Junk, the "Other" tab and Microsoft's quarantine notice; wait a few minutes. Then add `brucos.plus.team@gmail.com` to **Safe senders** (Outlook web: Settings → Mail → Junk email). Until then: comment out the `SMTP_` lines and take the link from the terminal |
+| GitHub PR says "This branch has conflicts" | See `docs/team-workflow.md` → "When a PR has conflicts" |
 | Page shows only the background, no navbar | A React component crashed: open the browser console (Chrome on Mac ⌥⌘J) and read the red error |
 | Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |

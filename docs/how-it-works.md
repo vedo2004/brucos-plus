@@ -76,6 +76,12 @@ Logout: token removed + user = null (nothing to do on the server)
   narrow first: `if (!req.user) throw new HttpError(401, 'Please log in')`, then use
   `req.user.id` / `req.user.role`. Never trust a user id sent in the request body.
 - To send a user to the browser, always use `select: publicUserFields`.
+- **After login** LoginPage only calls `saveLogin(...)`; its guard
+  `if (user) return <Navigate to="/" replace />` then sends the student home. Don't add a
+  `navigate(...)` after `saveLogin` as well: React Router runs navigations as transitions, the
+  page re-renders with the user set first, and the guard wins anyway (that was the jump through
+  `/dormitories`, fixed in PR #17). To change where login leads (e.g. AUTH-04's photo step),
+  change the guard.
 
 ### Recipe: a protected endpoint
 ```ts
@@ -128,7 +134,7 @@ Notes:
   the Navbar shows the Admin link only when `user.role === 'ADMIN'`. That's UX only; the
   server check above is the real protection.
 
-### Email verification and sending email (AUTH-10)
+### Email verification and sending email (AUTH-10–13)
 ```
 Register → user saved (emailVerified false) → createEmailToken(user.id, 'VERIFY')
          → sendEmail(...)  link: http://localhost:5173/verify-email?token=<64 hex chars>
@@ -154,21 +160,23 @@ Server: token exists? type VERIFY? not expired?  no → 400 "invalid or has expi
 - Register: if sending fails, the new user is deleted (`onDelete: Cascade` removes its token)
   and the answer is 500 "please try again".
 
-### Recipe: an endpoint that emails a link (AUTH-11/12 will look like this)
-```ts
-import { createEmailToken } from '../utils/emailTokens'
-import { sendEmail } from '../utils/mailer'
-import { CLIENT_URL } from '../config'
+### The four email endpoints (all in `routes/auth.ts`, all public)
+| Endpoint | Sends / does | Answers |
+|---|---|---|
+| `POST /verify-email { token }` | VERIFY token → `emailVerified = true`, token deleted | 200, or 400 "invalid or has expired" |
+| `POST /resend-verification { email }` | Email only if the account exists **and** is unverified (`sendVerificationEmail`) | Always the same 200 message |
+| `POST /forgot-password { email }` | Email to any existing account (`sendPasswordResetEmail`, RESET, 1 h) | Always "If an account exists, we sent a reset link" |
+| `POST /reset-password { token, password }` | RESET token → new bcrypt hash + `emailVerified = true`, **all** the user's tokens deleted | 200, or 400 (link first, then the AUTH-03 password rule) |
 
-const token = await createEmailToken(user.id, 'RESET')
-await sendEmail({
-  to: user.email,
-  subject: 'Reset your Brucos+ password',
-  text: `Open this link to choose a new password:\n\n${CLIENT_URL}/reset-password?token=${token}`,
-})
-```
-Using a token = `findUnique({ where: { token } })` → check `type` and `expiresAt < new Date()`
-→ do the change and `delete` the token in one `$transaction` (see `POST /verify-email`).
+- **Same answer always** for resend and forgot: otherwise anyone could type emails and learn
+  who has an account (*account enumeration*). Same idea as login's "Invalid email or password".
+- **Using a token** = `findUnique({ where: { token } })` → check `type` and
+  `expiresAt < new Date()` → do the change and delete the token(s) in one `$transaction`.
+  Each token type works only for its own endpoint.
+- **New email with a link?** Write a `sendXxxEmail(user)` helper next to the two in
+  `auth.ts`: `createEmailToken(user.id, type)` + `sendEmail({ to, subject, text })` with
+  `${CLIENT_URL}/page?token=${token}`. Email text lines start at the left edge (a template
+  string keeps the spaces).
 
 ### Validation helpers (server/src/utils/validation.ts)
 `requireString(value, 'Field name')` (400 if missing/empty, returns trimmed text),
@@ -223,6 +231,18 @@ register until PR #11.
   from state on each render, not stored in state.
 - Browser checks (`required`, `type="email"`, `minLength`) are only for convenience; the
   server checks everything again.
+- **Confirm password** is compared only in the form (`if (form.password !== form.confirmPassword)`)
+  before sending; the server gets just the password (RegisterPage, ResetPasswordPage).
+- **One field?** A plain `useState('')` + inline `onChange={(event) => setEmail(event.target.value)}`
+  is simpler than a form object (ForgotPasswordPage).
+- **React to a specific status code**, not just the message: `ApiError` carries it.
+  ```tsx
+  import { api, ApiError } from '../../api'   // a normal import: instanceof needs the class
+  // in catch:
+  if (err instanceof ApiError && err.status === 403) setNeedsVerification(true)
+  ```
+  (LoginPage shows "Resend verification link" only for 403, not for 401.)
+- Extra buttons in or near a form get `type="button"`, otherwise they submit the form.
 
 ### One-time actions when a page opens (StrictMode)
 `main.tsx` wraps the app in `<StrictMode>`, which in **development** runs every `useEffect`
