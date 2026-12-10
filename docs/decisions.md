@@ -98,7 +98,8 @@ decision written here won't be "forgotten" in a teammate's session.
   that may be sent to the browser. Login queries the user twice (once with the hash to
   compare, once with `select`) — simplest way to never return `passwordHash`.
 - 2026-12-06 — After login the app goes to `/dormitories` (temporary; AUTH-04's
-  "add a profile picture" step after the first login will change this).
+  "add a profile picture" step after the first login will change this). *Changed 9 Dec:
+  after login → home page, see below.*
 - 2026-12-07 — Functionality first with plain Bootstrap + shared components; visual polish
   (images, icons, landing page, phone check) in a window on **15–17 Dec**, before the feature
   freeze. Reason: Must requirements decide the grade; a shared theme makes late polish cheap.
@@ -174,6 +175,45 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-09 — Guide images are company logos in `client/public/images/guides/`, shown whole
   (`object-fit: contain`) on a white panel via `.guide-logo` in index.css, so they work in
   both light and dark mode. Logos belong to their owners and only identify the service.
+- 2026-12-09 — Display name is **"Brucoš+"** (with š) everywhere users see it: tab title,
+  navbar logo, home heading, emails (sender name, subject, text), the seed admin's first name,
+  the server start message. Internal names stay `brucos`: localStorage keys (renaming them would
+  log everyone out and reset the theme), `--brucos-*` CSS variables, the database. Checked: Oswald
+  and Manrope include "š" (latin-ext), and Nodemailer encodes it correctly in email headers.
+- 2026-12-09 — AUTH-11: `POST /resend-verification` always answers the same message and sends
+  an email only to an existing **unverified** account. The old link dies because
+  `createEmailToken` deletes the older VERIFY token. If Gmail fails it's the general 500 —
+  nothing is lost, the student can press Resend again (unlike register, no special `catch`).
+- 2026-12-09 — The login page shows "Resend verification link" only when login answers **403**
+  (read from `ApiError.status`), not for 401. After sending, the button hides (no email spam by
+  repeated clicks); logging in again brings it back.
+- 2026-12-09 — AUTH-05 fix: after login the app goes to the **home page**. LoginPage's guard
+  `if (user) return <Navigate to="/" replace />` is the only redirect; the extra
+  `navigate('/dormitories')` was removed. Reason: both ran (React Router navigations are
+  transitions, so the page re-rendered with the user before leaving) and the app jumped
+  `/dormitories` → `/`.
+- 2026-12-10 — AUTH-12: `POST /forgot-password` always answers "If an account exists, we sent a
+  reset link". Every existing account gets the email, verified or not. A new request replaces the
+  older RESET link. Email text says "If you didn't ask for this… your password stays the same".
+- 2026-12-10 — Known limitation, accepted: forgot-password answers a bit **slower** when the
+  account exists (it waits for Gmail), so careful timing could still reveal accounts. Fix would
+  be sending in the background after answering — but then a Gmail error can't be reported.
+- 2026-12-10 — AUTH-13 (**option A**): a successful reset also sets `emailVerified = true` and
+  deletes **all** the user's email tokens, in one `$transaction` with the new bcrypt hash.
+  Reason: opening the reset link proves the student owns the inbox, exactly what verification
+  proves; without it an unverified student would reset, then still get 403 and need a second
+  email. The token is checked before the password (a dead link needs a new link first); the
+  password rule and message are the same as register (AUTH-03); confirm is checked only in the
+  form.
+- 2026-12-10 — Known limitation, accepted: **JWTs issued before a password reset stay valid**
+  until they expire (24 h) — tokens aren't stored on the server (tested: an old token still opens
+  `/api/auth/me`). Fix would be a `tokenVersion` counter on User, put in the JWT and checked in
+  `requireAuth` — a schema change + migration, not worth it for a local project.
+- 2026-12-10 — Email delivery: university mail (Microsoft 365) may send Brucoš+ emails to Junk,
+  hold them in quarantine or delay them — the team Gmail is new and reset emails with links look
+  like phishing (seen 10 Dec: a verification and a reset email were in Gmail's Sent folder but
+  never arrived). Mitigation: add `brucos.plus.team@gmail.com` to Safe senders on every demo
+  account. **Demo plan B:** comment out the `SMTP_` lines → links are printed in the terminal.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

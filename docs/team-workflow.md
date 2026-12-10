@@ -31,6 +31,30 @@ Run git commands from the **repo root** (`brucos-plus`): paths like `server/src/
 relative to the folder you're in. Before `git add .`, run `git status` and check that only
 this feature's files are listed.
 
+## When a PR has conflicts
+"This branch has conflicts that must be resolved" = a teammate merged something into `main`
+after your last pull that changes the **same lines** (often the imports or routes in
+`client/src/App.tsx`). Fix it on your laptop, from the repo root:
+```bash
+git checkout main
+git pull
+git checkout <your-branch>
+git merge main                 # lists the files with CONFLICT
+```
+In each listed file, find the blocks between `<<<<<<< HEAD` (yours), `=======` and
+`>>>>>>> main` (theirs). Usually the answer is **keep both** (VS Code: "Accept Both Changes"),
+then delete all three marker lines. Check `npm run build` (client) / `npm run typecheck`
+(server), then:
+```bash
+git add <the fixed files>
+git commit -m "Merge main into <your-branch> (<what you kept>)"   # -m avoids the Vim editor
+git push
+```
+`git status` will also list teammates' files you didn't touch — that's their work arriving via
+`main`, normal. To give up and start over before the commit: `git merge --abort`.
+To make conflicts rarer: if a teammate merged while you worked, `git merge main` into your
+branch **before** opening the PR.
+
 ## Rules that keep context in sync
 - Long chats lose detail. Start a fresh session per task; rely on files, not chat history.
 - A good design discussion in chat? Copy its conclusion into `docs/decisions.md`. You can also
