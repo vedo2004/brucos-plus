@@ -64,3 +64,18 @@ export type Scholarship = {
   openToAll: boolean
   createdAt: string
 }
+
+// ADM-06: one user in the admin list (GET /api/admin/users). Never has passwordHash.
+export type AdminUser = {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  role: Role
+  emailVerified: boolean
+  createdAt: string
+  studyProgram: {
+    name: string
+    faculty: { university: { name: string } }
+  }
+}
