@@ -19,12 +19,14 @@ export default function AdminUsersPage() {
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    clearDeleteState()
     const text = searchInput.trim()
     setSearchInput(text) // show the cleaned-up text in the box too
     setSearchParams(text ? { search: text } : {}, { replace: true })
   }
 
   function clearSearch() {
+    clearDeleteState()
     setSearchInput('')
     setSearchParams({}, { replace: true })
   }
@@ -55,6 +57,39 @@ export default function AdminUsersPage() {
     }
   }, [search])
 
+  // ADM-06 delete: which card asks "Are you sure?", whether a delete is running, and its result
+  const [confirmingId, setConfirmingId] = useState<number | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
+  // A new search starts fresh: no open question, no old message
+  function clearDeleteState() {
+    setConfirmingId(null)
+    setDeleteMessage(null)
+    setDeleteError(null)
+  }
+
+  async function deleteUser(user: AdminUser) {
+    setDeleting(true)
+    setDeleteMessage(null)
+    setDeleteError(null)
+    try {
+      await api.delete(`/admin/users/${user.id}`)
+      // Remove the card from the list we already have (no need to load everything again)
+      setResult((previous) =>
+        previous && { ...previous, users: previous.users.filter((u) => u.id !== user.id) },
+      )
+      setConfirmingId(null)
+      setDeleteMessage(`${user.firstName} ${user.lastName} was deleted.`)
+    } catch (err) {
+      const reason = err instanceof Error ? err.message : 'Something went wrong'
+      setDeleteError(`Could not delete ${user.firstName} ${user.lastName}: ${reason}`)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   // The answer only counts if it is for the search in the URL right now
   const current = result !== null && result.search === search ? result : null
   const loading = current === null
@@ -84,6 +119,9 @@ export default function AdminUsersPage() {
         )}
       </form>
 
+      {deleteMessage && <div className="alert alert-success">{deleteMessage}</div>}
+      <ErrorMessage message={deleteError} />
+
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
@@ -102,7 +140,7 @@ export default function AdminUsersPage() {
             {users.map((user) => (
               <div className="col-12 col-md-6 col-lg-4" key={user.id}>
                 <div className="card h-100">
-                  <div className="card-body">
+                  <div className="card-body d-flex flex-column">
                     <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
                       <h2 className="h5 card-title mb-0">
                         {user.firstName} {user.lastName}
@@ -115,6 +153,47 @@ export default function AdminUsersPage() {
                       {user.studyProgram.name}, {user.studyProgram.faculty.university.name}
                     </p>
                     <p className="small text-body-secondary mb-0">Joined {formatDate(user.createdAt)}</p>
+
+                    {/* ADM-06: admins can't be deleted (the server refuses too), so no button for them */}
+                    {user.role !== 'ADMIN' && (
+                      <div className="mt-auto pt-3">
+                        {confirmingId === user.id ? (
+                          <>
+                            <p className="small mb-2">
+                              Delete this user? Their posts, appointments and ratings are deleted too. This
+                              can't be undone.
+                            </p>
+                            <div className="d-flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                className="btn btn-danger btn-sm"
+                                disabled={deleting}
+                                onClick={() => deleteUser(user)}
+                              >
+                                {deleting ? 'Deleting…' : 'Yes, delete'}
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-outline-primary btn-sm"
+                                disabled={deleting}
+                                onClick={() => setConfirmingId(null)}
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-outline-primary btn-sm"
+                            disabled={deleting}
+                            onClick={() => setConfirmingId(user.id)}
+                          >
+                            Delete
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
