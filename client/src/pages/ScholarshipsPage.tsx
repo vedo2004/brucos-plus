@@ -1,56 +1,57 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
-import { api } from "../api";
-import type { Scholarship } from "../types";
-import { formatDate } from "../utils/dates";
-import PageHeader from "../components/PageHeader";
-import Loading from "../components/Loading";
-import ErrorMessage from "../components/ErrorMessage";
-import EmptyState from "../components/EmptyState";
+import { useEffect, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
+import { api } from '../api'
+import type { Scholarship } from '../types'
+import { formatDate, isClosed } from '../utils/dates'
+import PageHeader from '../components/PageHeader'
+import Loading from '../components/Loading'
+import ErrorMessage from '../components/ErrorMessage'
+import EmptyState from '../components/EmptyState'
 
 // SCH-01: one card per scholarship with an Apply button
 // SCH-02: by default only the user's program + open to all; "Show all" removes the filter
+// SCH-04: the API sends them sorted (open first, nearest deadline on top); past deadline shows "Closed"
 export default function ScholarshipsPage() {
   // SCH-02: the switch lives in the URL (?all=true), like the tab on Student life
-  const [searchParams, setSearchParams] = useSearchParams();
-  const showAll = searchParams.get("all") === "true";
+  const [searchParams, setSearchParams] = useSearchParams()
+  const showAll = searchParams.get('all') === 'true'
 
   function toggleShowAll() {
-    setSearchParams(showAll ? {} : { all: "true" }, { replace: true });
+    setSearchParams(showAll ? {} : { all: 'true' }, { replace: true })
   }
 
   // The last answer from the API, and which list it is for (showAll on or off)
   const [result, setResult] = useState<{
-    showAll: boolean;
-    scholarships: Scholarship[];
-    error: string | null;
-  } | null>(null);
+    showAll: boolean
+    scholarships: Scholarship[]
+    error: string | null
+  } | null>(null)
 
   // Load the scholarships when the page opens, and again every time the switch flips
   useEffect(() => {
-    let ignore = false; // becomes true if the switch flips before this answer arrives
+    let ignore = false // becomes true if the switch flips before this answer arrives
 
     api
-      .get<Scholarship[]>(showAll ? "/scholarships?all=true" : "/scholarships")
+      .get<Scholarship[]>(showAll ? '/scholarships?all=true' : '/scholarships')
       .then((data) => {
-        if (!ignore) setResult({ showAll, scholarships: data, error: null });
+        if (!ignore) setResult({ showAll, scholarships: data, error: null })
       })
       .catch((err: Error) => {
         if (!ignore)
-          setResult({ showAll, scholarships: [], error: err.message });
-      });
+          setResult({ showAll, scholarships: [], error: err.message })
+      })
 
     return () => {
-      ignore = true;
-    };
-  }, [showAll]);
+      ignore = true
+    }
+  }, [showAll])
 
   // Worked out on every render, so it never needs its own setState:
   // the answer only counts if it is for the list the switch shows right now
-  const current = result !== null && result.showAll === showAll ? result : null;
-  const loading = current === null;
-  const scholarships = current?.scholarships ?? [];
-  const error = current?.error ?? null;
+  const current = result !== null && result.showAll === showAll ? result : null
+  const loading = current === null
+  const scholarships = current?.scholarships ?? []
+  const error = current?.error ?? null
 
   const showAllSwitch = (
     <div className="form-check form-switch mb-0">
@@ -66,7 +67,7 @@ export default function ScholarshipsPage() {
         Show all
       </label>
     </div>
-  );
+  )
 
   return (
     <div className="container py-5">
@@ -74,8 +75,8 @@ export default function ScholarshipsPage() {
         title="Scholarships"
         subtitle={
           showAll
-            ? "All scholarships for students in Sarajevo, with links to apply."
-            : "Scholarships for your study program and ones open to all programs."
+            ? 'All scholarships for students in Sarajevo, with links to apply.'
+            : 'Scholarships for your study program and ones open to all programs.'
         }
         actions={showAllSwitch}
       />
@@ -88,59 +89,80 @@ export default function ScholarshipsPage() {
             <EmptyState
               text={
                 showAll
-                  ? "No scholarships yet."
+                  ? 'No scholarships yet.'
                   : 'No scholarships for your study program right now. Turn on "Show all" to see every scholarship.'
               }
             />
           )}
 
           <div className="row g-3">
-            {scholarships.map((scholarship) => (
-              <div className="col-12 col-md-6 col-lg-4" key={scholarship.id}>
-                <div className="card h-100">
-                  <div className="card-body d-flex flex-column">
-                    <h2 className="h5 card-title mb-1">{scholarship.name}</h2>
-                    <p className="small text-body-secondary mb-3">
-                      {scholarship.provider}
-                    </p>
-                    <p className="card-text flex-grow-1">
-                      {scholarship.shortDescription}
-                    </p>
+            {scholarships.map((scholarship) => {
+              // SCH-04: work it out once per card, used for the badge and the button
+              const closed = isClosed(scholarship.deadline)
 
-                    <p className="small mb-1">
-                      <span className="text-body-secondary">Amount:</span>{" "}
-                      {scholarship.amount}
-                    </p>
-                    <p className="small mb-3">
-                      <span className="text-body-secondary">Deadline:</span>{" "}
-                      {formatDate(scholarship.deadline)}
-                    </p>
+              return (
+                <div className="col-12 col-md-6 col-lg-4" key={scholarship.id}>
+                  <div className="card h-100">
+                    <div className="card-body d-flex flex-column">
+                      <h2 className="h5 card-title mb-1">{scholarship.name}</h2>
+                      <p className="small text-body-secondary mb-3">
+                        {scholarship.provider}
+                      </p>
+                      <p className="card-text flex-grow-1">
+                        {scholarship.shortDescription}
+                      </p>
 
-                    {/* SCH-03: Details opens the full description and eligibility rules */}
-                    <div className="d-flex flex-wrap gap-2">
-                      <Link
-                        to={`/scholarships/${scholarship.id}`}
-                        state={{ showAll }}
-                        className="btn btn-outline-primary"
-                      >
-                        Details
-                      </Link>
-                      <a
-                        href={scholarship.applicationUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-primary"
-                      >
-                        Apply ↗
-                      </a>
+                      <p className="small mb-1">
+                        <span className="text-body-secondary">Amount:</span>{' '}
+                        {scholarship.amount}
+                      </p>
+                      <p className="small mb-3">
+                        <span className="text-body-secondary">Deadline:</span>{' '}
+                        {formatDate(scholarship.deadline)}
+                        {closed && (
+                          <span className="badge text-bg-secondary ms-2">
+                            Closed
+                          </span>
+                        )}
+                      </p>
+
+                      {/* SCH-03: Details opens the full description and eligibility rules */}
+                      <div className="d-flex flex-wrap gap-2">
+                        <Link
+                          to={`/scholarships/${scholarship.id}`}
+                          state={{ showAll }}
+                          className="btn btn-outline-primary"
+                        >
+                          Details
+                        </Link>
+                        {/* SCH-04: no Apply link after the deadline */}
+                        {closed ? (
+                          <button
+                            type="button"
+                            className="btn btn-secondary"
+                            disabled
+                          >
+                            Applications closed
+                          </button>
+                        ) : (
+                          <a
+                            href={scholarship.applicationUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="btn btn-primary"
+                          >
+                            Apply ↗
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              )
+            })}
           </div>
         </>
       )}
     </div>
-  );
+  )
 }

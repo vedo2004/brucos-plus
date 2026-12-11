@@ -6,9 +6,10 @@ import { parseId } from '../utils/validation'
 
 const router = Router()
 
-// SCH-01, SCH-02: scholarships for the cards on /scholarships.
+// SCH-01, SCH-02, SCH-04: scholarships for the cards on /scholarships.
 // Default: the ones linked to the user's study program + the ones open to all programs.
 // With ?all=true ("Show all" switch): every scholarship.
+// Order (SCH-04): open ones first, nearest deadline at the top; closed ones last, most recently closed first.
 router.get('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -26,7 +27,7 @@ router.get('/', requireAuth, async (req, res) => {
     throw new HttpError(401, 'Please log in')
   }
 
-  // 3. Ask the database, with or without the filter
+  // 3. Ask the database, with or without the filter, earliest deadline first
   const scholarships = await prisma.scholarship.findMany({
     where: showAll
       ? {}
@@ -36,10 +37,17 @@ router.get('/', requireAuth, async (req, res) => {
             { programs: { some: { id: me.studyProgramId } } },
           ],
         },
-    orderBy: { name: 'asc' },
+    orderBy: [{ deadline: 'asc' }, { name: 'asc' }],
   })
 
-  res.json(scholarships)
+  // 4. Split into open and closed (SCH-04). The deadline is 23:59 on the last day,
+  //    so a scholarship stays open for that whole day.
+  const now = new Date()
+  const open = scholarships.filter((s) => s.deadline >= now)
+  const closed = scholarships.filter((s) => s.deadline < now).reverse()
+
+  // 5. Open ones first (nearest deadline at the top), then closed ones
+  res.json([...open, ...closed])
 })
 
 // SCH-03: one scholarship for the detail page (full description + eligibility rules)
