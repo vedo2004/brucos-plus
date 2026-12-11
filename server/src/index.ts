@@ -22,7 +22,6 @@ app.use('/api/auth', authRoutes)
 app.use('/api/admin', adminRoutes)
 app.use('/api/guides', guideRoutes)
 app.use('/api/users', userRoutes)
-app.use('/api/users', userRoutes)
 app.use('/api/scholarships', scholarshipRoutes)
 
 app.use('/api', notFound)
