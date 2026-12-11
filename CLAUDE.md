@@ -24,7 +24,7 @@ laptops for the demo; it is **not** production software.
 | -------------- | ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
 | Vedad          | _fill in_                     | vedo2004    | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
 | Husein         | Student life and Dormitories  | huseinjasic | Claude explains and generates code, I review and approve code.                  |
-| Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude writes and explains, I review and aprove code.                           |
+| Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude writes and explains, I review and approve code.                          |
 
 ## Tech stack (fixed — do not add libraries without a decision in docs/decisions.md)
 
@@ -75,7 +75,8 @@ client/                      React app, dev server http://localhost:5173
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
                              Faculty, StudyProgram, StudentGuide, Scholarship (add new ones here)
-  src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04)
+  src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
+                             getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
@@ -85,12 +86,13 @@ client/                      React app, dev server http://localhost:5173
                              optional subtitle and actions), ThemeToggle (🌙/☀️),
                              AnimatedBackground (3 drifting color clouds),
                              ChangePasswordForm (AUTH-09: current/new/confirm, own state)
+                             DeadlineBadge (SCH-06: Active / Closes soon / Closed after a deadline)
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
-                             ScholarshipsPage (SCH-01/02/04: cards, Show all switch
-                             ?all=true, Closed badge), ScholarshipDetailPage (SCH-03:
+                             ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
+                             ?all=true, DeadlineBadge), ScholarshipDetailPage (SCH-03/06:
                              description, eligibility list, back link keeps Show all),
                              ProfilePage (AUTH-08/09: tabs Profile | Change password,
                              open tab in the URL ?tab=password; Profile = details +
@@ -309,9 +311,12 @@ _Keep this short. Update it when merging._
   `?all=true` for all; open first by nearest deadline, closed last) + `GET /api/scholarships/:id`.
   `/scholarships` cards with Details and Apply, Show all switch, Closed badge and disabled
   button; `/scholarships/:id` detail page. Seed: 5 demo scholarships.
+- SCH-06 status badge: `DeadlineBadge` after "Deadline: <date>" on cards and the detail page —
+  Active (green, more than 7 days left), Closes soon (yellow, 7 days or less), Closed (red).
+  Worked out in the browser by `getDeadlineStatus()` in `utils/dates.ts`, nothing stored.
 
 **Not done yet:** AUTH-04 (profile picture, incl. AUTH-08's picture part), ADM-03–08, DORM-*,
-INS-*.
+INS-*, SCH-05 (application details), SCH-07 (provider logos).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists.
 

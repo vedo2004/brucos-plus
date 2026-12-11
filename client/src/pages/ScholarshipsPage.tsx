@@ -7,10 +7,12 @@ import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
+import DeadlineBadge from '../components/DeadlineBadge'
 
 // SCH-01: one card per scholarship with an Apply button
 // SCH-02: by default only the user's program + open to all; "Show all" removes the filter
 // SCH-04: the API sends them sorted (open first, nearest deadline on top); past deadline shows "Closed"
+// SCH-06: a status badge after the deadline (Active / Closes soon / Closed)
 export default function ScholarshipsPage() {
   // SCH-02: the switch lives in the URL (?all=true), like the tab on Student life
   const [searchParams, setSearchParams] = useSearchParams()
@@ -97,7 +99,7 @@ export default function ScholarshipsPage() {
 
           <div className="row g-3">
             {scholarships.map((scholarship) => {
-              // SCH-04: work it out once per card, used for the badge and the button
+              // SCH-04: work it out once per card, used for the Apply / "Applications closed" button
               const closed = isClosed(scholarship.deadline)
 
               return (
@@ -119,11 +121,8 @@ export default function ScholarshipsPage() {
                       <p className="small mb-3">
                         <span className="text-body-secondary">Deadline:</span>{' '}
                         {formatDate(scholarship.deadline)}
-                        {closed && (
-                          <span className="badge text-bg-secondary ms-2">
-                            Closed
-                          </span>
-                        )}
+                        {/* SCH-06: Active / Closes soon / Closed, right after the date */}
+                        <DeadlineBadge deadline={scholarship.deadline} />
                       </p>
 
                       {/* SCH-03: Details opens the full description and eligibility rules */}
