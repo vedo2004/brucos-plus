@@ -28,7 +28,6 @@ app.use('/api', notFound)
 app.use(errorHandler)
 
 
-
 app.listen(PORT, () => {
   console.log(`Brucoš+ server running on http://localhost:${PORT}`)
 })
