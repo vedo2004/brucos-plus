@@ -1,6 +1,8 @@
 import { Router } from 'express'
 import prisma from '../prisma'
 import { requireAdmin, requireAuth } from '../middleware/auth'
+import { HttpError } from '../middleware/errors'
+import { parseId } from '../utils/validation'
 
 const router = Router()
 
@@ -48,6 +50,33 @@ router.get('/users', async (req, res) => {
   })
 
   res.json(users)
+})
+
+// ADM-06: delete a user. The database also deletes everything that belongs to them
+// (their posts, appointments, ratings and email tokens) because of onDelete: Cascade.
+router.delete('/users/:id', async (req, res) => {
+  // 1. Read the id from the URL (/api/admin/users/7 → 7); a bad id answers 400
+  const id = parseId(req.params.id)
+
+  // 2. Does this user exist?
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: { role: true },
+  })
+  if (!user) {
+    throw new HttpError(404, 'User not found')
+  }
+
+  // 3. Admin accounts can't be deleted (ADM-01: they only come from the seed).
+  //    This also stops an admin from deleting their own account.
+  if (user.role === 'ADMIN') {
+    throw new HttpError(403, 'Admin accounts cannot be deleted')
+  }
+
+  // 4. Delete the user (and, through the cascade, everything that belongs to them)
+  await prisma.user.delete({ where: { id } })
+
+  res.json({ message: 'User deleted' })
 })
 
 export default router
