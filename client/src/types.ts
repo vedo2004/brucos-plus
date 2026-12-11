@@ -49,3 +49,18 @@ export type StudentGuide = {
 
 // LIFE-01: the tabs, in this order. Must match the categories used in the seed exactly.
 export const GUIDE_CATEGORIES = ['Transport', 'Banking', 'Telecom plans', 'Health', 'Other']
+
+// SCH-01: what GET /api/scholarships sends (one row of the Scholarship table)
+export type Scholarship = {
+  id: number
+  name: string
+  provider: string
+  shortDescription: string
+  description: string
+  eligibility: string
+  amount: string
+  deadline: string
+  applicationUrl: string
+  openToAll: boolean
+  createdAt: string
+}

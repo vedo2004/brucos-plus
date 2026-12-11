@@ -245,6 +245,29 @@ decision written here won't be "forgotten" in a teammate's session.
   fall back to Profile. The password form is its own component (`ChangePasswordForm`); leaving the
   tab removes it, so typed passwords are cleared. Reason: the page was getting long, and the two
   tasks are separate.
+- 2026-12-11 — SCH-01–04 seed: 5 demo scholarships. Study programs are linked by university
+  `emailDomain` + program names (`findProgramIds`), not by id, because ids change on every seed;
+  a misspelled program name stops the seed. Providers and links are real; every deadline except
+  ZIRA's is a demo date (ZIRA's has passed, so there is always one Closed card). Deadlines are
+  23:59 Sarajevo time on the last day.
+- 2026-12-11 — SCH-02: the default list is the user's study program (read from the database;
+  the JWT only has id and role) plus `openToAll` scholarships. "Show all" lives in the URL
+  (`?all=true`, `replace: true`), like the Student life tab; only exactly `true` counts.
+- 2026-12-11 — SCH-03: the detail page's back link keeps Show all by sending it as Link state.
+  A refresh or bookmark has no state, so Back goes to the default list. Eligibility is stored as
+  `- ` lines and shown as a list.
+- 2026-12-11 — SCH-04: sorted on the server. Open scholarships first, nearest deadline on top;
+  closed ones **last**, most recently closed first. Reason: a closed call shouldn't sit at the
+  top just because its date is the earliest, and the page keeps the API's order. "Closed" means
+  the deadline is before now; the client's `isClosed()` in `utils/dates.ts` uses the same rule,
+  so a card is never sorted as open but labelled Closed.
+- 2026-12-11 — SCH-04: a closed scholarship shows a grey **Closed** badge and a disabled
+  "Applications closed" button instead of Apply (no link to a call that's over). Details still
+  opens.
+- 2026-12-11 — No Prettier config in the repo. Prettier's defaults (double quotes, semicolons)
+  break our code style and rewrap long lines, so turn off format on save for this project or use
+  "Save without formatting" (Ctrl+K, Ctrl+Shift+S). Found when it reformatted `App.tsx` and
+  `seed.ts` in SCH-01; fixed before the PR.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

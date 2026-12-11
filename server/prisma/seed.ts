@@ -126,7 +126,7 @@ type SeedGuide = {
 const FOREIGN_STUDENT_NOTE =
   'International students: you can usually open the account too, but instead of a BiH ID card and CIPS registration you bring your passport, white card (residence registration) and temporary residence permit. Check with the branch before you go.'
 const guides: SeedGuide[] = [
-    {
+  {
     title: 'GRAS Student Transport Card',
     category: 'Transport',
     summary: 'Free public transport in Sarajevo Canton for full-time students, with an electronic card.',
@@ -155,7 +155,7 @@ const guides: SeedGuide[] = [
     officialUrl: 'https://gras.ba/karte/',
     imageUrl: '/images/guides/gras.png',
   },
-    {
+  {
     title: 'Centrotrans Student Monthly Card',
     category: 'Transport',
     summary: 'Free public transport for full-time students. Apply online and pick the card up at a Centroshop.',
@@ -186,7 +186,7 @@ const guides: SeedGuide[] = [
     officialUrl: 'https://centrotrans.com/gradski-prevoz/mjesecne-karte/studentske-mjesecne-karte/',
     imageUrl: '/images/guides/centrotrans.png',
   },
-    {
+  {
     title: 'UniCredit Student Package',
     category: 'Banking',
     summary: 'Free current account, debit card and mobile banking for students.',
@@ -339,12 +339,12 @@ const guides: SeedGuide[] = [
       '3.99 KM per month.',
       '',
       'Important',
-      '- Withdrawals at other banks\' ATMs cost 2.5% (at least 15 KM), so use BBI or BH-network ATMs.',
+      "- Withdrawals at other banks' ATMs cost 2.5% (at least 15 KM), so use BBI or BH-network ATMs.",
     ].join('\n'),
     officialUrl: 'https://bbi.ba/wp-content/uploads/2025/01/INFO-LIST-BBI-AKTIV-PAKET-15.01.2025.pdf',
     imageUrl: '/images/guides/bbi.png',
   },
-    {
+  {
     title: 'Student Health Clinic',
     category: 'Health',
     summary: 'The student clinic at Patriotske lige 36: GP, dentist, lab and specialists for students.',
@@ -359,7 +359,7 @@ const guides: SeedGuide[] = [
       '',
       'Documents you need',
       '- A validated health booklet (zdravstvena knjižica)',
-      '- A referral from the clinic\'s GP (uputnica) for the lab and for mental health',
+      "- A referral from the clinic's GP (uputnica) for the lab and for mental health",
       '- Your ID card or student index for mental health visits',
       '',
       'Where to go',
@@ -377,7 +377,7 @@ const guides: SeedGuide[] = [
     officialUrl: 'https://zdravljestudenata.ba/?page_id=98',
     imageUrl: '/images/guides/student-clinic.png',
   },
-    {
+  {
     title: 'BH Telecom Student NET',
     category: 'Telecom plans',
     summary: 'Student mobile packages with lots of internet, from 17 KM per month.',
@@ -404,10 +404,166 @@ const guides: SeedGuide[] = [
       '- Check the current amount of internet in Student NET before you sign. It has changed over time.',
       '- BH Telecom often runs promotions, such as 50% off the first 12 months. Ask in the shop what is on offer.',
     ].join('\n'),
-    officialUrl: 'https://mojwebshop.bhtelecom.ba/INTERSHOP/web/BOS/BHTelecomWebShop-BHTelecom-Site/bs_BA/-/BAM/ViewProduct-Start?SKU=461600',
+    officialUrl:
+      'https://mojwebshop.bhtelecom.ba/INTERSHOP/web/BOS/BHTelecomWebShop-BHTelecom-Site/bs_BA/-/BAM/ViewProduct-Start?SKU=461600',
     imageUrl: '/images/guides/bhtelecom.png',
   },
 ]
+
+// Which study programs a scholarship is for.
+// domain = the university's emailDomain; names = program names at that university.
+// No names = every program of that university.
+type ProgramPick = {
+  domain: string
+  names?: string[]
+}
+
+// What a scholarship looks like in the seed (SCH-01–04)
+type SeedScholarship = {
+  name: string
+  provider: string
+  shortDescription: string
+  description: string
+  eligibility: string
+  amount: string
+  deadline: Date
+  applicationUrl: string
+  openToAll: boolean
+  programs: ProgramPick[]
+}
+
+// SCH-01–04: demo scholarships. Providers, links and the ZIRA, Hastor and Klika amounts are real (checked Dec 2026),
+// other amounts and the eligibility lists are simplified, and every deadline except ZIRA's is a DEMO
+// date. ZIRA's deadline is real and already passed, so there is one "Closed" card (SCH-04).
+const scholarships: SeedScholarship[] = [
+  {
+    name: 'ZIRA Scholarships Fund Zijah Rašidagić',
+    provider: 'ZIRA',
+    shortDescription:
+      '20 scholarships for ICT students: 10 for outstanding students and 10 for students from families in need.',
+    description: [
+      'ZIRA, a Sarajevo software company, awards 20 scholarships for the academic year: 10 for outstanding students and 10 for students from socially disadvantaged families.',
+      'You apply online with a motivation letter and a CV. In the letter, say which of the two categories you apply for.',
+      'Scholars also get priority for the ZIRA Talent Academy.',
+    ].join('\n'),
+    eligibility: [
+      '- Citizen of Bosnia and Herzegovina',
+      '- Full-time student of an ICT study program in BiH',
+      '- Average grade of at least 7.5 in the previous year',
+      '- No other scholarship and not employed',
+    ].join('\n'),
+    amount: '300 KM/month',
+    deadline: new Date('2026-10-16T23:59:00'),
+    applicationUrl: 'https://zira.recruitee.com/o/zira-scholarships-fund-zijah-rasidagic',
+    openToAll: false,
+    programs: [
+      { domain: 'unsa.ba', names: ['Computer Science and Informatics'] },
+      { domain: 'ius.edu.ba', names: ['Computer Sciences and Engineering'] },
+      { domain: 'ssst.edu.ba', names: ['Computer Science'] },
+      {
+        domain: 'ibu.edu.ba',
+        names: ['Information Technologies', 'Software Engineering'],
+      },
+    ],
+  },
+  {
+    name: 'Scholarship for Exceptionally Successful Students',
+    provider: 'Ministry for Science, Higher Education and Youth of Sarajevo Canton',
+    shortDescription: 'Yearly scholarship from Sarajevo Canton for students with excellent grades.',
+    description: [
+      'Sarajevo Canton gives scholarships to its most successful students. The ministry publishes a public call on its website, and a commission ranks the applicants.',
+      'After the preliminary list is published, you have a few days to file a complaint before the final list.',
+    ].join('\n'),
+    eligibility: [
+      '- Full-time student at a higher education institution',
+      '- Residence in Sarajevo Canton',
+      "- High average grade (the exact limit is in each year's call)",
+    ].join('\n'),
+    amount: "Set in each year's public call",
+    deadline: new Date('2027-01-15T23:59:00'),
+    applicationUrl: 'https://mon.ks.gov.ba',
+    openToAll: true,
+    programs: [],
+  },
+  {
+    name: 'IUS Scholarship for Successful Students',
+    provider: 'International University of Sarajevo',
+    shortDescription: 'Tuition discount for IUS students with high grades.',
+    description: [
+      'IUS lowers the tuition fee for students with a high grade average. The size of the discount depends on your average.',
+      'Ask the Student Affairs office which documents you need for the current year.',
+    ].join('\n'),
+    eligibility: [
+      '- Enrolled IUS student',
+      '- High grade average in the previous year',
+      '- No failed courses in the previous year',
+    ].join('\n'),
+    amount: 'Tuition discount, depends on your grade average',
+    deadline: new Date('2027-03-01T23:59:00'),
+    applicationUrl: 'https://www.ius.edu.ba',
+    openToAll: false,
+    programs: [{ domain: 'ius.edu.ba' }],
+  },
+  {
+    name: 'Klika Foundation Scholarship',
+    provider: 'Klika',
+    shortDescription: 'One-time scholarship for final-year students of the University of Sarajevo.',
+    description: [
+      'Klika, one of the largest IT companies in BiH, gives one-time scholarships to students of public faculties through the Klika Foundation.',
+      'The call is usually open in summer, for the next academic year.',
+    ].join('\n'),
+    eligibility: [
+      '- Student of a public faculty of the University of Sarajevo',
+      '- In the final year of first or second cycle studies',
+    ].join('\n'),
+    amount: '1000 KM (one-time)',
+    deadline: new Date('2027-08-15T23:59:00'),
+    applicationUrl: 'https://klika.ba',
+    openToAll: false,
+    programs: [{ domain: 'unsa.ba' }],
+  },
+  {
+    name: 'Hastor Foundation Student Scholarship',
+    provider: 'Hastor Foundation',
+    shortDescription: 'Monthly scholarship with mentoring, for students who want to volunteer in their community.',
+    description: [
+      'The Hastor Foundation pays its scholarship every month of the year and adds a 13th payment for students who improve their results.',
+      'Scholars meet once a month for mentoring and workshops, and volunteer in their local community.',
+      'The call for students is usually published in October and you apply online.',
+    ].join('\n'),
+    eligibility: [
+      '- Full-time student at a university in BiH',
+      '- Ready to volunteer every month',
+      '- Good grades and motivation (checked in an interview)',
+    ].join('\n'),
+    amount: '300 KM/month',
+    deadline: new Date('2027-10-31T23:59:00'),
+    applicationUrl: 'https://fondacijahastor.ba/stipendije/',
+    openToAll: true,
+    programs: [],
+  },
+]
+
+// Turns { domain, names } picks into study program ids, so the seed doesn't depend on ids.
+async function findProgramIds(picks: ProgramPick[]): Promise<number[]> {
+  const ids: number[] = []
+  for (const pick of picks) {
+    const programs = await prisma.studyProgram.findMany({
+      where: {
+        faculty: { university: { emailDomain: pick.domain } },
+        name: pick.names ? { in: pick.names } : undefined,
+      },
+      select: { id: true },
+    })
+    // A typo in a program name would silently link nothing, so stop with a clear message
+    if (programs.length === 0 || (pick.names && programs.length !== pick.names.length)) {
+      throw new Error(`Seed error: study program not found for ${pick.domain}`)
+    }
+    ids.push(...programs.map((program) => program.id))
+  }
+  return ids
+}
+
 async function main() {
   // 1. Start clean: delete children before parents
   await prisma.rating.deleteMany()
@@ -435,7 +591,9 @@ async function main() {
             latitude: faculty.latitude,
             longitude: faculty.longitude,
             programs: {
-              create: faculty.programs.map((programName) => ({ name: programName })),
+              create: faculty.programs.map((programName) => ({
+                name: programName,
+              })),
             },
           })),
         },
@@ -467,13 +625,26 @@ async function main() {
   //4. Student life guides (LIFE-01, LIFE-02)
   await prisma.studentGuide.createMany({ data: guides })
 
-  // 5. Show what was created
+  // 5. Scholarships with the study programs each one is for (SCH-01–04)
+  for (const scholarship of scholarships) {
+    const { programs, ...data } = scholarship
+    const programIds = await findProgramIds(programs)
+    await prisma.scholarship.create({
+      data: {
+        ...data,
+        programs: { connect: programIds.map((id) => ({ id })) },
+      },
+    })
+  }
+
+  // 6. Show what was created
   console.log('Seed finished:', {
     universities: await prisma.university.count(),
     faculties: await prisma.faculty.count(),
     programs: await prisma.studyProgram.count(),
     users: await prisma.user.count(),
     guides: await prisma.studentGuide.count(),
+    scholarships: await prisma.scholarship.count(),
   })
   console.log(`Admin login: admin@unsa.ba / ${adminPassword}`)
 }

@@ -14,6 +14,8 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import StudentLifePage from './pages/StudentLifePage'
 import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 import ProfilePage from './pages/ProfilePage'
+import ScholarshipsPage from './pages/ScholarshipsPage'
+import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
 
 export default function App() {
   return (
@@ -27,7 +29,7 @@ export default function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/check-email" element={<CheckEmailPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />   
+          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
@@ -40,8 +42,8 @@ export default function App() {
           <Route path="/student-life/:id" element={<ProtectedRoute><StudentGuideDetailPage /></ProtectedRoute>} />
 
           {/* Scholarships */}
-          <Route path="/scholarships" element={<ProtectedRoute><ComingSoonPage title="Scholarships" reqIds="SCH-01" /></ProtectedRoute>} />
-          <Route path="/scholarships/:id" element={<ProtectedRoute><ComingSoonPage title="Scholarship details" reqIds="SCH-03" /></ProtectedRoute>} />
+          <Route path="/scholarships" element={<ProtectedRoute><ScholarshipsPage /></ProtectedRoute>} />
+          <Route path="/scholarships/:id" element={<ProtectedRoute><ScholarshipDetailPage /></ProtectedRoute>} />
 
           {/* Instructions */}
           <Route path="/instructions" element={<ProtectedRoute><ComingSoonPage title="Instructions" reqIds="INS-03" /></ProtectedRoute>} />
@@ -65,7 +67,7 @@ export default function App() {
           {/* Anything else */}
           <Route path="*" element={<NotFoundPage />} />
 
-          
+
         </Routes>
       </main>
     </>
