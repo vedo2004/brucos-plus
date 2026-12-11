@@ -268,6 +268,14 @@ decision written here won't be "forgotten" in a teammate's session.
   break our code style and rewrap long lines, so turn off format on save for this project or use
   "Save without formatting" (Ctrl+K, Ctrl+Shift+S). Found when it reformatted `App.tsx` and
   `seed.ts` in SCH-01; fixed before the PR.
+- 2026-12-11 — Added SCH-05 (application details on the detail page), SCH-06 (Active /
+  Closes soon / Closed badge next to the deadline, card and detail) and SCH-07 (provider logo on
+  cards), all Should. "Closes soon" = deadline within 7 days. New Scholarship fields:
+  `requiredDocuments`, `howToApply`, `contact` (plain text, "- " lines become a list, like
+  `eligibility`), `numberOfAwards` and `duration` (text, like `amount`, e.g. "20 students",
+  "10 months"; "Set in each year's call" when the provider doesn't publish it) and `imageUrl`
+  (path under `/images/scholarships/`, like guide images). Reason: students should see
+  everything they need to apply, and how urgent a deadline is, at a glance.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
