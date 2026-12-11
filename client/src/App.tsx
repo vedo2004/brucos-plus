@@ -15,6 +15,7 @@ import StudentLifePage from "./pages/StudentLifePage";
 import StudentGuideDetailPage from "./pages/StudentGuideDetailPage";
 import ProfilePage from "./pages/ProfilePage";
 import ScholarshipsPage from "./pages/ScholarshipsPage";
+import ScholarshipDetailPage from "./pages/ScholarshipDetailPage";
 
 export default function App() {
   return (
@@ -81,7 +82,7 @@ export default function App() {
             path="/scholarships/:id"
             element={
               <ProtectedRoute>
-                <ComingSoonPage title="Scholarship details" reqIds="SCH-03" />
+                <ScholarshipDetailPage />
               </ProtectedRoute>
             }
           />
