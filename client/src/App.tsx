@@ -16,6 +16,7 @@ import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 import ProfilePage from './pages/ProfilePage'
 import ScholarshipsPage from './pages/ScholarshipsPage'
 import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
+import AdminUsersPage from './pages/admin/AdminUsersPage'
 
 export default function App() {
   return (
@@ -62,7 +63,7 @@ export default function App() {
           <Route path="/admin/dormitories" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage dormitories" reqIds="ADM-03" /></ProtectedRoute>} />
           <Route path="/admin/guides" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage guides" reqIds="ADM-04" /></ProtectedRoute>} />
           <Route path="/admin/scholarships" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage scholarships" reqIds="ADM-05" /></ProtectedRoute>} />
-          <Route path="/admin/users" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage users" reqIds="ADM-06" /></ProtectedRoute>} />
+          <Route path="/admin/users" element={<ProtectedRoute adminOnly><AdminUsersPage /></ProtectedRoute>} />
 
           {/* Anything else */}
           <Route path="*" element={<NotFoundPage />} />
