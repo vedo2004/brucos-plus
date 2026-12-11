@@ -74,7 +74,8 @@ client/                      React app, dev server http://localhost:5173
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram, StudentGuide (add new ones here)
+                             Faculty, StudyProgram, StudentGuide, Scholarship (add new ones here)
+  src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
@@ -88,6 +89,9 @@ client/                      React app, dev server http://localhost:5173
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
+                             ScholarshipsPage (SCH-01/02/04: cards, Show all switch
+                             ?all=true, Closed badge), ScholarshipDetailPage (SCH-03:
+                             description, eligibility list, back link keeps Show all),
                              ProfilePage (AUTH-08/09: tabs Profile | Change password,
                              open tab in the URL ?tab=password; Profile = details +
                              Edit profile form; names found in the /api/universities tree)
@@ -104,7 +108,8 @@ server/                      Express API, http://localhost:3000
   prisma/migrations/         20261205..._universities, 20261205..._all_tables
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
-                             "Brucoš"), 10 student guides (logos in client/public/images/guides/)
+                             "Brucoš"), 10 student guides (logos in client/public/images/guides/),
+                             5 demo scholarships (programs linked by university domain + name)
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   src/index.ts               app setup: express.json(), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -134,6 +139,8 @@ server/                      Express API, http://localhost:3000
                              /reset-password, GET /me (requireAuth); helpers
                              sendVerificationEmail(user), sendPasswordResetEmail(user)
   src/routes/guides.ts       GET /api/guides, GET /api/guides/:id (requireAuth)
+  src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
+                             last), GET /api/scholarships/:id (requireAuth)
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
                              PUT /me/password (AUTH-09); POST /me/avatar comes with AUTH-04
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
@@ -298,13 +305,13 @@ _Keep this short. Update it when merging._
   (upload/replace/remove) comes with AUTH-04.
 - AUTH-09 change password (PR #24): `PUT /api/users/me/password` + `ChangePasswordForm`; the
   profile page has two tabs, Profile and Change password (`?tab=password`).
+- SCH-01–04 scholarships (one PR): `GET /api/scholarships` (default: own program + open to all;
+  `?all=true` for all; open first by nearest deadline, closed last) + `GET /api/scholarships/:id`.
+  `/scholarships` cards with Details and Apply, Show all switch, Closed badge and disabled
+  button; `/scholarships/:id` detail page. Seed: 5 demo scholarships.
 
 **Not done yet:** AUTH-04 (profile picture, incl. AUTH-08's picture part), ADM-03–08, DORM-*,
-SCH-*, INS-*.
-**Not done yet:** AUTH-04 (profile picture), AUTH-08/09 (profile, change password),
-ADM-03–08, DORM-_, SCH-_, INS-\*.
-Small fix pending: a request with broken JSON answers 500 instead of 400 — `errorHandler` only
-recognises `HttpError` (NFR-03).
+INS-*.
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists.
 
