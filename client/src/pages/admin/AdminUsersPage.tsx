@@ -3,12 +3,12 @@ import { useSearchParams } from 'react-router'
 import { api } from '../../api'
 import type { AdminUser } from '../../types'
 import { formatDate } from '../../utils/dates'
-import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 
-// ADM-06: admins see every user and can search by name or email
+// ADM-06: admins see every user and can search by name or email.
+// Shown inside AdminLayout (the Users tab), which has the container and the page header.
 export default function AdminUsersPage() {
   // The search that is applied lives in the URL (?search=ana), so a refresh keeps it
   const [searchParams, setSearchParams] = useSearchParams()
@@ -97,9 +97,7 @@ export default function AdminUsersPage() {
   const error = current?.error ?? null
 
   return (
-    <div className="container py-5">
-      <PageHeader title="Manage users" subtitle="Every registered user. Search by name or email." />
-
+    <>
       <form className="d-flex flex-wrap gap-2 mb-4" onSubmit={handleSearch} role="search">
         <input
           type="search"
@@ -201,6 +199,6 @@ export default function AdminUsersPage() {
           </div>
         </>
       )}
-    </div>
+    </>
   )
 }

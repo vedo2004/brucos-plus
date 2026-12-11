@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router'
+import { Route, Routes, Navigate } from 'react-router'
 import ProtectedRoute from './components/ProtectedRoute'
 import Navbar from './components/Navbar'
 import HomePage from './pages/HomePage'
@@ -16,7 +16,9 @@ import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 import ProfilePage from './pages/ProfilePage'
 import ScholarshipsPage from './pages/ScholarshipsPage'
 import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
+import AdminLayout from './pages/admin/AdminLayout'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
+import EmptyState from './components/EmptyState'
 
 export default function App() {
   return (
@@ -58,12 +60,14 @@ export default function App() {
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
           <Route path="/welcome/photo" element={<ProtectedRoute><ComingSoonPage title="Add a profile picture" reqIds="AUTH-04" /></ProtectedRoute>} />
 
-          {/* Admin */}
-          <Route path="/admin" element={<ProtectedRoute adminOnly><ComingSoonPage title="Admin" reqIds="ADM-02" /></ProtectedRoute>} />
-          <Route path="/admin/dormitories" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage dormitories" reqIds="ADM-03" /></ProtectedRoute>} />
-          <Route path="/admin/guides" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage guides" reqIds="ADM-04" /></ProtectedRoute>} />
-          <Route path="/admin/scholarships" element={<ProtectedRoute adminOnly><ComingSoonPage title="Manage scholarships" reqIds="ADM-05" /></ProtectedRoute>} />
-          <Route path="/admin/users" element={<ProtectedRoute adminOnly><AdminUsersPage /></ProtectedRoute>} />
+          {/* Admin (ADM-02): AdminLayout draws the header and the tabs, the open tab's page shows inside it */}
+          <Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
+            <Route index element={<Navigate to="/admin/users" replace />} />
+            <Route path="users" element={<AdminUsersPage />} />
+            <Route path="dormitories" element={<EmptyState text="Not built yet (ADM-03)" />} />
+            <Route path="guides" element={<EmptyState text="Not built yet (ADM-04)" />} />
+            <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
+          </Route>
 
           {/* Anything else */}
           <Route path="*" element={<NotFoundPage />} />
