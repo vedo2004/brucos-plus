@@ -89,3 +89,6 @@ cd ../client && npm install
 | GitHub PR says "This branch has conflicts" | See `docs/team-workflow.md` → "When a PR has conflicts" |
 | Page shows only the background, no navbar | A React component crashed: open the browser console (Chrome on Mac ⌥⌘J) and read the red error |
 | Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |
+| `Cannot find module 'multer'` (server won't start after a pull) | `cd server && npm install` (multer came with AUTH-04) |
+| Login answers 500, server terminal says column `lastLoginAt` does not exist | You pulled a migration but didn't apply it: `cd server && npx prisma migrate dev` |
+| Picture upload answers 500 with `ENOENT … uploads` | The `server/uploads/` folder is missing (it comes with `.gitkeep` from git): pull again, or `mkdir server/uploads` |

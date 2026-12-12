@@ -96,7 +96,9 @@ decision written here won't be "forgotten" in a teammate's session.
   deleted users are logged out and name/picture changes show after refresh.
 - 2026-12-06 — `publicUserFields` (server/src/utils/users.ts) is the one list of user fields
   that may be sent to the browser. Login queries the user twice (once with the hash to
-  compare, once with `select`) — simplest way to never return `passwordHash`.
+  compare, once with `select`) — simplest way to never return `passwordHash`. *Changed 12 Dec
+  (AUTH-04): the second query is now the `update` that saves `lastLoginAt`, with the same
+  `select`.*
 - 2026-12-06 — After login the app goes to `/dormitories` (temporary; AUTH-04's
   "add a profile picture" step after the first login will change this). *Changed 9 Dec:
   after login → home page, see below.*
@@ -232,7 +234,7 @@ decision written here won't be "forgotten" in a teammate's session.
   puts it into AuthContext with the new `updateUser(user)`, so the navbar name changes without a
   refresh. The server's version is used because the server trims/cleans the input.
 - 2026-12-10 — AUTH-08 picture part (upload/replace/remove) is left for AUTH-04, which brings
-  multer. Profile page layout: one centered column (`row justify-content-center` + `col-lg-8`)
+  multer (*done 12 Dec, PR #32, see below*). Profile page layout: one centered column (`row justify-content-center` + `col-lg-8`)
   holding the header and the card; "Edit profile" sits under the details.
 - 2026-12-10 — AUTH-09: `PUT /users/me/password` with `currentPassword` + `newPassword`. Wrong
   current password → **400** "Current password is incorrect" (not 401, which means "not logged
@@ -276,6 +278,104 @@ decision written here won't be "forgotten" in a teammate's session.
   "10 months"; "Set in each year's call" when the provider doesn't publish it) and `imageUrl`
   (path under `/images/scholarships/`, like guide images). Reason: students should see
   everything they need to apply, and how urgent a deadline is, at a glance.
+- 2026-12-11 — ADM-06 search (`GET /api/admin/users?search=`): the text is split into words at
+  spaces; **every** word must appear in the first name, last name **or** email
+  (`AND` of `OR`s, `contains` + `mode: 'insensitive'`), so "ana kovac" finds Ana Kovač. No words
+  → `AND: []` → all users (no `if` needed). `?search` that isn't plain text (missing, sent twice)
+  counts as empty. Sorted by last name, then first name. Own `select` (adds `emailVerified`,
+  `createdAt`, program and university names), never `passwordHash`. Answers a plain array.
+- 2026-12-11 — ADM-06 delete (`DELETE /api/admin/users/:id`): order 400 bad id → 404 not found →
+  403 admin account → delete. **Admin accounts can't be deleted** (admins only come from the
+  seed, ADM-01); the same rule stops an admin deleting themselves. One `prisma.user.delete`:
+  `onDelete: Cascade` in the schema removes the user's posts, appointments (incl. other
+  students' bookings on their posts), ratings and email tokens — tested on a real PostgreSQL
+  with the migrations applied by hand. A deleted student's token stays valid, but `/auth/me`
+  re-reads the user, so the next refresh logs them out. Answers `{ message }`.
+- 2026-12-11 — ADM-06 page shows users as **cards**, not a table: design rules (cards in a
+  `row g-3` grid) and Bootstrap gives table cells a solid background that breaks the glass;
+  cards also fit phones. The search is applied on submit (not on every key) and kept in the URL
+  (`?search=`, `replace: true`); the effect stores its answer together with the search it
+  belongs to (same pattern as `ScholarshipsPage`), so "loading" is calculated, not stored, and
+  a late answer for an old search is ignored. `encodeURIComponent` for the search text.
+- 2026-12-11 — ADM-06 delete in the page: an "Are you sure?" question inside the card
+  (`confirmingId` = the one card asking), no `window.confirm()` (looks like a system popup,
+  blocks the page). After success the user is removed from the list already loaded (no
+  reload). Admin cards get no Delete button. Contrast: Bootstrap's red outline button text
+  measured 3.7:1 (dark) and 3.9–4.1:1 (light) on the glass, so the first **Delete** is
+  `btn-outline-primary`; only the final "Yes, delete" is red (`btn-danger`, white on red 4.53:1).
+- 2026-12-11 — **Admin panel as tabs** (replaces the first idea, a start page with one card per
+  section). `/admin` is a React Router **layout route**: `AdminLayout` draws the header and the
+  tabs once, `<Outlet />` shows the open tab's page; `/admin` itself redirects to `/admin/users`.
+  Each tab keeps **its own URL** from requirements §10 (`/admin/users`, `/admin/dormitories`…),
+  so refresh/Back/bookmarks work and every teammate builds their admin page in their own file.
+  Tabs are `NavLink`s (they add `active` themselves); phones get a `<select>` (like Student
+  life). Pages inside the layout have no container/PageHeader of their own. Unbuilt tabs show an
+  `EmptyState` "Not built yet (ADM-0x)". Reason: an admin switches sections constantly, and a
+  `?tab=` on one page would put everyone's admin code into one file.
+- 2026-12-11 — Known gap, accepted for now: deleting a user (ADM-06) doesn't delete their
+  picture file; it stays in `server/uploads/`. Fix: call `deleteAvatarFile(user.avatarUrl)`
+  after the delete (select `avatarUrl` too). The seed also wipes users but not
+  `server/uploads/`.
+- 2026-12-11 — AUTH-04: **multer 2** (+ `@types/multer`, multer has no types of its own) for the
+  profile picture. Reason: a file is sent as `multipart/form-data`, which `express.json()` can't
+  read; multer is the standard Express middleware for it. Only `POST /api/users/me/avatar` uses
+  it (`upload.single('avatar')`, after `requireAuth` so a request without a token never gets its
+  file read). npm's "4 high severity vulnerabilities" note was already there before multer (in
+  Prisma's own tools); don't run `npm audit fix --force`, it would change the Prisma version.
+- 2026-12-11 — AUTH-04: multer keeps the file **in memory** (`memoryStorage`,
+  `limits.fileSize` 2 MB); the route writes it to disk itself only after every check passed.
+  Reason: with disk storage a rejected file is already saved and must be deleted again.
+- 2026-12-11 — AUTH-04: JPG or PNG is decided by the file's **first bytes** (JPEG `FF D8 FF`, PNG
+  `89 50 4E 47 0D 0A 1A 0A`, `pictureExtension` in `utils/avatars.ts`), never by the file name or
+  the type the browser sends — the sender chooses both (tested: an HTML file named `fake.png`
+  arrived as `image/png`). Known limit, accepted: only the start is checked, so a file with a
+  PNG start and garbage after it is saved; it's served as `image/png` (we pick the extension),
+  so the worst case is a broken image, never a page or script. Checking the whole picture would
+  need an image library (`sharp`) — not worth a dependency. The page's type/size check is only
+  for a quick message (NFR-02).
+- 2026-12-11 — AUTH-04: a file over 2 MB makes multer throw a `MulterError` (`LIMIT_FILE_SIZE`),
+  which `errorHandler` answered with **500** (tested). New case: `MulterError` → **400**, "The
+  picture must be 2 MB or smaller" for the size, multer's own message otherwise (e.g. "Unexpected
+  file field" for a wrong field name or two files).
+- 2026-12-12 — AUTH-04 files: saved in `server/uploads/` (git-ignored except `.gitkeep`, which
+  makes the folder exist after a clone). Path in `config.ts`:
+  `fileURLToPath(new URL('../uploads', import.meta.url))` — built from the code file's location,
+  not the terminal's folder. Not `import.meta.dirname`: it needs Node 20.11+, and setup-guide
+  only says Node 20+. File name `avatar-<userId>-<Date.now()>.jpg|png`, extension from our
+  check. `avatarUrl` stores the URL (`/uploads/…`), not the disk path.
+- 2026-12-12 — AUTH-04: replacing saves the new file, updates `avatarUrl`, **then** deletes the
+  old file (if saving fails, the old picture still works). `deleteAvatarFile` uses only
+  `path.basename(avatarUrl)` (can't reach outside `server/uploads`), skips URLs not starting with
+  `/uploads/`, and `rm(..., { force: true })` ignores a missing file. Both picture routes answer
+  `{ user }` like `PUT /me`, so the page calls `updateUser`.
+- 2026-12-12 — AUTH-04/AUTH-08: **`DELETE /api/users/me/avatar`** (new in §10) removes the
+  picture: `avatarUrl = null` + file deleted. Without a picture it still answers 200 — "no
+  picture" is already the result (idempotent, like HTTP expects from DELETE).
+- 2026-12-12 — `/uploads` is served by `express.static` **without** `requireAuth` (an `<img>`
+  can't send our Bearer token; avatars are meant to be seen, e.g. next to posts). Browser cache:
+  `maxAge: '1y', immutable: true` — the browser doesn't even ask again. Safe only because every
+  upload gets a **new file name**, so the file behind one URL never changes ("cache busting").
+  Tested: 404s are not cached; `.gitkeep` and `../` paths are refused; Vite's proxy keeps the
+  header.
+- 2026-12-12 — AUTH-04 "first login": new optional column **`User.lastLoginAt`** (migration
+  `user_last_login_at`). Login reads it **before** setting it to now: `null` = first successful
+  login → the answer has `firstLogin: true`. Only a successful login counts (after the password
+  and `emailVerified` checks). Existing users have `null`, so they see the welcome page once.
+  Reason: "first" must be remembered on the server — a localStorage flag is per browser, and
+  "no picture yet" would ask again after every login for students who skipped.
+- 2026-12-12 — AUTH-04 welcome page: LoginPage's guard goes to `/welcome/photo` when
+  `firstLogin && !user.avatarUrl`, else `/`. `firstLogin` is kept in state, set before
+  `saveLogin`. The page reuses `AvatarUpload`; after an upload the student **stays** and sees the
+  picture, and "Skip for now" becomes a filled "Continue" (the home page doesn't show the
+  picture, so jumping there gave no feedback). Skip/Continue use `replace`, so Back doesn't
+  return to the page.
+- 2026-12-12 — AUTH-04 client: `Avatar` shows the picture or the initials (`charAt(0)`) in a
+  circle (`.avatar` in index.css: `object-fit: cover`, colors from `--brucos-primary` /
+  `--brucos-on-primary`, `background-clip: padding-box` — without it the blue showed through the
+  semi-transparent ring in dark mode). Its `size` prop sets width/height/font size inline: the
+  only inline style in components, sizes only. Props type `Pick<User, 'firstName' | 'lastName' |
+  'avatarUrl'>` so post owners etc. work too. `AvatarUpload` hides the `<input type="file">` and
+  opens it from our themed button via `useRef`; the upload starts as soon as a file is chosen.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

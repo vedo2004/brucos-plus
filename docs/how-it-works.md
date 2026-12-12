@@ -18,7 +18,8 @@ Browser (React, :5173)          Vite dev server             Express (:3000)     
 
 ## 2. Backend
 - `src/index.ts` builds the app: `express.json()` (parses request bodies into `req.body`),
-  then one `app.use('/api/<module>', <module>Routes)` per module, then `notFound` (404) and
+  `express.static` for `/uploads` (AUTH-04, see "File uploads" below), then one
+  `app.use('/api/<module>', <module>Routes)` per module, then `notFound` (404) and
   `errorHandler` **last** — order matters.
 - **Middleware** = a function `(req, res, next)` that runs before a route. It either answers
   or throws (and stops), or calls `next()`. Express runs them left to right:
@@ -71,7 +72,7 @@ Where input comes from: `req.params` (`/:id` in the path — always strings, con
 ## 3. Login and protected routes
 ```
 LoginPage → POST /api/auth/login { email, password }
-          ← { token, user }  → saveLogin(): token to localStorage, user to AuthContext state
+          ← { token, user, firstLogin }  → saveLogin(): token to localStorage, user to AuthContext
 Every later request: api.ts adds  Authorization: Bearer <token>
 Server: requireAuth verifies the token's signature + expiry → req.user = { id, role }
 Page refresh: AuthContext calls GET /api/auth/me with the saved token → user back in state
@@ -88,8 +89,11 @@ Logout: token removed + user = null (nothing to do on the server)
   `if (user) return <Navigate to="/" replace />` then sends the student home. Don't add a
   `navigate(...)` after `saveLogin` as well: React Router runs navigations as transitions, the
   page re-renders with the user set first, and the guard wins anyway (that was the jump through
-  `/dormitories`, fixed in PR #17). To change where login leads (e.g. AUTH-04's photo step),
-  change the guard.
+  `/dormitories`, fixed in PR #17). To change where login leads, change the guard — AUTH-04
+  did: `<Navigate to={firstLogin && !user.avatarUrl ? '/welcome/photo' : '/'} replace />`.
+  `firstLogin` comes from the login answer: the server reads `User.lastLoginAt` **before**
+  setting it to now, and `null` means this is the first successful login. LoginPage keeps it in
+  a `useState`, set right before `saveLogin`, so the guard already knows it on the next render.
 
 ### Recipe: a protected endpoint
 ```ts
@@ -115,7 +119,8 @@ All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
 |---|---|---|---|
 | `PUT /me` | `firstName, lastName, placeOfBirth, studyProgramId` | Saves only these 4 fields | `{ user }` (`publicUserFields`, same shape as `/auth/me`) |
 | `PUT /me/password` | `currentPassword, newPassword` | bcrypt-compares the current one, checks AUTH-03, saves the new hash | `{ message }` |
-| `POST /me/avatar` | (AUTH-04, not built yet) | | |
+| `POST /me/avatar` | `multipart/form-data`, file in the field `avatar` | AUTH-04: checks it's a JPG/PNG ≤ 2 MB, saves it under a new name, deletes the old file | `{ user }` |
+| `DELETE /me/avatar` | — | Sets `avatarUrl` to `null`, deletes the file (200 also without a picture) | `{ user }` |
 
 - **Whose data = `req.user.id` from the token.** Never read an id, `email` or `role` from the
   body — they aren't in `data`, so they can't change, even when sent from DevTools.
@@ -128,6 +133,36 @@ All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
 - **Wrong current password → 400**, not 401: 401 means "not logged in", and the student is.
   The current password is checked before the new password's rule.
 
+### File uploads (AUTH-04, `POST /api/users/me/avatar`)
+```
+AvatarUpload: FormData { avatar: file } → api.post('/users/me/avatar', formData)
+Server: requireAuth → multer reads the file into req.file.buffer (memory, max 2 MB)
+      → pictureExtension(buffer): first bytes say PNG or JPG?   no → 400
+      → writeFile(server/uploads/avatar-<userId>-<Date.now()>.png)
+      → user.avatarUrl = '/uploads/avatar-…png'  → delete the old file → { user }
+Browser: <img src="/uploads/avatar-…png">  (Vite forwards /uploads to :3000, express.static sends it)
+```
+- **Why multer:** a file can't be JSON. The browser sends `multipart/form-data` (`FormData` in
+  the page; `api.ts` leaves `Content-Type` alone for FormData), which `express.json()` ignores.
+  `upload.single('avatar')` puts the file in `req.file` (one file, from the field `avatar`).
+- **Middleware order:** `router.post('/me/avatar', requireAuth, avatarUpload.single('avatar'), handler)`
+  — the token check runs first, so a request without a token never gets its file read.
+- **Never trust the name or type** the browser sends (`req.file.originalname`, `mimetype`):
+  both are chosen by the sender. `pictureExtension` checks the "magic numbers" at the start of
+  the bytes, and the saved file gets **our** name and extension.
+- **multer's errors** (too big, wrong field name, two files) are thrown before the handler
+  runs; `errorHandler` turns any `MulterError` into 400.
+- **Paths:** `UPLOADS_DIR` (config.ts) is built from the code file's own location, so it's
+  right whichever folder the server was started from. Store the **URL** (`/uploads/…`) in the
+  database, never the disk path.
+- **Every upload gets a new file name** — the browser caches `/uploads` files for a year
+  without asking again (`maxAge: '1y', immutable: true`), which is only safe if the file behind
+  a URL never changes. Replacing = new file + `avatarUrl` updated, **then** the old file deleted
+  (`deleteAvatarFile`).
+- Need another upload later (e.g. images in admin forms)? Same steps: a multer instance with
+  `memoryStorage` + `limits`, check the bytes, write with a new name into `UPLOADS_DIR`, store
+  the URL, delete the old file.
+
 ### Recipe: an admin-only endpoint (ADM-02)
 ```
 request → requireAuth → requireAdmin → handler
@@ -136,7 +171,7 @@ request → requireAuth → requireAdmin → handler
 ```
 Two ways to use it — pick by **where the route lives**:
 
-1. **Under `/api/admin`** (e.g. ADM-06 users): add the route to `src/routes/admin.ts`.
+1. **Under `/api/admin`** (e.g. ADM-06 users, built in PR #31): add the route to `src/routes/admin.ts`.
    That file starts with `router.use(requireAuth, requireAdmin)`, which runs both checks
    before every route in it, so you don't add anything per route:
    ```ts
@@ -228,6 +263,19 @@ register until PR #11.
   `delete`, `count`. Use `include` to bring related rows, `where` to filter, `orderBy` to sort,
   `select` to pick fields (e.g. never send `passwordHash` to the client).
 - `findUnique` / `findFirst` return `null` when nothing matches — TypeScript makes you handle it.
+- **Deleting rows that others point to:** PostgreSQL refuses unless the relation says what to do.
+  Ours say `onDelete: Cascade` (posts → owner, appointments → post and student, rating →
+  appointment, email tokens → user), so one `prisma.user.delete` also deletes the user's posts,
+  all appointments on them (other students' bookings too), their own bookings, the ratings and
+  their tokens (ADM-06; tested on a real database).
+- **Search across fields** (ADM-06): every word must match one of the fields —
+  ```ts
+  where: { AND: words.map((word) => ({ OR: [
+    { firstName: { contains: word, mode: 'insensitive' } },
+    { email: { contains: word, mode: 'insensitive' } },
+  ] })) }
+  ```
+  `AND: []` (no words) matches everything, so an empty search needs no extra `if`.
 
 ### Recipe: change the schema
 1. Edit `prisma/schema.prisma`, run `npx prisma format`.
@@ -248,6 +296,7 @@ register until PR #11.
   successful login, call `saveLogin(token, user)`; the Navbar updates by itself. After the
   server changed the user (profile save), call `updateUser(data.user)` with the user **the
   server sent back** (trimmed, `null` for an empty place of birth) — the token stays the same.
+  The picture routes answer `{ user }` too, so `AvatarUpload` calls `updateUser` the same way.
 - `types.ts` holds types for backend data. When a route's response changes, change its type.
 - Styling: Bootstrap classes only (`container`, `row`/`col-md-6`, `card`, `btn btn-primary`,
   `alert alert-danger`, spacing like `py-5`, `mb-3`, `me-2`).
@@ -294,6 +343,64 @@ function selectTab(tab: 'profile' | 'password') {
 component inside it (e.g. `ChangePasswordForm`) loses its state — the password fields are empty
 when you come back. State kept in the page itself (the Edit profile form) survives tab switches.
 On small screens StudentLifePage swaps its 5 tabs for a `<select>`; ProfilePage's 2 tabs fit.
+
+**Tabs that are separate pages** (the admin panel): when each tab has its own URL
+(`/admin/users`, `/admin/dormitories`), use a **layout route** instead of `?tab=`. In `App.tsx`
+the parent route has children between its tags; the parent's component draws what all tabs
+share and puts `<Outlet />` where the open child goes:
+```tsx
+<Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
+  <Route index element={<Navigate to="/admin/users" replace />} />   {/* exactly /admin */}
+  <Route path="users" element={<AdminUsersPage />} />                 {/* no leading / */}
+  <Route path="dormitories" element={<EmptyState text="Not built yet (ADM-03)" />} />
+</Route>
+```
+The tabs in `AdminLayout` are `<NavLink to=... className="nav-link">` — NavLink adds `active` by
+itself. Phones get a `<select value={location.pathname} onChange={(e) => navigate(e.target.value)}>`.
+
+### Recipe: an admin page in the admin panel (ADM-03–05)
+1. Write the page in `src/pages/admin/` (e.g. `AdminDormitoriesPage.tsx`). It's shown **inside**
+   `AdminLayout`, which already has the `container`, the "Admin" PageHeader and the tabs — so
+   the page returns its content directly, wrapped in a Fragment `<>…</>`, no container, no
+   PageHeader (see `AdminUsersPage`).
+2. In `App.tsx`, replace that tab's `EmptyState` element with your page. Nothing else:
+   `ProtectedRoute adminOnly` on the parent already protects every tab.
+3. The server routes need `requireAuth, requireAdmin` (see the admin recipe in section 3).
+4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
+   first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
+
+### Reloading data when the URL changes (search, Show all)
+When a page's data depends on something in the URL (`?search=` on admin users, `?all=true` on
+scholarships), load in a `useEffect` with that value as the dependency, and **store the answer
+together with the value it was for**:
+```tsx
+const [result, setResult] = useState<{ search: string; users: AdminUser[]; error: string | null } | null>(null)
+useEffect(() => {
+  let ignore = false
+  api.get<AdminUser[]>(path)
+    .then((data) => { if (!ignore) setResult({ search, users: data, error: null }) })
+    .catch((err: Error) => { if (!ignore) setResult({ search, users: [], error: err.message }) })
+  return () => { ignore = true }   // a newer search started: drop this answer
+}, [search])
+const current = result !== null && result.search === search ? result : null
+const loading = current === null   // calculated, no setLoading(true) needed
+```
+Put user text into a URL with `encodeURIComponent(search)`. Change the list after an action
+with the updater form, e.g. `setResult((previous) => previous && { ...previous, users: previous.users.filter(...) })`
+— always a **new** array, never edit the old one.
+
+### Profile pictures: `Avatar` and `AvatarUpload` (AUTH-04)
+- **Show** someone's picture: `<Avatar user={person} size={40} />`. It takes anything with
+  `firstName`, `lastName`, `avatarUrl` (`Pick<User, ...>`), and shows the initials in a circle
+  when `avatarUrl` is `null`. For post owners (INS-03/05), select exactly those three fields of
+  the owner on the server.
+- **Change** your own picture: `<AvatarUpload />` (Profile page, welcome page). The
+  `<input type="file">` is hidden (`d-none`); our themed button opens it with
+  `fileInput.current?.click()` — `useRef` gives a handle on the real element. After choosing,
+  `event.target.value = ''` so the same file can be chosen again.
+- **Welcome page** (`/welcome/photo`): only after the first login of a user without a picture
+  (see "After login" in section 3). After an upload the student stays and the button says
+  Continue.
 
 ### Splitting a page into components
 When part of a page has its own fields, messages and request and shares nothing with the rest
@@ -395,6 +502,10 @@ Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, a
   saturate(180%)` + a sheen gradient + `inset` top-edge highlight + soft shadow, rounded
   `1.5rem`. Glass only looks like glass when something colorful is behind it — that's the job
   of `AnimatedBackground`.
+- **`.avatar`** (index.css): circle with `object-fit: cover` (photos fill it without
+  stretching) and the initials on `--brucos-primary`. `background-clip: padding-box` keeps that
+  blue out of the semi-transparent ring (it showed in dark mode). `Avatar` sets only the size
+  inline — the one exception to "no inline styles".
 - **Animated background:** three `.cloud` divs (radial gradients) in a fixed layer behind the
   page (`z-index: -1`, `pointer-events: none`), each moved by a `@keyframes` animation on
   `transform` only (GPU, cheap), 26/32/38 s, `alternate`. Turned off for users with
