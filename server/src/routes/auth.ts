@@ -148,13 +148,19 @@ router.post('/login', async (req, res) => {
   }
 
   const token = signToken(user) // creates token
-  // query again to get only safe fields (not to get hash)
-  const publicUser = await prisma.user.findUnique({
+
+  // AUTH-04: lastLoginAt is still null if this is the first successful login.
+  // Read it before it's overwritten below; the login page then shows /welcome/photo.
+  const firstLogin = user.lastLoginAt === null
+
+  // Remember this login, and get back only the safe fields (never the hash)
+  const publicUser = await prisma.user.update({
     where: { id: user.id },
+    data: { lastLoginAt: new Date() },
     select: publicUserFields,
   })
 
-  res.json({ token, user: publicUser })
+  res.json({ token, user: publicUser, firstLogin })
 })
 
 // AUTH-10: the /verify-email page sends the token from the email link
