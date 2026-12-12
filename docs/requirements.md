@@ -99,33 +99,40 @@ UniCredit student card, student healthcare.
 | SCH-07 | Every scholarship card shows the provider's logo at the top, the same way guide cards do (LIFE-01). Images in `client/public/images/scholarships/`. | Should |
 
 ## 8. Instructions/lectures (INS)
+*Updated 12 Dec 2026 — see `docs/decisions.md`.*
+
 | ID | Requirement | Pri |
 |---|---|---|
 | INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"). | Must |
-| INS-02 | Owner edits/deletes own posts. | Must |
-| INS-03 | `/instructions` cards: title, course, session length, price, owner name + picture, owner's average rating. | Must |
+| INS-02 | `/instructions` has two tabs, **All posts** and **My posts**. My posts lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
+| INS-03 | All posts tab: cards — title, course, session length, price, owner name + picture, owner's average rating. The user's own posts and paused posts are not shown here. | Must |
 | INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
 | INS-05 | `/instructions/:id`: full post + "Book appointment" (hidden on own post). | Must |
-| INS-06 | Booking: date today → +30 days; start times from 07:00 step = session length, last must end by 22:00 (60 min: 07:00…21:00; 90 min: 07:00, 08:30…20:30). Past and overlapping times disabled. Optional note → `PENDING`. | Must |
-| INS-07 | Owner's "Requests received" tab: pending requests with Approve / Decline (optional message). | Must |
-| INS-08 | On decline, owner may propose another slot → `RESCHEDULE_PROPOSED`; student accepts (→ `APPROVED` at new time) or rejects (→ `CANCELLED`). | Must |
+| INS-06 | Booking: date today → +30 days; start times from 07:00 step = session length, last must end by 22:00 (ending exactly at 22:00 is allowed; 60 min: 07:00…21:00; 90 min: 07:00, 08:30…20:30). Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
+| INS-07 | Owner's "Requests received" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
+| INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
 | INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
-| INS-10 | After an approved appointment ends, student rates instructor 1–5 + optional comment, once per appointment. | Must |
-| INS-11 | Post card and detail show instructor's average across all posts, 1 decimal + count ("4.3 (12)"); none → "No ratings yet". | Must |
+| INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
+| INS-11 | Post card and detail show the instructor's average, 1 decimal + count ("4.3 (12)"); none → "No ratings yet". | Must |
 | INS-12 | Student can cancel pending/approved appointment before it starts. | Should |
 | INS-13 | Navbar count of pending requests (loaded with page, no live updates). | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays greyed out in calendar (server fetches from Calendarific). | Should |
+| INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay. | Should |
+| INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Both combine with the program filter (INS-04). | Should |
 
-**Server-side rules:** can't book own post; session within 07:00–22:00 and no overlap with the
-instructor's PENDING/APPROVED appointments (overlap = each starts before the other ends);
-only owner approves/declines; only requester rates/cancels; "Completed" = APPROVED and end
-time passed (not stored).
+**Server-side rules:** can't book own post or a paused post; max one PENDING request per
+student per post; session within 07:00–22:00 and no overlap with the instructor's
+PENDING/APPROVED appointments on any of their posts (overlap = each starts before the other
+ends). The overlap check and the insert run in one transaction that first locks the
+instructor's `User` row (`SELECT … FOR UPDATE`), so two simultaneous requests can't both get
+the slot — the second gets 409. Only the owner approves/declines/pauses; only the requester
+cancels; only a student with a completed lesson with that instructor can rate them.
+"Completed" = APPROVED and end time passed (not stored).
 
-**Status flow:** PENDING → APPROVED (owner approves) | DECLINED (owner declines) |
-RESCHEDULE_PROPOSED (owner proposes new time) | CANCELLED (student cancels).
-RESCHEDULE_PROPOSED → APPROVED (student accepts) | CANCELLED (student rejects).
-APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated; can rate).
+**Status flow (4 stored):** PENDING → APPROVED (owner approves) | DECLINED (owner declines,
+optional reason) | CANCELLED (student cancels).
+APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated; student can rate the instructor).
 
 ## 9. Data model (11 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
@@ -139,12 +146,12 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | Dormitory | name, shortDescription, description, pricePerMonth (KM), address, latitude, longitude, roomTypes, amenities, contact, imageUrl, applicationUrl |
 | StudentGuide | title, category, summary, content, officialUrl, imageUrl |
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
-| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), ownerId, studyProgramId |
-| Appointment | postId, studentId, startTime, endTime (= start + sessionLength), status, studentNote?, ownerMessage?, proposedStartTime? |
-| Rating | appointmentId (unique), score 1–5, comment? |
+| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), ownerId, studyProgramId |
+| Appointment | postId, studentId, startTime, endTime (= start + sessionLength), status, studentNote?, ownerMessage? (decline reason) |
+| Rating | studentId, instructorId, score 1–5; unique (studentId, instructorId) |
 | EmailToken | token (unique), type (VERIFY/RESET), expiresAt, userId — deleted once used |
 
-Average rating = average score of ratings whose appointment belongs to one of the user's posts.
+Average rating = average score of all ratings whose `instructorId` is that user.
 
 ## 10. Pages and API (the frontend ↔ backend contract)
 ### Pages
@@ -181,19 +188,20 @@ Average rating = average score of ratings whose appointment belongs to one of th
 | GET | /scholarships?all=true | Login | SCH-02 |
 | GET | /scholarships/:id | Login | |
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
-| GET | /posts?programId= | Login | With average rating (INS-03, 04) |
+| GET | /posts?programId=&q=&free=true | Login | All posts without own and paused; with average rating (INS-03, 04, 17) |
+| GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
 | GET | /posts/:id | Login | |
 | POST | /posts | Login | INS-01 |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07 |
+| PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06 |
-| POST | /appointments | Login | INS-06 |
+| POST | /appointments | Login | INS-06; 409 if slot taken, post paused or already pending |
 | GET | /appointments/mine | Login | INS-09 |
 | GET | /appointments/received | Login | INS-07 |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 |
-| PATCH | /appointments/:id/decline | Post owner | INS-07, 08 |
-| PATCH | /appointments/:id/accept-proposal | Requester | INS-08 |
-| PATCH | /appointments/:id/cancel | Requester | INS-08, 12 |
-| POST | /appointments/:id/rating | Requester | INS-10 |
+| PATCH | /appointments/:id/decline | Post owner | INS-07 (optional `ownerMessage`) |
+| PATCH | /appointments/:id/cancel | Requester | INS-12 |
+| PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }`; 403 without a completed lesson |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
 

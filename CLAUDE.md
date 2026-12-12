@@ -261,14 +261,20 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   it (AUTH-02), checked again on the server.
 - Change password (AUTH-09) needs the current password; wrong current → **400** (not 401: the
   student is logged in, the form input is wrong). The current session stays logged in.
-- Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `RESCHEDULE_PROPOSED`,
-  `CANCELLED`. "Completed" is **calculated** (APPROVED and endTime passed), never stored.
-- Slots: start at 07:00, step = session length, last session must end by 22:00; booking window
-  today → +30 days. Server rejects overlaps with the instructor's PENDING/APPROVED
-  appointments (overlap = each starts before the other ends) → 409.
-- Can't book your own post. Only the owner approves/declines; only the requester
-  cancels/rates. One rating per appointment (`Rating.appointmentId` is `@unique`).
-- Average rating is per **instructor** (all their posts), calculated not stored, shown as
+- Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `CANCELLED` (no rescheduling —
+  INS-08 removed 12 Dec). "Completed" is **calculated** (APPROVED and endTime passed), never stored.
+- Slots: start at 07:00, step = session length, last session must end by 22:00 (ending exactly
+  at 22:00 is allowed); booking window today → +30 days. Server rejects overlaps with the
+  instructor's PENDING/APPROVED appointments on any of their posts (overlap = each starts before
+  the other ends) → 409. Check + insert run in one `prisma.$transaction` that first locks the
+  instructor's `User` row (`SELECT … FOR UPDATE`), so two students can't get the same slot.
+- Can't book your own post or a paused post (`LecturePost.isActive = false`, INS-16). One PENDING
+  request per student per post (409). Only the owner approves/declines (decline reason in
+  `ownerMessage`); only the requester cancels.
+- Ratings (INS-10): the student rates the **instructor**, not the lesson — one rating per student
+  per instructor (`@@unique([studentId, instructorId])`), needs at least one completed lesson;
+  rating again replaces the score. No comment.
+- Average rating is per **instructor**, calculated not stored, shown as
   `4.3 (12)` or "No ratings yet".
 - Prices are whole KM (`Int`). Empty post price (`null`) shows "Free".
 - Guide categories (exact spelling, tab order): Transport, Banking, Telecom plans, Health, Other.
