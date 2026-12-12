@@ -23,7 +23,14 @@ function readGuideInput(body: Record<string, unknown>) { //object with text keys
   }
 
   const summary = requireString(body.summary, 'Summary')
+  
+  // The detail page splits content into sections at empty lines ("\n\n"). Clean up what a
+  // textarea can send so that keeps working: Windows line ends (\r\n), spaces at the end of
+  // lines (a "blank" line with a space in it), and several empty lines in a row.
   const content = requireString(body.content, 'Content')
+    .replace(/\r\n/g, '\n')
+    .replace(/[ \t]+$/gm, '')
+    .replace(/\n{3,}/g, '\n\n')
 
   const officialUrl = requireString(body.officialUrl, 'Official link')
   if (!isWebUrl(officialUrl)) {
