@@ -142,4 +142,33 @@ router.post('/me/avatar', requireAuth, avatarUpload.single('avatar'), async (req
   res.json({ user })
 })
 
+// AUTH-04/AUTH-08: remove my profile picture. Without a picture it still answers 200:
+// "no picture" is already the result the student asked for.
+router.delete('/me/avatar', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 1. Remember the current picture before removing it
+  const me = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: { avatarUrl: true },
+  })
+  if (!me) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 2. No picture any more
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { avatarUrl: null },
+    select: publicUserFields,
+  })
+
+  // 3. Delete its file
+  await deleteAvatarFile(me.avatarUrl)
+
+  res.json({ user })
+})
+
 export default router
