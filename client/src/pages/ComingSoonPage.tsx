@@ -1,14 +1,14 @@
-import PageHeader from "../components/PageHeader" 
+import PageHeader from '../components/PageHeader'
 
 type Props = {
-    title: string
-    reqIds?: string
+  title: string
+  reqIds?: string
 }
 
-export default function ComingSoonPage({title, reqIds}: Props){
-    return(
-        <div className="containter py-5">
-            <PageHeader title={title} subtitle={`Not built yet${reqIds ? ` (${reqIds})` : ''}`} />
-        </div>
-    )
+export default function ComingSoonPage({ title, reqIds }: Props) {
+  return (
+    <div className="container py-5">
+      <PageHeader title={title} subtitle={`Not built yet${reqIds ? ` (${reqIds})` : ''}`} />
+    </div>
+  )
 }
