@@ -74,5 +74,49 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
   res.status(201).json(guide)
 })
 
+// ADM-04: edit a guide (admins only). The form sends all six fields again.
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
+  // 1. Which guide? A bad id answers 400
+  const id = parseId(req.params.id)
+
+  // 2. Does it exist? (it may have been deleted in another tab)
+  const existing = await prisma.studentGuide.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+  if (!existing) {
+    throw new HttpError(404, 'Guide not found')
+  }
+
+  // 3. Same checks as create
+  const data = readGuideInput(req.body ?? {})
+
+  // 4. Save the changes and send the updated guide back
+  const guide = await prisma.studentGuide.update({
+    where: { id },
+    data,
+  })
+  res.json(guide)
+})
+
+// ADM-04: delete a guide (admins only)
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
+  // 1. Which guide? A bad id answers 400
+  const id = parseId(req.params.id)
+
+  // 2. Does it exist?
+  const guide = await prisma.studentGuide.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+  if (!guide) {
+    throw new HttpError(404, 'Guide not found')
+  }
+
+  // 3. Delete it
+  await prisma.studentGuide.delete({ where: { id } })
+
+  res.json({ message: 'Guide deleted' })
+})
 
 export default router
