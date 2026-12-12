@@ -1,0 +1,99 @@
+@baseUrl = http://localhost:3000/api
+@token = {{login.response.body.token}}
+@programId = {{login.response.body.user.studyProgramId}}
+
+### 0. Log in as Kenan (send this first; the token is reused below)
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "kenan.demo@unsa.ba", "password": "Student12345" }
+
+### 1. Valid post → 201, the post comes back with an id and isActive: true
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Physics 1 exam prep",
+  "course": "Physics 1",
+  "description": "Kinematics, forces and energy, practised on old exam tasks.",
+  "experience": "Passed Physics 1 with a 9.",
+  "skills": "Mechanics, problem solving",
+  "sessionLength": 60,
+  "pricePerSession": 12,
+  "studyProgramId": {{programId}}
+}
+
+### 2. Free post (empty price) → 201 with pricePerSession: null
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Linear algebra basics",
+  "course": "Linear Algebra",
+  "description": "Matrices and systems of equations.",
+  "experience": "Demonstrator for Linear Algebra.",
+  "skills": "Matrices, Gauss elimination",
+  "sessionLength": "45",
+  "pricePerSession": "",
+  "studyProgramId": {{programId}}
+}
+
+### 3. Missing title → 400 "Lecture title is required"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 4. Title is only spaces → 400 "Lecture title is required"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "   ", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 5. Wrong session length → 400 "Session length must be one of: 30, 45, 60, 90, 120 minutes"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 37, "studyProgramId": {{programId}} }
+
+### 6. Negative price → 400 "Price must be a whole number…" (also try 12.5)
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "pricePerSession": -5, "studyProgramId": {{programId}} }
+
+### 7. Study program that doesn't exist → 400 "Study program not found"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": 99999 }
+
+### 8. Trying to post as someone else → 201, but ownerId is still Kenan's id
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Fake owner test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}}, "ownerId": 1 }
+
+### 9. No token → 401 "Please log in"
+POST {{baseUrl}}/posts
+Content-Type: application/json
+
+{ "title": "X" }
+
+### 10. Broken JSON → 400 "The request body is not valid JSON"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", }
+
+

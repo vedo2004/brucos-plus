@@ -79,3 +79,34 @@ export type AdminUser = {
     faculty: { university: { name: string } }
   }
 }
+
+// INS-01: the session lengths a post can have, in minutes. Must match SESSION_LENGTHS on the server.
+export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
+
+// INS-01: one post as the server sends it (one row of the LecturePost table)
+export type LecturePost = {
+  id: number
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number
+  pricePerSession: number | null // null = "Free"
+  isActive: boolean // false = paused (INS-16)
+  ownerId: number
+  studyProgramId: number
+  createdAt: string
+}
+
+// INS-01, INS-02: what the post form sends to POST /api/posts (and later PUT /api/posts/:id)
+export type PostInput = {
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number
+  pricePerSession: number | null
+  studyProgramId: number
+}
