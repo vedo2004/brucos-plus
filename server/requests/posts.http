@@ -1,6 +1,9 @@
 @baseUrl = http://localhost:3000/api
 @token = {{login.response.body.token}}
 @programId = {{login.response.body.user.studyProgramId}}
+@myPostId = {{mine.response.body.$[0].id}}
+@aminaToken = {{loginAmina.response.body.token}}
+@adminToken = {{loginAdmin.response.body.token}}
 
 ### 0. Log in as Kenan (send this first; the token is reused below)
 # @name login
@@ -96,4 +99,132 @@ Content-Type: application/json
 
 { "title": "X", }
 
+### 11. My posts → 200, only Kenan's posts (including paused ones), newest first, each with studyProgram.name
+# @name mine
+GET {{baseUrl}}/posts/mine
+Authorization: Bearer {{token}}
+
+### 12. My posts without a token → 401 "Please log in"
+GET {{baseUrl}}/posts/mine
+
+### 13. One post (your newest; send 11 first) → 200 with the post and studyProgram.name
+GET {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{token}}
+
+### 14. Post that doesn't exist → 404 "Post not found"
+GET {{baseUrl}}/posts/99999
+Authorization: Bearer {{token}}
+
+### 15. Id that isn't a number → 400 "Invalid id"
+GET {{baseUrl}}/posts/abc
+Authorization: Bearer {{token}}
+
+### 16. Edit your newest post (send 11 first) → 200 with the new title and price
+PUT {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Physics 1 exam prep (edited)",
+  "course": "Physics 1",
+  "description": "Kinematics, forces and energy, practised on old exam tasks.",
+  "experience": "Passed Physics 1 with a 9.",
+  "skills": "Mechanics, problem solving",
+  "sessionLength": 90,
+  "pricePerSession": 15,
+  "studyProgramId": {{programId}}
+}
+
+### 17. Edit with an empty title → 400 "Lecture title is required"
+PUT {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 18. Edit a post that doesn't exist → 404 "Post not found"
+PUT {{baseUrl}}/posts/99999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 19. Trying to change the owner or pause through edit → 200, but ownerId and isActive stay the same
+PUT {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "ownerId": 1, "isActive": false }
+
+### 20. Create a post to delete in 21–23 → 201
+# @name toDelete
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Delete me", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}} }
+
+### 21. Delete it (send 20 first) → 204, no body
+DELETE {{baseUrl}}/posts/{{toDelete.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 22. Delete it again → 404 "Post not found"
+DELETE {{baseUrl}}/posts/{{toDelete.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 23. Read it → 404 "Post not found" (it's really gone)
+GET {{baseUrl}}/posts/{{toDelete.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 24. Log in as Amina (a second student)
+# @name loginAmina
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "amina.demo@unsa.ba", "password": "Student12345" }
+
+### 25. Amina's My posts → 200, only Amina's posts (no "Physics 1 exam prep (edited)")
+GET {{baseUrl}}/posts/mine
+Authorization: Bearer {{aminaToken}}
+
+### 26. Amina edits Kenan's newest post (send 11 as Kenan first) → 403 "You can only change your own posts"
+PUT {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "title": "Hacked by Amina", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 27. Amina deletes Kenan's newest post → 403 "You can only change your own posts"
+DELETE {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{aminaToken}}
+
+### 28. Log in as the admin (password from SEED_ADMIN_PASSWORD, default Admin12345)
+# @name loginAdmin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@unsa.ba", "password": "Admin12345" }
+
+### 29. Admin edits Kenan's post → 403 (admins can delete posts, not edit them)
+PUT {{baseUrl}}/posts/{{myPostId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "title": "Edited by admin", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+
+### 30. Kenan creates a post for the admin to delete → 201
+# @name toDeleteByAdmin
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Admin deletes me", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}} }
+
+### 31. Admin deletes Kenan's post → 204 (ADM-07)
+DELETE {{baseUrl}}/posts/{{toDeleteByAdmin.response.body.id}}
+Authorization: Bearer {{adminToken}}
+
+### 32. Kenan reads it → 404 "Post not found" (the admin really deleted it)
+GET {{baseUrl}}/posts/{{toDeleteByAdmin.response.body.id}}
+Authorization: Bearer {{token}}
 
