@@ -19,6 +19,8 @@ import ScholarshipsPage from './pages/ScholarshipsPage'
 import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
+import AdminGuidesPage from './pages/admin/AdminGuidesPage'
+import AdminGuideFormPage from './pages/admin/AdminGuideFormPage'
 import EmptyState from './components/EmptyState'
 
 export default function App() {
@@ -66,7 +68,9 @@ export default function App() {
             <Route index element={<Navigate to="/admin/users" replace />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="dormitories" element={<EmptyState text="Not built yet (ADM-03)" />} />
-            <Route path="guides" element={<EmptyState text="Not built yet (ADM-04)" />} />
+            <Route path="guides" element={<AdminGuidesPage />} />
+            <Route path="guides/new" element={<AdminGuideFormPage />} />
+            <Route path="guides/:id/edit" element={<AdminGuideFormPage />} />
             <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
           </Route>
 
