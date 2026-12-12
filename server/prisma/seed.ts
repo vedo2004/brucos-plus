@@ -544,6 +544,181 @@ const scholarships: SeedScholarship[] = [
   },
 ]
 
+// ---------- INS demo data (Phase 0) ----------
+// Demo students who teach. All log in with SEED_DEMO_PASSWORD (default Student12345).
+type SeedStudent = {
+  key: string // short name the posts, appointments and ratings below use
+  email: string
+  firstName: string
+  lastName: string
+  program: { domain: string; name: string }
+}
+
+const demoStudents: SeedStudent[] = [
+  {
+    key: 'amina',
+    email: 'amina.demo@unsa.ba',
+    firstName: 'Amina',
+    lastName: 'Hodžić',
+    program: { domain: 'unsa.ba', name: 'Computer Science and Informatics' },
+  },
+  {
+    key: 'kenan',
+    email: 'kenan.demo@unsa.ba',
+    firstName: 'Kenan',
+    lastName: 'Delić',
+    program: { domain: 'unsa.ba', name: 'Computer Science and Informatics' },
+  },
+  {
+    key: 'lejla',
+    email: 'lejla.demo@unsa.ba',
+    firstName: 'Lejla',
+    lastName: 'Mehić',
+    program: { domain: 'unsa.ba', name: 'Finance' },
+  },
+]
+
+// Demo posts (INS-01). Different session lengths for testing slots, two free, one paused.
+type SeedPost = {
+  key: string
+  owner: string // a demoStudents key
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number // 30, 45, 60, 90 or 120
+  pricePerSession: number | null // null = "Free"
+  isActive: boolean // false = paused (INS-16)
+}
+
+const demoPosts: SeedPost[] = [
+  {
+    key: 'amina-prog1',
+    owner: 'amina',
+    title: 'Programming 1 exam prep (C++)',
+    course: 'Programming 1',
+    description: 'We go through old exam tasks step by step: loops, functions, arrays and pointers. Bring the tasks you are stuck on.',
+    experience: '3rd year student, passed Programming 1 and 2 with a 10, tutored first-years last semester.',
+    skills: 'C++, pointers, debugging',
+    sessionLength: 60,
+    pricePerSession: 15,
+    isActive: true,
+  },
+  {
+    key: 'amina-discrete',
+    owner: 'amina',
+    title: 'Discrete math without panic',
+    course: 'Discrete Mathematics',
+    description: 'Sets, relations, graphs and proofs by induction, explained with simple examples before we solve exam tasks.',
+    experience: 'Passed Discrete Mathematics with a 9.',
+    skills: 'Proofs, graphs, combinatorics',
+    sessionLength: 90,
+    pricePerSession: null,
+    isActive: true,
+  },
+  {
+    key: 'amina-ds',
+    owner: 'amina',
+    title: 'Data structures crash course',
+    course: 'Algorithms and Data Structures',
+    description: 'Lists, stacks, queues and trees in C++, with a small task for each.',
+    experience: 'Helps the teaching assistant in Algorithms and Data Structures this year.',
+    skills: 'C++, trees, complexity',
+    sessionLength: 45,
+    pricePerSession: 20,
+    isActive: false,
+  },
+  {
+    key: 'kenan-python',
+    owner: 'kenan',
+    title: 'Python from zero',
+    course: 'Introduction to Programming',
+    description: 'For complete beginners: variables, if/else, loops and functions, with short exercises after each topic.',
+    experience: '2nd year student, built a few small Python projects.',
+    skills: 'Python, problem solving',
+    sessionLength: 60,
+    pricePerSession: null,
+    isActive: true,
+  },
+  {
+    key: 'kenan-calculus',
+    owner: 'kenan',
+    title: 'Calculus I: limits and derivatives',
+    course: 'Calculus I',
+    description: 'Limits, derivatives and where they are used, practised on midterm-style tasks.',
+    experience: 'Passed Calculus I and II with top grades.',
+    skills: 'Limits, derivatives, integrals',
+    sessionLength: 120,
+    pricePerSession: 25,
+    isActive: true,
+  },
+  {
+    key: 'lejla-accounting',
+    owner: 'lejla',
+    title: 'Accounting basics in 30 minutes',
+    course: 'Financial Accounting',
+    description: 'Short focused sessions: the balance sheet, journal entries and the most common exam mistakes.',
+    experience: '3rd year Finance student, accounting demonstrator.',
+    skills: 'Balance sheet, journal entries, Excel',
+    sessionLength: 30,
+    pricePerSession: 10,
+    isActive: true,
+  },
+]
+
+// Demo appointments. daysFromToday < 0 = in the past.
+type SeedAppointment = {
+  post: string // a demoPosts key
+  student: string // a demoStudents key (who booked)
+  daysFromToday: number
+  startHour: number
+  startMinute: number
+  status: 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'
+  studentNote?: string
+  ownerMessage?: string // decline reason (INS-07)
+}
+
+const demoAppointments: SeedAppointment[] = [
+  // Completed lessons (APPROVED + over) → Lejla and Kenan may rate Amina
+  { post: 'amina-prog1', student: 'lejla', daysFromToday: -7, startHour: 10, startMinute: 0, status: 'APPROVED' },
+  { post: 'amina-discrete', student: 'kenan', daysFromToday: -3, startHour: 16, startMinute: 0, status: 'APPROVED' },
+  // Upcoming approved → Add to Google Calendar and Cancel (INS-12, INS-14)
+  { post: 'amina-prog1', student: 'kenan', daysFromToday: 1, startHour: 9, startMinute: 0, status: 'APPROVED' },
+  // Pending → shows in Kenan's Requests received and the navbar count (INS-07, INS-13)
+  {
+    post: 'kenan-python',
+    student: 'lejla',
+    daysFromToday: 2,
+    startHour: 18,
+    startMinute: 0,
+    status: 'PENDING',
+    studentNote: 'I have never programmed before.',
+  },
+  // Declined with a reason (INS-07)
+  {
+    post: 'lejla-accounting',
+    student: 'amina',
+    daysFromToday: 4,
+    startHour: 12,
+    startMinute: 0,
+    status: 'DECLINED',
+    ownerMessage: "I'm away that day, please pick another time.",
+  },
+]
+
+// Demo ratings (INS-10): one per student per instructor
+type SeedRating = {
+  student: string
+  instructor: string
+  score: number // 1–5
+}
+
+const demoRatings: SeedRating[] = [
+  { student: 'lejla', instructor: 'amina', score: 5 },
+  { student: 'kenan', instructor: 'amina', score: 4 },
+]
+
 // Turns { domain, names } picks into study program ids, so the seed doesn't depend on ids.
 async function findProgramIds(picks: ProgramPick[]): Promise<number[]> {
   const ids: number[] = []
@@ -562,6 +737,36 @@ async function findProgramIds(picks: ProgramPick[]): Promise<number[]> {
     ids.push(...programs.map((program) => program.id))
   }
   return ids
+}
+
+// INS demo data: one study program by university + name.
+// Names repeat across universities ("Management"), so both are needed.
+async function findProgramId(domain: string, name: string): Promise<number> {
+  const program = await prisma.studyProgram.findFirst({
+    where: { name, faculty: { university: { emailDomain: domain } } },
+    select: { id: true },
+  })
+  if (!program) {
+    throw new Error(`Seed error: study program "${name}" not found for ${domain}`)
+  }
+  return program.id
+}
+
+// A date N days from today at hour:minute, in the local time of the computer running the seed
+function dayAt(daysFromToday: number, hour: number, minute: number): Date {
+  const date = new Date()
+  date.setDate(date.getDate() + daysFromToday)
+  date.setHours(hour, minute, 0, 0)
+  return date
+}
+
+// Reads a key from a Map; a typo in the demo data stops the seed with a clear message
+function pick<T>(map: Map<string, T>, key: string): T {
+  const value = map.get(key)
+  if (value === undefined) {
+    throw new Error(`Seed error: unknown key "${key}"`)
+  }
+  return value
 }
 
 async function main() {
@@ -637,7 +842,79 @@ async function main() {
     })
   }
 
-  // 6. Show what was created
+  // 6. INS demo data: students who teach, their posts, appointments and ratings
+  const demoPassword = process.env.SEED_DEMO_PASSWORD ?? 'Student12345'
+  const demoPasswordHash = await bcrypt.hash(demoPassword, 10) // hashed once, the same for every demo student
+
+  // 6a. Students. Remember each one's id and program under their key ('amina', 'kenan', 'lejla')
+  const students = new Map<string, { id: number; programId: number }>()
+  for (const s of demoStudents) {
+    const programId = await findProgramId(s.program.domain, s.program.name)
+    const user = await prisma.user.create({
+      data: {
+        email: s.email,
+        passwordHash: demoPasswordHash,
+        emailVerified: true,
+        firstName: s.firstName,
+        lastName: s.lastName,
+        studyProgramId: programId,
+        lastLoginAt: new Date(), // not null → login skips the first-login photo page (AUTH-04)
+      },
+    })
+    students.set(s.key, { id: user.id, programId })
+  }
+
+  // 6b. Posts. Each post is in its owner's study program
+  const posts = new Map<string, { id: number; sessionLength: number }>()
+  for (const p of demoPosts) {
+    const owner = pick(students, p.owner)
+    const post = await prisma.lecturePost.create({
+      data: {
+        title: p.title,
+        course: p.course,
+        description: p.description,
+        experience: p.experience,
+        skills: p.skills,
+        sessionLength: p.sessionLength,
+        pricePerSession: p.pricePerSession,
+        isActive: p.isActive,
+        ownerId: owner.id,
+        studyProgramId: owner.programId,
+      },
+    })
+    posts.set(p.key, { id: post.id, sessionLength: post.sessionLength })
+  }
+
+  // 6c. Appointments. End time = start + the post's session length
+  for (const a of demoAppointments) {
+    const post = pick(posts, a.post)
+    const startTime = dayAt(a.daysFromToday, a.startHour, a.startMinute)
+    const endTime = new Date(startTime.getTime() + post.sessionLength * 60_000)
+    await prisma.appointment.create({
+      data: {
+        postId: post.id,
+        studentId: pick(students, a.student).id,
+        startTime,
+        endTime,
+        status: a.status,
+        studentNote: a.studentNote,
+        ownerMessage: a.ownerMessage,
+      },
+    })
+  }
+
+  // 6d. Ratings (INS-10). Each one has a completed lesson above (APPROVED and already over)
+  for (const r of demoRatings) {
+    await prisma.rating.create({
+      data: {
+        studentId: pick(students, r.student).id,
+        instructorId: pick(students, r.instructor).id,
+        score: r.score,
+      },
+    })
+  }
+
+  // 7. Show what was created
   console.log('Seed finished:', {
     universities: await prisma.university.count(),
     faculties: await prisma.faculty.count(),
@@ -645,8 +922,12 @@ async function main() {
     users: await prisma.user.count(),
     guides: await prisma.studentGuide.count(),
     scholarships: await prisma.scholarship.count(),
+    lecturePosts: await prisma.lecturePost.count(),
+    appointments: await prisma.appointment.count(),
+    ratings: await prisma.rating.count(),
   })
   console.log(`Admin login: admin@unsa.ba / ${adminPassword}`)
+  console.log(`Demo students: ${demoStudents.map((s) => s.email).join(', ')} / ${demoPassword}`)
 }
 
 main()
