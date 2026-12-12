@@ -376,6 +376,22 @@ decision written here won't be "forgotten" in a teammate's session.
   only inline style in components, sizes only. Props type `Pick<User, 'firstName' | 'lastName' |
   'avatarUrl'>` so post owners etc. work too. `AvatarUpload` hides the `<input type="file">` and
   opens it from our themed button via `useRef`; the upload starts as soon as a file is chosen.
+- 2026-12-12 — INS requirements updated (requirements.md §8–10):
+  - INS-08 **removed**: the owner can't propose another time. Decline has an optional reason
+    (`ownerMessage`) and the student books again. `RESCHEDULE_PROPOSED` and
+    `Appointment.proposedStartTime` dropped. Reason: simpler flow; creating a request is the
+    only place a slot gets taken.
+  - INS-10: students rate the **instructor**, not the lesson — one rating per student per
+    instructor (`@@unique([studentId, instructorId])`), needs at least one completed lesson,
+    rating again replaces it, no comment (it was never shown). Ratings no longer hang on posts
+    or appointments, so deleting a post keeps the instructor's ratings.
+  - INS-02/03: new **My posts** tab; own posts are not shown among All posts.
+  - INS-06: max one PENDING request per student per post (anti-spam, 409).
+  - New Shoulds: INS-16 pause/resume a post (`LecturePost.isActive`), INS-17 search + "Free only".
+  - Double booking: overlap check + insert in one `prisma.$transaction` that first locks the
+    instructor's `User` row (`SELECT … FOR UPDATE`). Reason: a transaction alone (READ
+    COMMITTED) lets two requests both see "free" and both insert; the lock makes them run one
+    after another per instructor. Alternative was Serializable isolation (needs retry on conflict).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

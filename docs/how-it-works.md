@@ -257,15 +257,16 @@ register until PR #11.
 ## 4. Database (Prisma)
 - `prisma/schema.prisma` describes every table. A **relation** has a real `…Id` column plus a
   `@relation(...)` line on the "belongs to" side, and a list (`Faculty[]`) on the other side.
-  `@unique` on a foreign key makes it one-to-one (Rating ↔ Appointment). Lists on both sides
+  `@unique` on a foreign key makes it one-to-one. `@@unique([studentId, instructorId])` makes a
+  *pair* unique (Rating: one per student per instructor). Lists on both sides
   with no `…Id` make many-to-many (Scholarship ↔ StudyProgram).
 - Queries: `findMany`, `findUnique` (by id / unique field), `findFirst`, `create`, `update`,
   `delete`, `count`. Use `include` to bring related rows, `where` to filter, `orderBy` to sort,
   `select` to pick fields (e.g. never send `passwordHash` to the client).
 - `findUnique` / `findFirst` return `null` when nothing matches — TypeScript makes you handle it.
 - **Deleting rows that others point to:** PostgreSQL refuses unless the relation says what to do.
-  Ours say `onDelete: Cascade` (posts → owner, appointments → post and student, rating →
-  appointment, email tokens → user), so one `prisma.user.delete` also deletes the user's posts,
+  Ours say `onDelete: Cascade` (posts → owner, appointments → post and student, ratings →
+  student and instructor, email tokens → user), so one `prisma.user.delete` also deletes the user's posts,
   all appointments on them (other students' bookings too), their own bookings, the ratings and
   their tokens (ADM-06; tested on a real database).
 - **Search across fields** (ADM-06): every word must match one of the fields —
