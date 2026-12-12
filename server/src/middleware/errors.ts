@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express'
+import multer from 'multer'
 
 export class HttpError extends Error {
   status: number
@@ -26,6 +27,14 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
     // so the answer is 400, not 500.
   if (err instanceof SyntaxError) {
     res.status(400).json({ error: 'The request body is not valid JSON' })
+    return
+  }
+
+  // AUTH-04: multer's own errors (file over 2 MB, wrong form field name) are the client's
+  // mistake, so 400. Without this case they would fall through to the 500 below.
+  if (err instanceof multer.MulterError) {
+    const message = err.code === 'LIMIT_FILE_SIZE' ? 'The picture must be 2 MB or smaller' : err.message
+    res.status(400).json({ error: message })
     return
   }
 

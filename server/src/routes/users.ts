@@ -1,12 +1,24 @@
+import path from 'node:path'
+import { writeFile } from 'node:fs/promises'
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
+import multer from 'multer'
 import prisma from '../prisma'
 import { HttpError } from '../middleware/errors'
 import { requireAuth } from '../middleware/auth'
 import { emailMatchesDomain, isStrongPassword, optionalString, requireString } from '../utils/validation'
 import { publicUserFields } from '../utils/users'
+import { deleteAvatarFile, pictureExtension } from '../utils/avatars'
+import { MAX_AVATAR_BYTES, UPLOADS_DIR } from '../config'
 
 const router = Router()
+
+// AUTH-04: multer reads one uploaded file into memory (req.file.buffer), at most 2 MB.
+// Nothing is saved to disk here; the route does that itself after checking the file.
+const avatarUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_AVATAR_BYTES },
+})
 
 // AUTH-08: edit my profile. Email is not editable, so it isn't read from the body.
 router.put('/me', requireAuth, async (req, res) => {
@@ -84,6 +96,50 @@ router.put('/me/password', requireAuth, async (req, res) => {
   await prisma.user.update({ where: { id: me.id }, data: { passwordHash } })
 
   res.json({ message: 'Your password has been changed.' })
+})
+
+// AUTH-04: upload or replace my profile picture (form field "avatar", JPG or PNG, max 2 MB).
+// requireAuth runs first, so a request without a valid token never gets its file read.
+router.post('/me/avatar', requireAuth, avatarUpload.single('avatar'), async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 1. A file must have been sent
+  if (!req.file) {
+    throw new HttpError(400, 'Choose a picture to upload')
+  }
+
+  // 2. Is it really a JPG or PNG? Decided by the file's first bytes, not by its name
+  const extension = pictureExtension(req.file.buffer)
+  if (!extension) {
+    throw new HttpError(400, 'The picture must be a JPG or PNG file')
+  }
+
+  // 3. Remember the old picture (if any) before changing it
+  const me = await prisma.user.findUnique({
+    where: { id: req.user.id },
+    select: { avatarUrl: true },
+  })
+  if (!me) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 4. Save the file under our own new name: user id + time, so every upload has a new URL
+  const fileName = `avatar-${req.user.id}-${Date.now()}.${extension}`
+  await writeFile(path.join(UPLOADS_DIR, fileName), req.file.buffer)
+
+  // 5. Point the user at the new file
+  const user = await prisma.user.update({
+    where: { id: req.user.id },
+    data: { avatarUrl: `/uploads/${fileName}` },
+    select: publicUserFields,
+  })
+
+  // 6. The old file isn't used any more
+  await deleteAvatarFile(me.avatarUrl)
+
+  res.json({ user })
 })
 
 export default router
