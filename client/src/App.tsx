@@ -14,6 +14,7 @@ import ResetPasswordPage from './pages/auth/ResetPasswordPage'
 import StudentLifePage from './pages/StudentLifePage'
 import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 import ProfilePage from './pages/ProfilePage'
+import WelcomePhotoPage from './pages/auth/WelcomePhotoPage'
 import ScholarshipsPage from './pages/ScholarshipsPage'
 import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
 import AdminLayout from './pages/admin/AdminLayout'
@@ -58,7 +59,7 @@ export default function App() {
           {/* Appointments and profile */}
           <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-          <Route path="/welcome/photo" element={<ProtectedRoute><ComingSoonPage title="Add a profile picture" reqIds="AUTH-04" /></ProtectedRoute>} />
+          <Route path="/welcome/photo" element={<ProtectedRoute><WelcomePhotoPage /></ProtectedRoute>} />
 
           {/* Admin (ADM-02): AdminLayout draws the header and the tabs, the open tab's page shows inside it */}
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>

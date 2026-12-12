@@ -74,6 +74,7 @@ model User {
   studyProgramId Int
   studyProgram   StudyProgram  @relation(fields: [studyProgramId], references: [id])
   createdAt      DateTime      @default(now())
+  lastLoginAt    DateTime? // AUTH-04: null = never logged in, so the next login is the first
   posts          LecturePost[]
   appointments   Appointment[]
   emailTokens    EmailToken[]

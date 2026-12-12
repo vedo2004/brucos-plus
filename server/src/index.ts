@@ -1,6 +1,6 @@
 import 'dotenv/config'
 import express from 'express'
-import { PORT } from './config'
+import { PORT, UPLOADS_DIR } from './config'
 import { errorHandler, notFound } from './middleware/errors'
 import healthRoutes from './routes/health'
 import universityRoutes from './routes/universities'
@@ -13,6 +13,12 @@ import scholarshipRoutes from './routes/scholarships'
 const app = express()
 
 app.use(express.json())
+
+// AUTH-04: uploaded pictures are plain files, e.g. GET /uploads/avatar-7-1765467000000.png
+// sends server/uploads/avatar-7-1765467000000.png. Not under /api: an <img> loads it directly.
+// Cached by the browser for a year without asking again: safe because a new or replaced
+// picture always gets a new file name, so the file behind one URL never changes.
+app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '1y', immutable: true }))
 
 // Routes used in app
 //always put all used routes before the notFound and errorHandler middleware, otherwise they will not be reached
