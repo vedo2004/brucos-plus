@@ -10,12 +10,8 @@ import ErrorMessage from './ErrorMessage'
 const MAX_BYTES = 2 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png']
 
-type AvatarUploadProps = {
-  onUploaded?: () => void // optional: what to do after a successful upload (used by /welcome/photo)
-}
-
 // AUTH-04 / AUTH-08: my picture with Upload (or Replace) and Remove
-export default function AvatarUpload({ onUploaded }: AvatarUploadProps) {
+export default function AvatarUpload() {
   const { user, updateUser } = useAuth()
   // A handle on the hidden <input type="file">, so our own button can open it
   const fileInput = useRef<HTMLInputElement>(null)
@@ -47,7 +43,6 @@ export default function AvatarUpload({ onUploaded }: AvatarUploadProps) {
     try {
       const data = await api.post<{ user: User }>('/users/me/avatar', formData)
       updateUser(data.user)
-      onUploaded?.()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
