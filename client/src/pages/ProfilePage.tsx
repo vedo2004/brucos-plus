@@ -7,6 +7,7 @@ import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import ChangePasswordForm from '../components/ChangePasswordForm'
+import AvatarUpload from '../components/AvatarUpload'
 
 // AUTH-08: the user only stores studyProgramId. Find the program, its faculty and its
 // university in the tree from GET /api/universities.
@@ -154,6 +155,10 @@ export default function ProfilePage() {
 
               <div className="card">
                 <div className="card-body p-4">
+                  {/* AUTH-04 / AUTH-08: the picture is saved at once, so it sits outside the form */}
+                  <div className="mb-4">
+                    <AvatarUpload />
+                  </div>
                   {editing && form ? (
                     <form onSubmit={handleSubmit}>
                       <h2 className="h4 fw-bold mb-4">Edit profile</h2>

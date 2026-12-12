@@ -135,7 +135,7 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | University | name, emailDomain |
 | Faculty | name, universityId, address, latitude, longitude |
 | StudyProgram | name, facultyId |
-| User | email (unique), passwordHash, emailVerified, firstName, lastName, role, placeOfBirth?, avatarUrl?, studyProgramId |
+| User | email (unique), passwordHash, emailVerified, firstName, lastName, role, placeOfBirth?, avatarUrl?, studyProgramId, lastLoginAt? (AUTH-04: null = never logged in) |
 | Dormitory | name, shortDescription, description, pricePerMonth (KM), address, latitude, longitude, roomTypes, amenities, contact, imageUrl, applicationUrl |
 | StudentGuide | title, category, summary, content, officialUrl, imageUrl |
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
@@ -163,7 +163,7 @@ Average rating = average score of ratings whose appointment belongs to one of th
 | Method | Path | Access | Purpose |
 |---|---|---|---|
 | POST | /auth/register | Public | AUTH-01–03 |
-| POST | /auth/login | Public | JWT + user (AUTH-05) |
+| POST | /auth/login | Public | JWT + user + `firstLogin` (AUTH-05, AUTH-04) |
 | GET | /auth/me | Login | Current user on refresh |
 | POST | /auth/verify-email | Public | AUTH-10 |
 | POST | /auth/resend-verification | Public | AUTH-11 |
@@ -171,7 +171,8 @@ Average rating = average score of ratings whose appointment belongs to one of th
 | POST | /auth/reset-password | Public | AUTH-13 |
 | GET | /universities | Public | With faculties + programs (register dropdowns) |
 | PUT | /users/me | Login | AUTH-08 |
-| POST | /users/me/avatar | Login | AUTH-04 |
+| POST | /users/me/avatar | Login | AUTH-04 upload/replace (form field `avatar`, JPG/PNG ≤ 2 MB) → `{ user }` |
+| DELETE | /users/me/avatar | Login | AUTH-04, AUTH-08 remove picture → `{ user }` |
 | PUT | /users/me/password | Login | AUTH-09 |
 | GET | /dormitories, /dormitories/:id | Login | Includes `distanceKm` (DORM-06) |
 | POST/PUT/DELETE | /dormitories(/:id) | Admin | ADM-03 |
@@ -195,6 +196,9 @@ Average rating = average score of ratings whose appointment belongs to one of th
 | POST | /appointments/:id/rating | Requester | INS-10 |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
+
+Uploaded pictures are plain files at `/uploads/<file name>` (not under `/api`, no login
+needed, cached by the browser for a year); `avatarUrl` holds that path.
 
 ## 11. Non-functional (NFR)
 - **NFR-01** bcrypt 10 rounds; secrets in `.env`; auth middleware on protected routes, admin middleware on admin routes.

@@ -1,3 +1,5 @@
+import { fileURLToPath } from 'node:url'
+
 function required(name: string): string {
   const value = process.env[name]
   if (!value) {
@@ -16,3 +18,12 @@ export const SMTP_PASS = process.env.SMTP_PASS ?? ''
 
 // AUTH-10–13: where the React app runs; email links point here
 export const CLIENT_URL = 'http://localhost:5173'
+
+// AUTH-04: the folder where uploaded profile pictures are saved: server/uploads.
+// Built from this file's own location (src/config.ts → ../uploads), so it is right
+// no matter which folder the server was started from.
+export const UPLOADS_DIR = fileURLToPath(new URL('../uploads', import.meta.url))
+
+
+// AUTH-04: the biggest profile picture we accept (2 MB)
+export const MAX_AVATAR_BYTES = 2 * 1024 * 1024

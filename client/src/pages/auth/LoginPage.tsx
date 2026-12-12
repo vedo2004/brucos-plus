@@ -8,6 +8,7 @@ import ErrorMessage from '../../components/ErrorMessage'
 type LoginResponse = {
   token: string
   user: User
+  firstLogin: boolean // AUTH-04: true the very first time this account logs in
 }
 
 export default function LoginPage() {
@@ -21,9 +22,11 @@ export default function LoginPage() {
   const [needsVerification, setNeedsVerification] = useState(false) // AUTH-11: show "Resend" button, should the button be visible
   const [resendMessage, setResendMessage] = useState<string | null>(null) // green success text or null for none
   const [resending, setResending] = useState(false) // true while waiting for server so that the button is disabled
+  const [firstLogin, setFirstLogin] = useState(false) // AUTH-04: from the login answer
   
-  // Logged in (just now, or already before): go to the home page
-  if (user) return <Navigate to="/" replace />
+  // Logged in (just now, or already before): go to the home page.
+  // AUTH-04: after the very first login, a student without a picture is asked for one first.
+  if (user) return <Navigate to={firstLogin && !user.avatarUrl ? '/welcome/photo' : '/'} replace />
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target
@@ -38,6 +41,7 @@ export default function LoginPage() {
     setSubmitting(true)
     try {
       const data = await api.post<LoginResponse>('/auth/login', form)
+      setFirstLogin(data.firstLogin) // before saveLogin: the redirect above reads it
       saveLogin(data.token, data.user) // saves token in localStorage, navbar reads from localStorage and displays name of user
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed')

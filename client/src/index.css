@@ -259,3 +259,20 @@ h1, h2, h3, h4, h5, h6,
 .guide-logo-lg {
   height: 220px;
 }
+
+
+/* ---------- AUTH-04: profile picture ---------- */
+/* A round picture. Without a picture: the initials on our primary color. */
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover; /* fill the circle without stretching the photo */
+  border: 2px solid var(--brucos-glass-edge);
+  background-color: var(--brucos-primary);
+  background-clip: padding-box; /* the color stops inside the border, so it can't tint the edge */
+  color: var(--brucos-on-primary);
+  font-weight: 700;
+}
