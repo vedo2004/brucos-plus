@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useSearchParams, useLocation } from 'react-router'
 import { api } from '../../api'
 import { GUIDE_CATEGORIES, type StudentGuide } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 
-// ADM-04: the "Student life guides" tab of the admin panel: every guide, with View and Delete,
-// and a category filter. Shown inside AdminLayout, which has the container and the page header.
+// What the New/Edit form sends along when it comes back here after saving.
+// null when the page was opened any other way (tab, link, typed URL).
+type LocationState = {
+  savedTitle?: string
+} | null
+
+// ADM-04: the "Student life guides" tab of the admin panel: every guide with View, Edit and Delete,
+// a category filter and a New guide button. Shown inside AdminLayout, which has the container and
+// the page header..
 export default function AdminGuidesPage() {
   const [guides, setGuides] = useState<StudentGuide[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
   // The category filter lives in the URL (?category=Banking), so a refresh keeps it.
   // Missing or unknown → '' = all categories.
   const [searchParams, setSearchParams] = useSearchParams()
   const categoryParam = searchParams.get('category')
   const category = categoryParam && GUIDE_CATEGORIES.includes(categoryParam) ? categoryParam : ''
+
+// After a save, the form sends the guide's title along (navigate state)
+  const location = useLocation()
+  const savedTitle = (location.state as LocationState)?.savedTitle
 
   // Load all guides once, when the tab opens (the same endpoint the Student life page uses)
   useEffect(() => {
@@ -77,24 +89,31 @@ export default function AdminGuidesPage() {
 
   return (
     <>
+      {/* One green message at a time: a delete is newer than the save we came back from */}
       {deleteMessage && <div className="alert alert-success">{deleteMessage}</div>}
+      {savedTitle && !deleteMessage && <div className="alert alert-success">"{savedTitle}" was saved.</div>}
       <ErrorMessage message={error} />
 
       {!error && (
         <>
-          <select
-            className="form-select w-auto mb-3"
-            aria-label="Filter by category"
-            value={category}
-            onChange={(event) => selectCategory(event.target.value)}
-          >
-            <option value="">All categories</option>
-            {GUIDE_CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <select
+              className="form-select w-auto"
+              aria-label="Filter by category"
+              value={category}
+              onChange={(event) => selectCategory(event.target.value)}
+            >
+              <option value="">All categories</option>
+              {GUIDE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <Link to="/admin/guides/new" className="btn btn-primary">
+              New guide
+            </Link>
+          </div>
 
           {visibleGuides.length === 0 ? (
             <EmptyState text={category ? `No guides in ${category} yet.` : 'No guides yet.'} />
@@ -147,6 +166,9 @@ export default function AdminGuidesPage() {
                           <Link to={`/student-life/${guide.id}`} className="btn btn-outline-primary btn-sm">
                             View
                           </Link>
+                          <Link to={`/admin/guides/${guide.id}/edit`} className="btn btn-outline-primary btn-sm">
+                            Edit
+                          </Link>                          
                           <button
                             type="button"
                             className="btn btn-outline-primary btn-sm"

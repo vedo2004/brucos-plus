@@ -70,8 +70,10 @@ export default function AdminGuideFormPage() {
       const saved = isEdit
         ? await api.put<StudentGuide>(`/guides/${id}`, form)
         : await api.post<StudentGuide>('/guides', form)
-      // Back to the list, showing the saved guide's category
+      // Back to the list, showing the saved guide's category. replace: the form's history entry is
+      // swapped for the list, so the browser's Back button doesn't open the form again.
       navigate(`/admin/guides?category=${encodeURIComponent(saved.category)}`, {
+        replace: true,
         state: { savedTitle: saved.title },
       })
     } catch (err) {
