@@ -22,7 +22,7 @@ laptops for the demo; it is **not** production software.
 
 | Person         | Area                          | GitHub      | Works with Claude Code how                                                      |
 | -------------- | ----------------------------- | ----------- | ------------------------------------------------------------------------------- |
-| Vedad          | _fill in_                     | vedo2004    | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
+| Vedad          | Auth, profile, admin panel    | vedo2004    | **Writes code by hand** (learning). Claude explains, reviews, and updates docs. |
 | Husein         | Student life and Dormitories  | huseinjasic | Claude explains and generates code, I review and approve code.                  |
 | Ahmed Behaudin | Scholarships and Instructions | Musan37     | Claude writes and explains, I review and aprove code.                           |
 
@@ -44,13 +44,13 @@ laptops for the demo; it is **not** production software.
 - **Backend** (`server/`): Node + Express 5 (errors thrown in async handlers reach the error
   handler automatically), run with `tsx` (no build step), dotenv, bcrypt (10 rounds),
   jsonwebtoken (JWT, 24 h, payload `{ userId, role }`), Nodemailer 10 (Gmail SMTP; ships its
-  own types, no `@types/nodemailer`).
+  own types, no `@types/nodemailer`), multer 2 (file uploads, kept in memory; types from
+  `@types/multer`).
 - **Database**: PostgreSQL + **Prisma 6** (pinned with `@6`; Prisma 7/8 work differently).
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
-- **Planned, not installed yet:** multer (uploads to
-  `server/uploads/`), Google Maps JS API via
+- **Planned, not installed yet:** Google Maps JS API via
   `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
   event links, Calendarific (Should, server only). Distance = Haversine in
   `server/src/utils/distance.ts`.
@@ -69,12 +69,14 @@ client/                      React app, dev server http://localhost:5173
   src/theme/theme.ts         getInitialTheme() (saved choice or OS setting), applyTheme()
                              (sets <html data-bs-theme>, saves to localStorage brucos_theme)
   src/App.tsx                AnimatedBackground + Navbar + all routes from requirements §10;
-                             unbuilt pages are <ComingSoonPage title reqIds>
+                             unbuilt pages are <ComingSoonPage title reqIds>; /admin is a
+                             layout route (AdminLayout) with one child route per admin tab
   src/api.ts                 ONLY place that calls fetch: api.get<T>(path), post, put,
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram, StudentGuide, Scholarship (add new ones here)
+                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser
+                             (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
@@ -84,7 +86,10 @@ client/                      React app, dev server http://localhost:5173
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
                              optional subtitle and actions), ThemeToggle (🌙/☀️),
                              AnimatedBackground (3 drifting color clouds),
-                             ChangePasswordForm (AUTH-09: current/new/confirm, own state)
+                             ChangePasswordForm (AUTH-09: current/new/confirm, own state),
+                             Avatar (AUTH-04: picture or initials in a circle, size prop;
+                             takes any { firstName, lastName, avatarUrl }), AvatarUpload
+                             (picture + Upload/Replace/Remove; used on Profile + welcome page)
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
@@ -94,30 +99,44 @@ client/                      React app, dev server http://localhost:5173
                              description, eligibility list, back link keeps Show all),
                              ProfilePage (AUTH-08/09: tabs Profile | Change password,
                              open tab in the URL ?tab=password; Profile = details +
-                             Edit profile form; names found in the /api/universities tree)
+                             Edit profile form; names found in the /api/universities tree;
+                             AvatarUpload at the top of the Profile card)
+  src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
+                             life guides / Scholarships as NavLinks, dropdown on phones,
+                             <Outlet /> for the open tab; /admin → /admin/users),
+                             AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
+                             Delete with "Are you sure?" in the card)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
-                             logged in" guard sends to / — the only redirect; on 403 shows
+                             logged in" guard sends to / — or to /welcome/photo after the
+                             first login (AUTH-04) — the only redirect; on 403 shows
                              "Resend verification link"; "Forgot password?" link),
                              VerifyEmailPage (reads ?token=, POSTs it once — useRef guard
                              for StrictMode), ForgotPasswordPage (email → neutral message),
-                             ResetPasswordPage (?token= + new/confirm password)
+                             ResetPasswordPage (?token= + new/confirm password),
+                             WelcomePhotoPage (AUTH-04: AvatarUpload + Skip for now /
+                             Continue)
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
-  prisma/migrations/         20261205..._universities, 20261205..._all_tables
+  prisma/migrations/         20261205..._universities, 20261205..._all_tables,
+                             20261212..._user_last_login_at (AUTH-04)
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
                              "Brucoš"), 10 student guides (logos in client/public/images/guides/),
                              5 demo scholarships (programs linked by university domain + name)
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
-  src/index.ts               app setup: express.json(), route mounts, notFound, errorHandler
+  src/index.ts               app setup: express.json(), /uploads (express.static, browser
+                             cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
-                             SMTP_USER/SMTP_PASS (optional); CLIENT_URL constant for links
+                             SMTP_USER/SMTP_PASS (optional); CLIENT_URL constant for links;
+                             UPLOADS_DIR (server/uploads, found from the file's own location),
+                             MAX_AVATAR_BYTES (2 MB)
   src/prisma.ts              the one shared PrismaClient
   src/middleware/errors.ts   HttpError(status, message), notFound, errorHandler (HttpError →
                              its status; SyntaxError from express.json() → 400 "not valid
-                             JSON" (NFR-03); anything else → logged + 500)
+                             JSON" (NFR-03); multer's MulterError → 400 (AUTH-04, e.g.
+                             "The picture must be 2 MB or smaller"); anything else → logged + 500)
   src/middleware/auth.ts     signToken(user) → JWT; requireAuth → checks Bearer token,
                              sets req.user = { id, role } or throws 401; requireAdmin
                              (ADM-02, after requireAuth) → 403 unless role is ADMIN
@@ -127,6 +146,8 @@ server/                      Express API, http://localhost:3000
                              parseId (route :id → number or 400)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
+  src/utils/avatars.ts       pictureExtension(buffer) → 'png' | 'jpg' | null (checks the first
+                             bytes), deleteAvatarFile(avatarUrl) (only inside server/uploads)
   src/utils/mailer.ts        sendEmail({ to, subject, text }) — Gmail via Nodemailer, or
                              prints the email in the server terminal if SMTP isn't set
   src/utils/emailTokens.ts   createEmailToken(userId, 'VERIFY' | 'RESET') → 64-char token,
@@ -142,9 +163,11 @@ server/                      Express API, http://localhost:3000
   src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
                              last), GET /api/scholarships/:id (requireAuth)
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
-                             PUT /me/password (AUTH-09); POST /me/avatar comes with AUTH-04
+                             PUT /me/password (AUTH-09), POST /me/avatar (AUTH-04 upload or
+                             replace, multer field "avatar"), DELETE /me/avatar (remove)
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
-                             every route in it; no routes yet (ADM-06 users go here)
+                             every route in it; GET /users?search=, DELETE /users/:id (ADM-06)
+uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
 
@@ -184,16 +207,22 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 ## Design rules
 
 - **Colors only through the theme.** No hex/rgb colors and no inline `style={{...}}` in
-  components. Use Bootstrap classes (`btn-primary`, `btn-outline-primary`, `text-body-secondary`,
-  `card`, `alert-*`) and our classes: `btn-accent` (gold, dark text — use rarely),
+  components (one exception: `Avatar` sets its width/height/font size from its `size` prop —
+  sizes only, never colors). Use Bootstrap classes (`btn-primary`, `btn-outline-primary`,
+  `text-body-secondary`, `card`, `alert-*`) and our classes: `btn-accent` (gold, dark text — use rarely),
   `text-brand`, `badge-accent`, `accent-bar`, `glass`. Need a new color? Add a `--brucos-*`
   variable to **both** mode blocks in `index.css`.
 - **Every page starts with `<PageHeader title subtitle? actions? />`** inside a
-  `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid.
+  `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid. Exceptions: the
+  small one-card pages of the login flow (login, verify, welcome photo) use an `h1` inside the
+  card, and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
+  PageHeader — the layout has them; start directly with the content (see `AdminUsersPage`).
 - **Cards are glass automatically.** Don't add `shadow-*` or `bg-*` utility classes to cards
   or `.glass` elements — Bootstrap utilities are `!important` and break the glass effect.
 - **Contrast:** never white text on the gold accent; don't use gold (`text-accent`) for small
-  text in light mode. Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
+  text in light mode. Bootstrap's red *outline* buttons/text (`btn-outline-danger`) are below
+  4.5:1 on the glass — use `btn-outline-primary` for a first "Delete" and the filled
+  `btn-danger` only for the final "Yes, delete". Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
 - **Display name is "Brucoš+"** (with š) in everything users see: page text, titles, emails,
   the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
   `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
@@ -216,7 +245,17 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   has an account or not (no account enumeration).
 - A password reset also **verifies** the account (opening the link proves inbox ownership) and
   deletes all of the user's email tokens.
-- After login the app goes to the home page `/` (LoginPage's guard is the only redirect).
+- After login the app goes to the home page `/` (LoginPage's guard is the only redirect) —
+  except the **first** login (`firstLogin: true` from the server, based on `User.lastLoginAt`
+  being null) of a user without a picture: then `/welcome/photo` (AUTH-04). It doesn't come back.
+- Profile picture (AUTH-04): JPG or PNG decided by the file's **first bytes** (never the name or
+  the browser's type), max 2 MB. Every upload gets a **new file name**
+  (`avatar-<userId>-<timestamp>.jpg|png`) and the old file is deleted — required, because
+  `/uploads` is cached by browsers for a year. Pictures are public by URL (an `<img>` can't send
+  the token).
+- Admin users (ADM-06): admin accounts can't be deleted (403; this also stops self-delete).
+  Deleting a user deletes their posts, appointments (also others' bookings on their posts),
+  ratings and email tokens (`onDelete: Cascade`).
 - Profile (AUTH-08): email and role are never editable (the server doesn't read them). The study
   program can only change **within the student's own university** — the email domain decides
   it (AUTH-02), checked again on the server.
@@ -277,7 +316,7 @@ _Keep this short. Update it when merging._
   schema default `STUDENT`.
 - ADM-02 (PR #10): `requireAdmin` in `middleware/auth.ts` (403 for students) and the guarded
   `/api/admin` router in `routes/admin.ts`. The React side (`ProtectedRoute adminOnly`, Admin
-  link only for admins) already existed. `/admin` page is still a ComingSoonPage.
+  link only for admins) already existed. (`/admin` page: see ADM-06 below.)
 - Fix (PR #11): register's email format check now actually runs (`isValidEmail(email)`;
   before, the function was never called, so `@unsa.ba` was accepted).
 - AUTH-10 email verification (PR #13): register creates a VERIFY token and emails
@@ -309,11 +348,22 @@ _Keep this short. Update it when merging._
   `?all=true` for all; open first by nearest deadline, closed last) + `GET /api/scholarships/:id`.
   `/scholarships` cards with Details and Apply, Show all switch, Closed badge and disabled
   button; `/scholarships/:id` detail page. Seed: 5 demo scholarships.
+- SCH-05–07 added to the requirements (PR #30, Should; code not merged yet).
+- ADM-06 admin users (PR #31): `GET /api/admin/users?search=` (every word must match first
+  name, last name or email, case-insensitive) and `DELETE /api/admin/users/:id` (403 for admins,
+  cascade). The admin panel is now **tabs** (`AdminLayout`, a layout route): Users is built,
+  Dormitories / Student life guides / Scholarships show "Not built yet (ADM-03/04/05)".
+- AUTH-04 profile picture (PR #32), incl. AUTH-08's picture part: multer installed,
+  `POST`/`DELETE /api/users/me/avatar`, files in `server/uploads/` served at `/uploads`,
+  `Avatar` + `AvatarUpload` components, picture on the Profile page, `/welcome/photo` after the
+  first login. Migration `user_last_login_at` adds `User.lastLoginAt`; login answers `firstLogin`.
 
-**Not done yet:** AUTH-04 (profile picture, incl. AUTH-08's picture part), ADM-03–08, DORM-*,
-INS-*.
+**Not done yet:** ADM-03–05 (admin CRUD, as tabs in the admin panel), ADM-07–08, DORM-*, INS-*,
+SCH-05–07 (Should).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
-until they expire (24 h); forgot-password answers a bit slower when the account exists.
+until they expire (24 h); forgot-password answers a bit slower when the account exists; the
+picture check only looks at the file's first bytes; deleting a user (ADM-06) leaves their
+picture file in `server/uploads/` (small fix: call `deleteAvatarFile` in that route).
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -321,7 +371,8 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next (auth):** AUTH-04 profile picture: multer (planned, record the decision first),
-`POST /api/users/me/avatar`, `/welcome/photo` after the first login, and upload/replace/remove
-on the profile page. Other modules: protect routes with `requireAuth`,
-admin write routes (ADM-03–05) with `requireAuth, requireAdmin`.
+**Next:** all auth requirements are done. Other modules: protect routes with `requireAuth`,
+admin write routes (ADM-03–05) with `requireAuth, requireAdmin`; put each admin page into the
+admin panel as a child route of `/admin` in `App.tsx` (replace its `EmptyState`), without its
+own container/PageHeader. Show a person's picture with `<Avatar user={...} />` (e.g. post
+owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).
