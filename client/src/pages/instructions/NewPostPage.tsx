@@ -12,7 +12,7 @@ export default function NewPostPage() {
   // and PostForm catches it and shows the message above the form.
   async function createPost(input: PostInput) {
     await api.post<LecturePost>('/posts', input)
-    navigate('/instructions')
+    navigate('/instructions?tab=mine') // INS-02: your new post shows first in My posts
   }
 
   return (

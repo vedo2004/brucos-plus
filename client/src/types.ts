@@ -99,6 +99,11 @@ export type LecturePost = {
   createdAt: string
 }
 
+// INS-02: one of your own posts, as GET /api/posts/mine sends it (the post plus its program's name)
+export type MyPost = LecturePost & {
+  studyProgram: { name: string }
+}
+
 // INS-01, INS-02: what the post form sends to POST /api/posts (and later PUT /api/posts/:id)
 export type PostInput = {
   title: string
