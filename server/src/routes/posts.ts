@@ -143,7 +143,6 @@ router.get('/mine', requireAuth, async (req, res) => {
   res.json(posts)
 })
 
-// INS-02, INS-05: one post. The Edit page uses it to fill in the form;
 // INS-02, INS-05, INS-11: one post, for the detail page and the Edit page.
 // Same shape as one All posts card: the post, its program's name, the owner's public info and
 // the owner's average rating. Any logged-in user can read any post, paused ones too: isActive is
@@ -160,10 +159,10 @@ router.get('/:id', requireAuth, async (req, res) => {
       owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
     },
   })
-
   if (!post) {
     throw new HttpError(404, 'Post not found')
   }
+
   // 2. The owner's rating: the same helper as All posts, given a list with one id
   const ratings = await getInstructorRatings([post.ownerId])
 

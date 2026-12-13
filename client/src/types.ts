@@ -111,8 +111,9 @@ export type InstructorRating = {
   count: number // how many students rated
 }
 
-// INS-03: one post on the All posts tab (GET /api/posts): the post, plus its owner's public info,
-// its program's name and the owner's rating. The owner never has email or passwordHash.
+// INS-03, INS-05: one post with its owner's public info, its program's name and the owner's rating.
+// GET /api/posts sends a list of these (All posts), GET /api/posts/:id sends one (post detail).
+// The owner never has email or passwordHash.
 export type PublicPost = LecturePost & {
   owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
   studyProgram: { name: string }
