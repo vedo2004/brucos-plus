@@ -9,3 +9,23 @@ export function formatDate(isoDate: string): string {
 export function isClosed(isoDate: string): boolean {
   return new Date(isoDate) < new Date()
 }
+
+// SCH-06: the three states of the badge next to the deadline
+export type DeadlineStatus = 'active' | 'closingSoon' | 'closed'
+
+// How many milliseconds are in 7 days (7 days × 24 h × 60 min × 60 s × 1000 ms)
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000
+
+// SCH-06: works out the status from the deadline every time, nothing is stored.
+// Closed uses the same rule as isClosed, so the badge and the button always agree.
+export function getDeadlineStatus(isoDate: string): DeadlineStatus {
+  const msLeft = new Date(isoDate).getTime() - Date.now()
+
+  if (msLeft < 0) {
+    return 'closed'
+  }
+  if (msLeft <= SEVEN_DAYS_MS) {
+    return 'closingSoon'
+  }
+  return 'active'
+}

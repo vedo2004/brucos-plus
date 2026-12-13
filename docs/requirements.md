@@ -95,7 +95,7 @@ UniCredit student card, student healthcare.
 | SCH-03 | Detail: full description and eligibility. | Must |
 | SCH-04 | Sort by nearest deadline; past deadline shows "Closed". | Should |
 | SCH-05 | Detail page shows the full application details. Next to Amount and Deadline: **Scholarships given** (how many students get it) and **Duration** (how long it lasts). Below "Who can apply": **Documents you need**, **How to apply** (steps) and **Contact**. All plain text, one item per line; lines starting with "- " show as a list, like eligibility. | Should |
-| SCH-06 | Card and detail page show a status badge right after "Deadline: <date>": **Active** (green) when the deadline is more than 7 days away, **Closes soon** (yellow) within the last 7 days, **Closed** (grey, same as the "Applications closed" button) after it. Calculated from the deadline, not stored. Extends the SCH-04 Closed badge. | Should |
+| SCH-06 | Card and detail page show a status badge right after "Deadline: <date>": **Active** (green) when the deadline is more than 7 days away, **Closes soon** (yellow) within the last 7 days, **Closed** (red) after it. Calculated from the deadline, not stored. Extends the SCH-04 Closed badge. | Should |
 | SCH-07 | Every scholarship card shows the provider's logo at the top, the same way guide cards do (LIFE-01). Images in `client/public/images/scholarships/`. | Should |
 
 ## 8. Instructions/lectures (INS)

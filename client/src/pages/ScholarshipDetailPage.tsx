@@ -6,6 +6,7 @@ import { formatDate, isClosed } from '../utils/dates'
 import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
+import DeadlineBadge from '../components/DeadlineBadge'
 
 // SCH-03: the seed separates lines with "\n"; this turns the text into a list of lines
 // and drops empty ones (so an extra Enter in the admin form later doesn't make an empty <p>)
@@ -15,6 +16,7 @@ function toLines(text: string): string[] {
 
 // SCH-03: one scholarship with its full description and eligibility rules
 // SCH-04: past deadline shows "Closed" and no Apply link
+// SCH-06: a status badge after the deadline (Active / Closes soon / Closed)
 export default function ScholarshipDetailPage() {
   const { id } = useParams()
 
@@ -53,9 +55,10 @@ export default function ScholarshipDetailPage() {
   const current = result !== null && result.id === id ? result : null
   const loading = current === null
   const scholarship = current?.scholarship ?? null
-  // SCH-04: false while loading (no scholarship yet), so nothing flashes "Closed"
+  // SCH-04: false while loading (no scholarship yet); used for the Apply / "Applications closed" button
   const closed = scholarship !== null && isClosed(scholarship.deadline)
   const error = current?.error ?? null
+
   return (
     <div className="container py-5">
       <Link to={backTo} className="d-inline-block mb-4">
@@ -84,11 +87,8 @@ export default function ScholarshipDetailPage() {
                   <p className="small text-body-secondary mb-1">Deadline</p>
                   <p className="fw-semibold mb-0">
                     {formatDate(scholarship.deadline)}
-                    {closed && (
-                      <span className="badge text-bg-secondary ms-2">
-                        Closed
-                      </span>
-                    )}
+                    {/* SCH-06: Active / Closes soon / Closed, right after the date */}
+                    <DeadlineBadge deadline={scholarship.deadline} />
                   </p>
                 </div>
               </div>
