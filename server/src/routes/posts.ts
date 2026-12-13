@@ -6,7 +6,6 @@ import { optionalId, optionalPrice, parseId, requireSessionLength, requireString
 import { getInstructorRatings } from '../utils/ratings'
 import type { Prisma, Role } from '../generated/prisma/client'
 
-
 const router = Router()
 
 // INS-01, INS-02: a post's fields after they've been checked and cleaned
@@ -145,21 +144,31 @@ router.get('/mine', requireAuth, async (req, res) => {
 })
 
 // INS-02, INS-05: one post. The Edit page uses it to fill in the form;
-// INS-05 (post detail) will add the owner's name, picture and rating here later.
-// Any logged-in user can read a post; changing it is checked by findPostForOwner.
-// Must stay BELOW router.get('/mine').
+// INS-02, INS-05, INS-11: one post, for the detail page and the Edit page.
+// Same shape as one All posts card: the post, its program's name, the owner's public info and
+// the owner's average rating. Any logged-in user can read any post, paused ones too: isActive is
+// in the answer, so the page shows "Paused" and hides Book (booking a paused post is 409, INS-16).
+// Changing a post is checked by findPostForOwner. Must stay BELOW router.get('/mine').
 router.get('/:id', requireAuth, async (req, res) => {
   const id = parseId(req.params.id)
 
+  // 1. Load the post with its program and its owner (only public fields: never email or passwordHash)
   const post = await prisma.lecturePost.findUnique({
     where: { id },
-    include: { studyProgram: { select: { name: true } } },
+    include: {
+      studyProgram: { select: { name: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+    },
   })
+
   if (!post) {
     throw new HttpError(404, 'Post not found')
   }
+  // 2. The owner's rating: the same helper as All posts, given a list with one id
+  const ratings = await getInstructorRatings([post.ownerId])
 
-  res.json(post)
+  // 3. Send the post with its rating. Not in the Map = no ratings → null ("No ratings yet")
+  res.json({ ...post, rating: ratings.get(post.ownerId) ?? null })
 })
 
 // INS-02: edit a post. Only the owner (403 otherwise); same field checks as create.

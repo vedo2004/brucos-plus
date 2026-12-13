@@ -109,7 +109,7 @@ Authorization: Bearer {{token}}
 ### 12. My posts without a token → 401 "Please log in"
 GET {{baseUrl}}/posts/mine
 
-### 13. One post (your newest; send 11 first) → 200 with the post and studyProgram.name
+### 13. One post (your newest; send 11 first) → 200 with the post, studyProgram.name, owner (Kenan) and rating: null
 GET {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{token}}
 
@@ -186,6 +186,7 @@ Content-Type: application/json
 { "email": "amina.demo@unsa.ba", "password": "Student12345" }
 
 ### 25. Amina's My posts → 200, only Amina's posts (no "Physics 1 exam prep (edited)")
+# @name aminaMine
 GET {{baseUrl}}/posts/mine
 Authorization: Bearer {{aminaToken}}
 
@@ -232,6 +233,7 @@ Authorization: Bearer {{token}}
 
 ### 33. All posts as Kenan (send 0 first) → 200: Amina's Programming 1 and Discrete math with rating { average: 4.5, count: 2 },
 ###     Lejla's Accounting with rating: null. None of Kenan's posts, and not Amina's paused "Data structures crash course".
+# @name allPosts
 GET {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 
@@ -278,3 +280,20 @@ Authorization: Bearer {{token}}
 ### 43. Program id 0 → 400 "Study program must be a valid id" (also try -1 and 2.5)
 GET {{baseUrl}}/posts?programId=0
 Authorization: Bearer {{token}}
+
+### 44. Post detail, Lejla's Accounting (send 0 and 33 first) → 200 with studyProgram.name,
+###     owner { id, firstName, lastName, avatarUrl } (no email, no passwordHash) and rating: null
+GET {{baseUrl}}/posts/{{allPosts.response.body.$[0].id}}
+Authorization: Bearer {{token}}
+
+### 45. Post detail, Amina's Discrete math (send 0 and 33 first) → 200 with rating { average: 4.5, count: 2 }
+GET {{baseUrl}}/posts/{{allPosts.response.body.$[1].id}}
+Authorization: Bearer {{token}}
+
+### 46. Amina's paused post, read by Kenan (send 0, 24 and 25 first) → 200 with isActive: false
+###     (readable on purpose: the page shows "Paused" and hides Book)
+GET {{baseUrl}}/posts/{{aminaMine.response.body.$[0].id}}
+Authorization: Bearer {{token}}
+
+### 47. Post detail without a token → 401 "Please log in"
+GET {{baseUrl}}/posts/{{allPosts.response.body.$[0].id}}
