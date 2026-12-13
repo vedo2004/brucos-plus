@@ -4,6 +4,8 @@
 @myPostId = {{mine.response.body.$[0].id}}
 @aminaToken = {{loginAmina.response.body.token}}
 @adminToken = {{loginAdmin.response.body.token}}
+@aminaProgramId = {{loginAmina.response.body.user.studyProgramId}}
+@lejlaProgramId = {{loginLejla.response.body.user.studyProgramId}}
 
 ### 0. Log in as Kenan (send this first; the token is reused below)
 # @name login
@@ -239,3 +241,40 @@ Authorization: Bearer {{aminaToken}}
 
 ### 35. All posts without a token → 401 "Please log in"
 GET {{baseUrl}}/posts
+
+### 36. All posts, Kenan's own program (send 0 first) → 200: only Amina's Programming 1 and Discrete math.
+###     No Lejla's Accounting (she's in Finance), none of Kenan's own posts, not Amina's paused one.
+GET {{baseUrl}}/posts?programId={{programId}}
+Authorization: Bearer {{token}}
+
+### 37. Log in as Lejla (a student in Finance)
+# @name loginLejla
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "lejla.demo@unsa.ba", "password": "Student12345" }
+
+### 38. All posts as Kenan, Lejla's program (send 37 first) → 200: only Lejla's Accounting
+GET {{baseUrl}}/posts?programId={{lejlaProgramId}}
+Authorization: Bearer {{token}}
+
+### 39. All posts as Amina, her own program (send 24 first) → 200: only Kenan's posts (Python, Calculus,
+###     and any you created in 1–20). None of Amina's own, even though they're in the same program.
+GET {{baseUrl}}/posts?programId={{aminaProgramId}}
+Authorization: Bearer {{aminaToken}}
+
+### 40. Program that doesn't exist → 200 with [] (an empty list, not an error)
+GET {{baseUrl}}/posts?programId=99999
+Authorization: Bearer {{token}}
+
+### 41. Empty programId → 200, the same list as 33 (empty means "All programs")
+GET {{baseUrl}}/posts?programId=
+Authorization: Bearer {{token}}
+
+### 42. Program id that isn't a number → 400 "Study program must be a valid id"
+GET {{baseUrl}}/posts?programId=abc
+Authorization: Bearer {{token}}
+
+### 43. Program id 0 → 400 "Study program must be a valid id" (also try -1 and 2.5)
+GET {{baseUrl}}/posts?programId=0
+Authorization: Bearer {{token}}

@@ -50,6 +50,19 @@ export function parseId(value: unknown): number {
   return id
 }
 
+// INS-04: reads an optional id from the query string (e.g. "?programId=5" gives "5").
+// Missing or empty → undefined, which means "don't filter". Anything else must be a valid id (400 otherwise).
+export function optionalId(value: unknown, field: string): number | undefined {
+  if (value === undefined || value === '') {
+    return undefined
+  }
+  const id = Number(value)
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new HttpError(400, `${field} must be a valid id`)
+  }
+  return id
+}
+
 // INS-01: the session lengths a post can have, in minutes
 export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
 

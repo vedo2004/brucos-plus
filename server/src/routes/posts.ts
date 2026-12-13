@@ -2,8 +2,8 @@ import { Router } from 'express'
 import prisma from '../prisma'
 import { requireAuth } from '../middleware/auth'
 import { HttpError } from '../middleware/errors'
-import { optionalPrice, parseId, requireSessionLength, requireString } from '../utils/validation'
-import type { Role } from '../generated/prisma/client'
+import { optionalId, optionalPrice, parseId, requireSessionLength, requireString } from '../utils/validation'
+import type { Prisma, Role } from '../generated/prisma/client'
 
 const router = Router()
 
@@ -82,19 +82,29 @@ router.post('/', requireAuth, async (req, res) => {
   res.status(201).json(post)
 })
 
-// INS-03, INS-11: the All posts tab. Every active post except the user's own, newest first,
+// INS-03, INS-04, INS-11: the All posts tab. Every active post except the user's own, newest first,
 // with the owner's name and picture, the program's name, and the owner's average rating.
+// Optional ?programId=5 shows only that program's posts (INS-04); without it, all programs.
 router.get('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
   }
 
-  // 1. Active posts that aren't mine. Paused posts (isActive: false) stay hidden (INS-16).
+  // 1. Build the filter. Always: active posts that aren't mine (paused posts stay hidden, INS-16).
+  const where: Prisma.LecturePostWhereInput = {
+    isActive: true,
+    ownerId: { not: req.user.id },
+  }
+
+  // INS-04: only one study program, if the URL asks for it. Missing or empty = all programs.
+  const programId = optionalId(req.query.programId, 'Study program')
+  if (programId !== undefined) {
+    where.studyProgramId = programId
+  }
+
+  // 2. Load the posts that match
   const posts = await prisma.lecturePost.findMany({
-    where: {
-      isActive: true,
-      ownerId: { not: req.user.id },
-    },
+    where,
     orderBy: { createdAt: 'desc' },
     include: {
       studyProgram: { select: { name: true } },
@@ -102,7 +112,7 @@ router.get('/', requireAuth, async (req, res) => {
     },
   })
 
-  // 2. Each owner's average rating and number of ratings, for all cards in ONE query.
+  // 3. Each owner's average rating and number of ratings, for all cards in ONE query.
   // new Set(...) removes duplicates: an owner with 3 posts is asked about only once.
   const ownerIds = [...new Set(posts.map((post) => post.ownerId))]
   const ratings = await prisma.rating.groupBy({
@@ -112,7 +122,7 @@ router.get('/', requireAuth, async (req, res) => {
     _count: { score: true },
   })
 
-  // 3. Attach each owner's rating to their posts. No ratings → null (shown as "No ratings yet").
+  // 4. Attach each owner's rating to their posts. No ratings → null (shown as "No ratings yet").
   // The average is rounded to 1 decimal (INS-11), e.g. 4.333 → 4.3.
   const postsWithRating = posts.map((post) => {
     const found = ratings.find((r) => r.instructorId === post.ownerId)
