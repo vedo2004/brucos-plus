@@ -102,10 +102,17 @@ client/                      React app, dev server http://localhost:5173
                              Edit profile form; names found in the /api/universities tree;
                              AvatarUpload at the top of the Profile card)
   src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
-                             life guides / Scholarships as NavLinks, dropdown on phones,
-                             <Outlet /> for the open tab; /admin → /admin/users),
+                             life guides / Scholarships as NavLinks, dropdown on phones that
+                             picks the section the URL starts with, so sub-pages like
+                             /admin/guides/new work too; <Outlet /> for the open tab;
+                             /admin → /admin/users),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
-                             Delete with "Are you sure?" in the card)
+                             Delete with "Are you sure?" in the card),
+                             AdminGuidesPage (ADM-04: guide cards sorted by category,
+                             filter ?category=, New guide, View / Edit / Delete with the
+                             question and its error in the card, "… was saved" from navigate
+                             state), AdminGuideFormPage (ADM-04: one form for
+                             /admin/guides/new and /admin/guides/:id/edit, image preview)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -120,7 +127,9 @@ client/                      React app, dev server http://localhost:5173
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables,
-                             20261212..._user_last_login_at (AUTH-04)
+                             20261212..._user_last_login_at (AUTH-04),
+                             20261212..._ins_requirements_update (INS-08 removed, ratings
+                             per instructor, LecturePost.isActive)
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
                              "Brucoš"), 10 student guides (logos in client/public/images/guides/),
@@ -143,7 +152,8 @@ server/                      Express API, http://localhost:3000
   src/types/express.d.ts     adds the optional req.user to Express's Request type
   src/utils/validation.ts    requireString, optionalString, isValidEmail,
                              isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02),
-                             parseId (route :id → number or 400)
+                             parseId (route :id → number or 400), isWebUrl (ADM-04: only
+                             http:// or https://, so no javascript: links)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
   src/utils/avatars.ts       pictureExtension(buffer) → 'png' | 'jpg' | null (checks the first
@@ -159,14 +169,18 @@ server/                      Express API, http://localhost:3000
                              POST /verify-email, /resend-verification, /forgot-password,
                              /reset-password, GET /me (requireAuth); helpers
                              sendVerificationEmail(user), sendPasswordResetEmail(user)
-  src/routes/guides.ts       GET /api/guides, GET /api/guides/:id (requireAuth)
+  src/routes/guides.ts       GET /api/guides, GET /api/guides/:id (requireAuth); ADM-04:
+                             POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per
+                             route); readGuideInput checks the six fields for POST and PUT;
+                             GUIDE_CATEGORIES (same list as client/src/types.ts)
   src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
                              last), GET /api/scholarships/:id (requireAuth)
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
                              PUT /me/password (AUTH-09), POST /me/avatar (AUTH-04 upload or
                              replace, multer field "avatar"), DELETE /me/avatar (remove)
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
-                             every route in it; GET /users?search=, DELETE /users/:id (ADM-06)
+                             every route in it; GET /users?search=, DELETE /users/:id (ADM-06,
+                             also deletes the user's picture file)
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -217,6 +231,8 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   small one-card pages of the login flow (login, verify, welcome photo) use an `h1` inside the
   card, and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
   PageHeader — the layout has them; start directly with the content (see `AdminUsersPage`).
+  Admin sub-pages (a New/Edit form) are child routes of `/admin` too: a "← Back" link, then a
+  card with an `h2` title (see `AdminGuideFormPage`).
 - **Cards are glass automatically.** Don't add `shadow-*` or `bg-*` utility classes to cards
   or `.glass` elements — Bootstrap utilities are `!important` and break the glass effect.
 - **Contrast:** never white text on the gold accent; don't use gold (`text-accent`) for small
@@ -255,7 +271,14 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   the token).
 - Admin users (ADM-06): admin accounts can't be deleted (403; this also stops self-delete).
   Deleting a user deletes their posts, appointments (also others' bookings on their posts),
-  ratings and email tokens (`onDelete: Cascade`).
+  ratings and email tokens (`onDelete: Cascade`), then their picture file
+  (`deleteAvatarFile`, after the database delete).
+- Guides (ADM-04): category must be exactly one of the 5 tabs (`GUIDE_CATEGORIES` exists in
+  `client/src/types.ts` **and** `server/src/routes/guides.ts` — change both). `content` is plain
+  text: sections separated by one empty line, first line = heading, `- ` lines = list; the server
+  cleans it on save (`\r\n`, spaces at line ends, extra empty lines). Official link must be
+  http(s); image is a path under `/images/` (files in `client/public/images/guides/`) or an
+  http(s) address — no image upload. Deleting a guide never deletes its image file.
 - Profile (AUTH-08): email and role are never editable (the server doesn't read them). The study
   program can only change **within the student's own university** — the email domain decides
   it (AUTH-02), checked again on the server.
@@ -363,13 +386,30 @@ _Keep this short. Update it when merging._
   `POST`/`DELETE /api/users/me/avatar`, files in `server/uploads/` served at `/uploads`,
   `Avatar` + `AvatarUpload` components, picture on the Profile page, `/welcome/photo` after the
   first login. Migration `user_last_login_at` adds `User.lastLoginAt`; login answers `firstLogin`.
+- Fixes (12 Dec): deleting a user (ADM-06) now also deletes their picture file from
+  `server/uploads/`; `ComingSoonPage` had `className="containter"` (typo), so every unbuilt page
+  had no container — fixed (NFR-05).
+- INS requirements update (12 Dec): INS-08 removed, ratings per instructor, My posts tab,
+  INS-16/17 added (Should). Migration `ins_requirements_update` — run `npx prisma migrate dev`
+  after pulling. Requirements and schema only; no INS code yet.
+- ADM-04 student life guides admin (Vedad, agreed with Husein): `POST /api/guides`,
+  `PUT`/`DELETE /api/guides/:id` (admin only, per route) + admin tab **Student life guides**
+  (cards by category, `?category=` filter, View / Edit / Delete) + one New/Edit form at
+  `/admin/guides/new` and `/admin/guides/:id/edit`. **The pattern to copy for ADM-03 and ADM-05**
+  — see `docs/how-it-works.md` → "Recipe: admin CRUD for a module".
 
-**Not done yet:** ADM-03–05 (admin CRUD, as tabs in the admin panel), ADM-07–08, DORM-*, INS-*,
-SCH-05–07 (Should).
+**Not done yet:** ADM-03 (dormitories — Husein's module), ADM-05 (scholarships — Ahmed's module;
+**on hold** until the professor answers whether scholarships may come from an RSS feed). Who
+builds ADM-03/05/07 is still to agree in the team. Also open: ADM-07–08, DORM-*, INS-* (code),
+SCH-05–07 (Should), NFR-06 (seed: 3 students, dorms, posts, ratings), NFR-07 (README).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
-picture check only looks at the file's first bytes; deleting a user (ADM-06) leaves their
-picture file in `server/uploads/` (small fix: call `deleteAvatarFile` in that route).
+picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
+their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`);
+the "… was saved" message in the guides tab stays after a page refresh (the browser keeps
+navigate state).
+Small open item: in the **Users** tab (ADM-06) a failed delete shows its error at the top of the
+page, off-screen when the admin has scrolled down — show it inside the card, like the guides tab.
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -377,8 +417,9 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** all auth requirements are done. Other modules: protect routes with `requireAuth`,
-admin write routes (ADM-03–05) with `requireAuth, requireAdmin`; put each admin page into the
-admin panel as a child route of `/admin` in `App.tsx` (replace its `EmptyState`), without its
-own container/PageHeader. Show a person's picture with `<Avatar user={...} />` (e.g. post
-owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).
+**Next:** all auth requirements are done. ADM-03 / ADM-05: copy ADM-04 (routes with
+`requireAuth, requireAdmin` in the module file, a list tab, one New/Edit form) — recipe in
+`docs/how-it-works.md`. Husein's map on guides ("Where to go"): locations go in the **database**
+(probably their own table, one guide → many places) with `onDelete: Cascade` to the guide;
+then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
+(e.g. post owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).

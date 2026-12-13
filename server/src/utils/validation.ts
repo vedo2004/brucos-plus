@@ -75,3 +75,16 @@ export function optionalPrice(value: unknown): number | null {
   }
   return price === 0 ? null : price
 }
+
+
+// ADM-04: is this a full web address (http:// or https://)? Used for links that open a page.
+// new URL() throws for text that isn't an address at all ("gras.ba", "hello"), so we catch that.
+// Checking the protocol also rejects addresses like "javascript:alert(1)", which would run code.
+export function isWebUrl(value: string): boolean {
+  try {
+    const url = new URL(value)
+    return url.protocol === 'http:' || url.protocol === 'https:'
+  } catch {
+    return false
+  }
+}

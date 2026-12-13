@@ -28,6 +28,10 @@ decision written here won't be "forgotten" in a teammate's session.
 - [ ] Requirements §1 says "No email sending" under *Not a goal*, but AUTH-10–13 require
       verification/reset emails via Nodemailer. Assumed: email sending **is** in scope
       (the later, more specific sections win). Confirm and fix the requirements doc.
+- [ ] May scholarships be fetched from an external source by **RSS** instead of being entered
+      by admins? Asked the professor (12 Dec). Until the answer, ADM-05 (scholarship admin CRUD)
+      and further scholarship work wait. Note: an RSS item usually has only a title, link, date and
+      description — no eligibility list and no study programs (SCH-02 filters by program).
 
 ## Log
 - 2026-12-04 — Prisma pinned to 6.19.x (install with `@6`). Reason: Prisma 7+/8 work very
@@ -315,7 +319,7 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-11 — Known gap, accepted for now: deleting a user (ADM-06) doesn't delete their
   picture file; it stays in `server/uploads/`. Fix: call `deleteAvatarFile(user.avatarUrl)`
   after the delete (select `avatarUrl` too). The seed also wipes users but not
-  `server/uploads/`.
+  `server/uploads/`. *Fixed 12 Dec for ADM-06, see below; the seed part stays.*
 - 2026-12-11 — AUTH-04: **multer 2** (+ `@types/multer`, multer has no types of its own) for the
   profile picture. Reason: a file is sent as `multipart/form-data`, which `express.json()` can't
   read; multer is the standard Express middleware for it. Only `POST /api/users/me/avatar` uses
@@ -392,6 +396,62 @@ decision written here won't be "forgotten" in a teammate's session.
     instructor's `User` row (`SELECT … FOR UPDATE`). Reason: a transaction alone (READ
     COMMITTED) lets two requests both see "free" and both insert; the lock makes them run one
     after another per instructor. Alternative was Serializable isolation (needs retry on conflict).
+- 2026-12-12 — ADM-06 fix: `DELETE /api/admin/users/:id` also selects `avatarUrl` and calls
+  `deleteAvatarFile(user.avatarUrl)` **after** `prisma.user.delete`. Reason for the order (same as
+  replacing a picture): if the database delete fails, the user still exists and still needs the
+  file. No `if` needed: `deleteAvatarFile` ignores `null` and URLs outside `/uploads/`.
+- 2026-12-12 — NFR-05 fix: `ComingSoonPage` had `className="containter"`. Browsers ignore unknown
+  classes, so every unbuilt page had no container (heading at the screen edge, worst on phones).
+  Now `container py-5`, plus the file's code style (single quotes, 2-space indent).
+- 2026-12-12 — Who does what now: Ahmed owns Scholarships **and** Instructions, Husein owns
+  Dormitories and Student life (Team table in CLAUDE.md). ADM-04 (guides admin) built by Vedad,
+  agreed with Husein, because it lives in Vedad's admin panel and gives a pattern to copy. Who
+  builds ADM-03, ADM-05 and ADM-07 (the admin side of the other modules) is still to agree. Scholarship work (ADM-05, SCH-05–07) waits for the RSS question (Open
+  questions).
+- 2026-12-12 — Guide map (Husein, planned): each guide's "Where to go" gets a Google map. Agreed
+  before building: locations live in the **database**, not in a React file (otherwise admins can't
+  edit them); probably their own table (one guide → many places, e.g. GRAS has three card points)
+  with `onDelete: Cascade` to the guide (otherwise `DELETE /api/guides/:id` fails for a guide with
+  locations). Once merged, the ADM-04 form gets fields for them.
+- 2026-12-12 — ADM-04 server: POST/PUT/DELETE live in `routes/guides.ts` with
+  `requireAuth, requireAdmin` **per route** (the GETs stay open to students). One helper,
+  `readGuideInput`, checks the body for both POST and PUT and returns only the six editable
+  fields (an `id` or `createdAt` in the body is ignored). Rules: all six required; category exactly
+  one of the 5 tabs (`GUIDE_CATEGORIES`, copied from `client/src/types.ts` — the client can't import
+  server files); official link must be http(s) (`isWebUrl`: `new URL()` + protocol check, so
+  `javascript:` is refused — tested; the form's `type="url"` lets it through); image a path under
+  `/images/` or an http(s) address. POST → 201 + guide; PUT → 200 + guide; DELETE → `{ message }`.
+- 2026-12-12 — ADM-04: PUT and DELETE first `findUnique` (select `id` only) → 404 "Guide not found",
+  because Prisma's `update`/`delete` throw on a missing row (would be a 500). In PUT the 404 comes
+  **before** the body checks. PUT needs all six fields (the form always sends the whole guide); no
+  PATCH.
+- 2026-12-12 — ADM-04: **no image upload** for guides: the image is a text field (path in
+  `client/public/images/guides/` or an https address) with a live preview in the form. Reason:
+  6 days to the feature freeze; an upload would need a second multer route like AUTH-04. Deleting a
+  guide never deletes its image (seed logos, possibly shared).
+- 2026-12-12 — ADM-04: the server **cleans `content` on save**: `\r\n` → `\n`, spaces/tabs at line
+  ends removed, 3+ line breaks → 2. Reason: `StudentGuideDetailPage` splits sections at exactly
+  `"\n\n"`; two empty lines gave a section with an empty heading, and a "blank" line with a space
+  didn't split. Fixed on the server (stored clean) instead of changing Husein's page.
+- 2026-12-12 — ADM-04 admin tab: cards (like ADM-06), sorted by the category's position in
+  `GUIDE_CATEGORIES` (stable sort keeps the API's title order inside a category). Category filter
+  in the URL (`?category=`, `replace: true`), applied with `.filter()` on the already loaded list —
+  no request, unlike the Users search (server-side, because users can be many). A dropdown, not
+  tabs: the admin panel already has a row of tabs. Unknown `?category=` → all.
+- 2026-12-12 — ADM-04: a failed delete shows its error **inside the card** that asked (tested: at
+  the top of the page it was off-screen when the admin had scrolled to the card). The success
+  message stays at the top (the card disappearing is already visible). The Users tab still shows
+  delete errors at the top — small open item.
+- 2026-12-12 — ADM-04 form: one component, `AdminGuideFormPage`, for `/admin/guides/new` and
+  `/admin/guides/:id/edit` (child routes of `/admin`, so the layout and its tab stay). `isEdit =
+  id !== undefined`. Edit loads the guide and copies only the six editable fields into the form.
+  After saving: `navigate('/admin/guides?category=<saved category>', { replace: true, state:
+  { savedTitle } })` → the list shows "… was saved". `replace` so the browser's Back doesn't
+  reopen the form (tested). Accepted: the message survives a page refresh (browsers keep history
+  state), like CheckEmailPage's email.
+- 2026-12-12 — `AdminLayout` phone dropdown: value = the section the URL **starts with**, not the
+  exact URL. Reason: on `/admin/guides/new` no option matched and the dropdown showed "Users"
+  (tested). Works for every future admin sub-page.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
