@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { api } from '../../api'
 import type { PublicPost } from '../../types'
 import Loading from '../../components/Loading'
@@ -9,6 +9,7 @@ import Avatar from '../../components/Avatar'
 import { formatPrice, formatRating } from '../../utils/posts'
 import { useAuth } from '../../context/AuthContext'
 import StudyProgramSelect from '../../components/StudyProgramSelect'
+
 
 // INS-03, INS-04: the All posts tab. Other students' active posts, newest first.
 // The server already leaves out your own posts and paused ones (GET /api/posts),
@@ -110,7 +111,15 @@ export default function AllPostsList() {
           <div className="col-12 col-md-6 col-lg-4" key={post.id}>
             <div className="card h-100">
               <div className="card-body d-flex flex-column">
-                <h2 className="h5 card-title mb-1">{post.title}</h2>
+                <h2 className="h5 card-title mb-1">
+                  {/* INS-05: stretched-link makes the whole card open the post */}
+                  <Link
+                    to={`/instructions/${post.id}`}
+                    className="stretched-link text-reset text-decoration-none"
+                  >
+                    {post.title}
+                  </Link>
+                </h2>
                 <p className="small text-body-secondary mb-3">
                   {post.course} · {post.studyProgram.name}
                 </p>
