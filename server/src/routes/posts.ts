@@ -82,6 +82,49 @@ router.post('/', requireAuth, async (req, res) => {
   res.status(201).json(post)
 })
 
+// INS-03, INS-11: the All posts tab. Every active post except the user's own, newest first,
+// with the owner's name and picture, the program's name, and the owner's average rating.
+router.get('/', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 1. Active posts that aren't mine. Paused posts (isActive: false) stay hidden (INS-16).
+  const posts = await prisma.lecturePost.findMany({
+    where: {
+      isActive: true,
+      ownerId: { not: req.user.id },
+    },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      studyProgram: { select: { name: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+    },
+  })
+
+  // 2. Each owner's average rating and number of ratings, for all cards in ONE query.
+  // new Set(...) removes duplicates: an owner with 3 posts is asked about only once.
+  const ownerIds = [...new Set(posts.map((post) => post.ownerId))]
+  const ratings = await prisma.rating.groupBy({
+    by: ['instructorId'],
+    where: { instructorId: { in: ownerIds } },
+    _avg: { score: true },
+    _count: { score: true },
+  })
+
+  // 3. Attach each owner's rating to their posts. No ratings → null (shown as "No ratings yet").
+  // The average is rounded to 1 decimal (INS-11), e.g. 4.333 → 4.3.
+  const postsWithRating = posts.map((post) => {
+    const found = ratings.find((r) => r.instructorId === post.ownerId)
+    const rating = found
+      ? { average: Math.round((found._avg.score ?? 0) * 10) / 10, count: found._count.score }
+      : null
+    return { ...post, rating }
+  })
+
+  res.json(postsWithRating)
+})
+
 // INS-02: the logged-in user's own posts, including paused ones (INS-16), newest first.
 // Must stay ABOVE router.get('/:id'), otherwise Express reads "mine" as an id.
 router.get('/mine', requireAuth, async (req, res) => {

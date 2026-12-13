@@ -228,3 +228,14 @@ Authorization: Bearer {{adminToken}}
 GET {{baseUrl}}/posts/{{toDeleteByAdmin.response.body.id}}
 Authorization: Bearer {{token}}
 
+### 33. All posts as Kenan (send 0 first) → 200: Amina's Programming 1 and Discrete math with rating { average: 4.5, count: 2 },
+###     Lejla's Accounting with rating: null. None of Kenan's posts, and not Amina's paused "Data structures crash course".
+GET {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+
+### 34. All posts as Amina (send 24 first) → 200: Kenan's and Lejla's posts, all with rating: null. None of Amina's posts.
+GET {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+
+### 35. All posts without a token → 401 "Please log in"
+GET {{baseUrl}}/posts
