@@ -104,7 +104,22 @@ export type MyPost = LecturePost & {
   studyProgram: { name: string }
 }
 
-// INS-01, INS-02: what the post form sends to POST /api/posts (and later PUT /api/posts/:id)
+// INS-03, INS-11: an instructor's average rating, as GET /api/posts sends it.
+// The post's rating is null when the instructor has no ratings yet ("No ratings yet").
+export type InstructorRating = {
+  average: number // rounded to 1 decimal by the server, e.g. 4.3
+  count: number // how many students rated
+}
+
+// INS-03: one post on the All posts tab (GET /api/posts): the post, plus its owner's public info,
+// its program's name and the owner's rating. The owner never has email or passwordHash.
+export type PublicPost = LecturePost & {
+  owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
+  studyProgram: { name: string }
+  rating: InstructorRating | null
+}
+
+// INS-01, INS-02: what the post form sends to POST /api/posts and PUT /api/posts/:id
 export type PostInput = {
   title: string
   course: string

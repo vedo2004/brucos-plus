@@ -1,9 +1,9 @@
 import { Link, useSearchParams } from 'react-router'
 import PageHeader from '../../components/PageHeader'
-import EmptyState from '../../components/EmptyState'
+import AllPostsList from './AllPostsList'
 import MyPostsList from './MyPostsList'
 
-// INS-02: the two tabs of /instructions. The open tab is kept in the URL (?tab=mine),
+// INS-02, INS-03: the two tabs /instructions. The open tab is kept in the URL (?tab=mine),
 // so after creating or editing a post you come back to My posts, and Refresh keeps the tab.
 const TABS = [
   { key: 'all', label: 'All posts' },
@@ -46,7 +46,7 @@ export default function InstructionsPage() {
         ))}
       </ul>
 
-      {activeTab === 'all' && <EmptyState text="All posts are coming with INS-03." />}
+      {activeTab === 'all' && <AllPostsList />}
       {activeTab === 'mine' && <MyPostsList />}
     </div>
   )

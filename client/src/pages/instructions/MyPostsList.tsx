@@ -5,6 +5,7 @@ import type { MyPost } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
+import { formatPrice } from '../../utils/posts'
 
 // INS-02: the My posts tab. Your own posts, including paused ones (INS-16),
 // each with Edit and Delete. The server sends only your posts (GET /api/posts/mine).
@@ -72,7 +73,7 @@ export default function MyPostsList() {
                 </p>
                 <p className="small mb-3">
                   <span className="text-body-secondary">Price:</span>{' '}
-                  {post.pricePerSession === null ? 'Free' : `${post.pricePerSession} KM`}
+                  {formatPrice(post.pricePerSession)}
                 </p>
 
                 <div className="d-flex flex-wrap gap-2 mt-auto">
