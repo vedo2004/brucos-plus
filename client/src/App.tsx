@@ -25,6 +25,7 @@ import EmptyState from './components/EmptyState'
 import NewPostPage from './pages/instructions/NewPostPage'
 import InstructionsPage from './pages/instructions/InstructionsPage'
 import EditPostPage from './pages/instructions/EditPostPage'
+import PostDetailPage from './pages/instructions/PostDetailPage'
 
 export default function App() {
   return (
@@ -57,7 +58,7 @@ export default function App() {
           {/* Instructions */}
           <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
           <Route path="/instructions/new" element={<ProtectedRoute><NewPostPage /></ProtectedRoute>} />
-          <Route path="/instructions/:id" element={<ProtectedRoute><ComingSoonPage title="Post details" reqIds="INS-05" /></ProtectedRoute>} />
+          <Route path="/instructions/:id" element={<ProtectedRoute><PostDetailPage /></ProtectedRoute>} />
           <Route path="/instructions/:id/edit" element={<ProtectedRoute><EditPostPage /></ProtectedRoute>} />
           <Route path="/instructions/:id/book" element={<ProtectedRoute><ComingSoonPage title="Book appointment" reqIds="INS-06" /></ProtectedRoute>} />
 
