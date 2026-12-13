@@ -1,9 +1,8 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
-import { api } from '../api'
+import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { SESSION_LENGTHS, type PostInput, type University } from '../types'
-import Loading from './Loading'
+import { SESSION_LENGTHS, type PostInput } from '../types'
 import ErrorMessage from './ErrorMessage'
+import StudyProgramSelect from './StudyProgramSelect'
 
 type Props = {
   initial?: PostInput // Edit (INS-02) passes the post's current values; New leaves it out
@@ -41,20 +40,9 @@ function toFormState(initial: PostInput | undefined, ownProgramId: number | unde
 export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
   const { user } = useAuth()
 
-  const [universities, setUniversities] = useState<University[]>([])
-  const [loadingUniversities, setLoadingUniversities] = useState(true)
   const [form, setForm] = useState<PostFormState>(() => toFormState(initial, user?.studyProgramId))
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
-
-  // The study program dropdown needs every university → faculty → program (same list as on Register)
-  useEffect(() => {
-    api
-      .get<University[]>('/universities')
-      .then((data) => setUniversities(data))
-      .catch((err: Error) => setError(err.message))
-      .finally(() => setLoadingUniversities(false))
-  }, [])
 
   // One handler for every field: the input's name says which field to update
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
@@ -85,8 +73,6 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       setSubmitting(false)
     }
   }
-
-  if (loadingUniversities) return <Loading />
 
   return (
     <form onSubmit={handleSubmit}>
@@ -121,27 +107,14 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       {/* Study program, grouped by university and faculty */}
       <div className="mb-3">
         <label htmlFor="studyProgramId" className="form-label">Study program</label>
-        <select
+        <StudyProgramSelect
           id="studyProgramId"
           name="studyProgramId"
-          className="form-select"
           value={form.studyProgramId}
           onChange={handleChange}
+          emptyLabel="Choose a study program"
           required
-        >
-          <option value="">Choose a study program</option>
-          {universities.flatMap((university) =>
-            university.faculties.map((faculty) => (
-              <optgroup key={faculty.id} label={`${university.name} – ${faculty.name}`}>
-                {faculty.programs.map((program) => (
-                  <option key={program.id} value={program.id}>
-                    {program.name}
-                  </option>
-                ))}
-              </optgroup>
-            )),
-          )}
-        </select>
+        />
       </div>
 
       <div className="mb-3">
