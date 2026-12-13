@@ -79,3 +79,55 @@ export type AdminUser = {
     faculty: { university: { name: string } }
   }
 }
+
+// INS-01: the session lengths a post can have, in minutes. Must match SESSION_LENGTHS on the server.
+export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
+
+// INS-01: one post as the server sends it (one row of the LecturePost table)
+export type LecturePost = {
+  id: number
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number
+  pricePerSession: number | null // null = "Free"
+  isActive: boolean // false = paused (INS-16)
+  ownerId: number
+  studyProgramId: number
+  createdAt: string
+}
+
+// INS-02: one of your own posts, as GET /api/posts/mine sends it (the post plus its program's name)
+export type MyPost = LecturePost & {
+  studyProgram: { name: string }
+}
+
+// INS-03, INS-11: an instructor's average rating, as GET /api/posts sends it.
+// The post's rating is null when the instructor has no ratings yet ("No ratings yet").
+export type InstructorRating = {
+  average: number // rounded to 1 decimal by the server, e.g. 4.3
+  count: number // how many students rated
+}
+
+// INS-03, INS-05: one post with its owner's public info, its program's name and the owner's rating.
+// GET /api/posts sends a list of these (All posts), GET /api/posts/:id sends one (post detail).
+// The owner never has email or passwordHash.
+export type PublicPost = LecturePost & {
+  owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
+  studyProgram: { name: string }
+  rating: InstructorRating | null
+}
+
+// INS-01, INS-02: what the post form sends to POST /api/posts and PUT /api/posts/:id
+export type PostInput = {
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number
+  pricePerSession: number | null
+  studyProgramId: number
+}

@@ -190,7 +190,7 @@ Average rating = average score of all ratings whose `instructorId` is that user.
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
 | GET | /posts?programId=&q=&free=true | Login | All posts without own and paused; with average rating (INS-03, 04, 17) |
 | GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
-| GET | /posts/:id | Login | |
+| GET | /posts/:id | Login | INS-05: post detail with owner and average rating (paused posts too) |
 | POST | /posts | Login | INS-01 |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07 |
 | PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |

@@ -22,6 +22,10 @@ import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminGuidesPage from './pages/admin/AdminGuidesPage'
 import AdminGuideFormPage from './pages/admin/AdminGuideFormPage'
 import EmptyState from './components/EmptyState'
+import NewPostPage from './pages/instructions/NewPostPage'
+import InstructionsPage from './pages/instructions/InstructionsPage'
+import EditPostPage from './pages/instructions/EditPostPage'
+import PostDetailPage from './pages/instructions/PostDetailPage'
 
 export default function App() {
   return (
@@ -52,10 +56,10 @@ export default function App() {
           <Route path="/scholarships/:id" element={<ProtectedRoute><ScholarshipDetailPage /></ProtectedRoute>} />
 
           {/* Instructions */}
-          <Route path="/instructions" element={<ProtectedRoute><ComingSoonPage title="Instructions" reqIds="INS-03" /></ProtectedRoute>} />
-          <Route path="/instructions/new" element={<ProtectedRoute><ComingSoonPage title="New post" reqIds="INS-01" /></ProtectedRoute>} />
-          <Route path="/instructions/:id" element={<ProtectedRoute><ComingSoonPage title="Post details" reqIds="INS-05" /></ProtectedRoute>} />
-          <Route path="/instructions/:id/edit" element={<ProtectedRoute><ComingSoonPage title="Edit post" reqIds="INS-02" /></ProtectedRoute>} />
+          <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
+          <Route path="/instructions/new" element={<ProtectedRoute><NewPostPage /></ProtectedRoute>} />
+          <Route path="/instructions/:id" element={<ProtectedRoute><PostDetailPage /></ProtectedRoute>} />
+          <Route path="/instructions/:id/edit" element={<ProtectedRoute><EditPostPage /></ProtectedRoute>} />
           <Route path="/instructions/:id/book" element={<ProtectedRoute><ComingSoonPage title="Book appointment" reqIds="INS-06" /></ProtectedRoute>} />
 
           {/* Appointments and profile */}

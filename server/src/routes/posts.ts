@@ -1,0 +1,214 @@
+import { Router } from 'express'
+import prisma from '../prisma'
+import { requireAuth } from '../middleware/auth'
+import { HttpError } from '../middleware/errors'
+import { optionalId, optionalPrice, parseId, requireSessionLength, requireString } from '../utils/validation'
+import { getInstructorRatings } from '../utils/ratings'
+import type { Prisma, Role } from '../generated/prisma/client'
+
+const router = Router()
+
+// INS-01, INS-02: a post's fields after they've been checked and cleaned
+type PostData = {
+  title: string
+  course: string
+  description: string
+  experience: string
+  skills: string
+  sessionLength: number
+  pricePerSession: number | null
+  studyProgramId: number
+}
+
+// INS-01, INS-02: reads and checks every post field from the request body.
+// Create (POST) and edit (PUT) both use it, so the rules live in one place.
+// Throws 400 with a clear message if a field is wrong.
+async function readPostInput(body: Record<string, unknown>): Promise<PostData> {
+  const title = requireString(body.title, 'Lecture title')
+  const course = requireString(body.course, 'Course or topic')
+  const description = requireString(body.description, 'Description')
+  const experience = requireString(body.experience, 'Experience')
+  const skills = requireString(body.skills, 'Skills')
+  const sessionLength = requireSessionLength(body.sessionLength)
+  const pricePerSession = optionalPrice(body.pricePerSession)
+
+  // The study program must exist
+  const studyProgramId = Number(body.studyProgramId)
+  if (!Number.isInteger(studyProgramId) || studyProgramId <= 0) {
+    throw new HttpError(400, 'Study program is required')
+  }
+  const program = await prisma.studyProgram.findUnique({
+    where: { id: studyProgramId },
+    select: { id: true },
+  })
+  if (!program) {
+    throw new HttpError(400, 'Study program not found')
+  }
+
+  return { title, course, description, experience, skills, sessionLength, pricePerSession, studyProgramId }
+}
+
+// INS-02, INS-16: loads a post the user wants to change (edit, delete, pause).
+// 404 if the post doesn't exist, 403 if it isn't theirs.
+// allowAdmin = true also lets an admin through (only delete uses it, ADM-07).
+async function findPostForOwner(postId: number, user: { id: number; role: Role }, allowAdmin = false) {
+  const post = await prisma.lecturePost.findUnique({ where: { id: postId } })
+  if (!post) {
+    throw new HttpError(404, 'Post not found')
+  }
+
+  const isOwner = post.ownerId === user.id
+  const isAllowedAdmin = allowAdmin && user.role === 'ADMIN'
+  if (!isOwner && !isAllowedAdmin) {
+    throw new HttpError(403, 'You can only change your own posts')
+  }
+
+  return post
+}
+
+// INS-01: create a post. The owner is always the logged-in user (from the token), never from the body.
+router.post('/', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  // 1. Read and check every field (400 with a clear message if one is wrong)
+  const data = await readPostInput(req.body ?? {})
+
+  // 2. Save it. ownerId comes from the token, so nobody can post in someone else's name
+  const post = await prisma.lecturePost.create({
+    data: { ...data, ownerId: req.user.id },
+  })
+
+  // 3. 201 = "Created", and the new post goes back (with its id, isActive and createdAt)
+  res.status(201).json(post)
+})
+
+// INS-03, INS-04, INS-11: the All posts tab. Every active post except the user's own, newest first,
+// with the owner's name and picture, the program's name, and the owner's average rating.
+// Optional ?programId=5 shows only that program's posts (INS-04); without it, all programs.
+router.get('/', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 1. Build the filter. Always: active posts that aren't mine (paused posts stay hidden, INS-16).
+  const where: Prisma.LecturePostWhereInput = {
+    isActive: true,
+    ownerId: { not: req.user.id },
+  }
+
+  // INS-04: only one study program, if the URL asks for it. Missing or empty = all programs.
+  const programId = optionalId(req.query.programId, 'Study program')
+  if (programId !== undefined) {
+    where.studyProgramId = programId
+  }
+
+  // 2. Load the posts that match
+  const posts = await prisma.lecturePost.findMany({
+    where,
+    orderBy: { createdAt: 'desc' },
+    include: {
+      studyProgram: { select: { name: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+    },
+  })
+
+  // 3. Each owner's average rating and number of ratings, for all cards in ONE query (INS-11).
+  // new Set(...) removes duplicates: an owner with 3 posts is asked about only once.
+  const ownerIds = [...new Set(posts.map((post) => post.ownerId))]
+  const ratings = await getInstructorRatings(ownerIds)
+
+  // 4. Attach each owner's rating to their posts. Not in the Map = no ratings → null ("No ratings yet").
+  const postsWithRating = posts.map((post) => ({
+    ...post,
+    rating: ratings.get(post.ownerId) ?? null,
+  }))
+
+  res.json(postsWithRating)
+})
+
+// INS-02: the logged-in user's own posts, including paused ones (INS-16), newest first.
+// Must stay ABOVE router.get('/:id'), otherwise Express reads "mine" as an id.
+router.get('/mine', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const posts = await prisma.lecturePost.findMany({
+    where: { ownerId: req.user.id },
+    orderBy: { createdAt: 'desc' },
+    include: { studyProgram: { select: { name: true } } },
+  })
+
+  res.json(posts)
+})
+
+// INS-02, INS-05, INS-11: one post, for the detail page and the Edit page.
+// Same shape as one All posts card: the post, its program's name, the owner's public info and
+// the owner's average rating. Any logged-in user can read any post, paused ones too: isActive is
+// in the answer, so the page shows "Paused" and hides Book (booking a paused post is 409, INS-16).
+// Changing a post is checked by findPostForOwner. Must stay BELOW router.get('/mine').
+router.get('/:id', requireAuth, async (req, res) => {
+  const id = parseId(req.params.id)
+
+  // 1. Load the post with its program and its owner (only public fields: never email or passwordHash)
+  const post = await prisma.lecturePost.findUnique({
+    where: { id },
+    include: {
+      studyProgram: { select: { name: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+    },
+  })
+  if (!post) {
+    throw new HttpError(404, 'Post not found')
+  }
+
+  // 2. The owner's rating: the same helper as All posts, given a list with one id
+  const ratings = await getInstructorRatings([post.ownerId])
+
+  // 3. Send the post with its rating. Not in the Map = no ratings → null ("No ratings yet")
+  res.json({ ...post, rating: ratings.get(post.ownerId) ?? null })
+})
+
+// INS-02: edit a post. Only the owner (403 otherwise); same field checks as create.
+// isActive and ownerId can't be changed here: pausing has its own route (INS-16),
+// and the owner never changes.
+router.put('/:id', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. 404 if the post doesn't exist, 403 if it isn't yours
+  await findPostForOwner(id, req.user)
+
+  // 2. Same checks as create (400 with a clear message if a field is wrong)
+  const data = await readPostInput(req.body ?? {})
+
+  // 3. Save the new values and send the updated post back
+  const post = await prisma.lecturePost.update({
+    where: { id },
+    data,
+  })
+
+  res.json(post)
+})
+
+// INS-02, ADM-07: delete a post. The owner can, and so can an admin (allowAdmin = true).
+// Its appointments are deleted with it (onDelete: Cascade in schema.prisma);
+// ratings belong to the instructor, not the post, so they stay.
+router.delete('/:id', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. 404 if the post doesn't exist, 403 if it isn't yours (admins are let through)
+  await findPostForOwner(id, req.user, true)
+
+  // 2. Delete it. 204 = "No Content": it worked, and there's nothing to send back
+  await prisma.lecturePost.delete({ where: { id } })
+  res.status(204).end()
+})
+
+export default router

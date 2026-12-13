@@ -452,6 +452,24 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-12 — `AdminLayout` phone dropdown: value = the section the URL **starts with**, not the
   exact URL. Reason: on `/admin/guides/new` no option matched and the dropdown showed "Users"
   (tested). Works for every future admin sub-page.
+- 2026-12-13 — INS-01–04 (Phase A): the open tab and the program filter live in the URL
+  (`?tab=mine`, `?program=5`; `?program=all` = All programs, because no `program` already means
+  "my own program"), so Refresh and Back keep them. Price: empty or 0 → `null` ("Free"), else a
+  whole number up to 1000 KM (typo guard). Edit (PUT) never changes `ownerId` or `isActive`
+  (pausing gets its own route, INS-16). Admins can delete posts (ADM-07) but not edit them.
+  Deleting a post deletes its appointments (cascade); ratings stay, they belong to the instructor.
+- 2026-12-13 — INS-05: a **paused post stays readable** at `/instructions/:id` for every
+  logged-in user (no 404). The page shows a grey "Paused" note and no Book button. Reason:
+  students who already booked it (pausing keeps appointments, INS-16) can still look at it, and
+  booking is blocked by the server anyway (409 in INS-06).
+- 2026-12-13 — INS-05: `GET /api/posts/:id` answers in the same shape as one All posts card
+  (`PublicPost` on the client). The average rating comes from one helper,
+  `getInstructorRatings(ids)` in `utils/ratings.ts` (a Map instructor id → rating), used by the
+  list and the detail, so the rounding rule lives in one place.
+- 2026-12-13 — INS-05 links: on All posts the **whole card** opens the post (Bootstrap
+  `stretched-link` on the title); on My posts a **View** button instead, because the card already
+  has Edit and Delete and a stretched link would cover them. The detail page's Back link goes to
+  My posts for the owner, All posts for everyone else.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

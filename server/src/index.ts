@@ -9,6 +9,7 @@ import adminRoutes from './routes/admin'
 import guideRoutes from './routes/guides'
 import userRoutes from './routes/users'
 import scholarshipRoutes from './routes/scholarships'
+import postRoutes from './routes/posts'
 
 const app = express()
 
@@ -29,6 +30,7 @@ app.use('/api/admin', adminRoutes)
 app.use('/api/guides', guideRoutes)
 app.use('/api/users', userRoutes)
 app.use('/api/scholarships', scholarshipRoutes)
+app.use('/api/posts', postRoutes)
 
 app.use('/api', notFound)
 app.use(errorHandler)

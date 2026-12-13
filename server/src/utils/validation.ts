@@ -9,7 +9,7 @@ export function requireString(value: unknown, field: string): string {
   return value.trim()
 }
 
-// Reads an optional text field. Empty or missing becomes null (stored as NULL in the database). 
+// Reads an optional text field. Empty or missing becomes null (stored as NULL in the database).
 // Use case: Place of birth field
 export function optionalString(value: unknown): string | null {
   if (typeof value !== 'string' || value.trim() === '') {
@@ -47,7 +47,46 @@ export function parseId(value: unknown): number {
   if (isNaN(id) || id <= 0 || !Number.isInteger(id)) {
     throw new HttpError(400, 'Invalid id')
   }
-  return id 
+  return id
+}
+
+// INS-04: reads an optional id from the query string (e.g. "?programId=5" gives "5").
+// Missing or empty → undefined, which means "don't filter". Anything else must be a valid id (400 otherwise).
+export function optionalId(value: unknown, field: string): number | undefined {
+  if (value === undefined || value === '') {
+    return undefined
+  }
+  const id = Number(value)
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new HttpError(400, `${field} must be a valid id`)
+  }
+  return id
+}
+
+// INS-01: the session lengths a post can have, in minutes
+export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
+
+// INS-01: session length must be one of SESSION_LENGTHS. Throws 400 otherwise.
+// Number() also accepts "60" (text), in case a form sends it as text.
+export function requireSessionLength(value: unknown): number {
+  const minutes = Number(value)
+  if (!SESSION_LENGTHS.includes(minutes)) {
+    throw new HttpError(400, `Session length must be one of: ${SESSION_LENGTHS.join(', ')} minutes`)
+  }
+  return minutes
+}
+
+// INS-01: price per session in KM. Empty, missing or 0 → null, which the app shows as "Free".
+// Otherwise a whole number up to 1000 (a sanity limit against typos like 15000).
+export function optionalPrice(value: unknown): number | null {
+  if (value === undefined || value === null || value === '') {
+    return null
+  }
+  const price = Number(value)
+  if (!Number.isInteger(price) || price < 0 || price > 1000) {
+    throw new HttpError(400, 'Price must be a whole number of KM from 0 to 1000, or empty for free')
+  }
+  return price === 0 ? null : price
 }
 
 // ADM-04: is this a full web address (http:// or https://)? Used for links that open a page.
