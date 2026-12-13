@@ -3,7 +3,9 @@ import prisma from '../prisma'
 import { requireAuth } from '../middleware/auth'
 import { HttpError } from '../middleware/errors'
 import { optionalId, optionalPrice, parseId, requireSessionLength, requireString } from '../utils/validation'
+import { getInstructorRatings } from '../utils/ratings'
 import type { Prisma, Role } from '../generated/prisma/client'
+
 
 const router = Router()
 
@@ -112,25 +114,16 @@ router.get('/', requireAuth, async (req, res) => {
     },
   })
 
-  // 3. Each owner's average rating and number of ratings, for all cards in ONE query.
+  // 3. Each owner's average rating and number of ratings, for all cards in ONE query (INS-11).
   // new Set(...) removes duplicates: an owner with 3 posts is asked about only once.
   const ownerIds = [...new Set(posts.map((post) => post.ownerId))]
-  const ratings = await prisma.rating.groupBy({
-    by: ['instructorId'],
-    where: { instructorId: { in: ownerIds } },
-    _avg: { score: true },
-    _count: { score: true },
-  })
+  const ratings = await getInstructorRatings(ownerIds)
 
-  // 4. Attach each owner's rating to their posts. No ratings → null (shown as "No ratings yet").
-  // The average is rounded to 1 decimal (INS-11), e.g. 4.333 → 4.3.
-  const postsWithRating = posts.map((post) => {
-    const found = ratings.find((r) => r.instructorId === post.ownerId)
-    const rating = found
-      ? { average: Math.round((found._avg.score ?? 0) * 10) / 10, count: found._count.score }
-      : null
-    return { ...post, rating }
-  })
+  // 4. Attach each owner's rating to their posts. Not in the Map = no ratings → null ("No ratings yet").
+  const postsWithRating = posts.map((post) => ({
+    ...post,
+    rating: ratings.get(post.ownerId) ?? null,
+  }))
 
   res.json(postsWithRating)
 })
