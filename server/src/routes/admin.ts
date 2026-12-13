@@ -3,6 +3,7 @@ import prisma from '../prisma'
 import { requireAdmin, requireAuth } from '../middleware/auth'
 import { HttpError } from '../middleware/errors'
 import { parseId } from '../utils/validation'
+import { deleteAvatarFile } from '../utils/avatars'
 
 const router = Router()
 
@@ -61,7 +62,7 @@ router.delete('/users/:id', async (req, res) => {
   // 2. Does this user exist?
   const user = await prisma.user.findUnique({
     where: { id },
-    select: { role: true },
+    select: { role: true, avatarUrl: true},
   })
   if (!user) {
     throw new HttpError(404, 'User not found')
@@ -75,6 +76,10 @@ router.delete('/users/:id', async (req, res) => {
 
   // 4. Delete the user (and, through the cascade, everything that belongs to them)
   await prisma.user.delete({ where: { id } })
+
+  // 5. Delete their profile picture file from server/uploads (the database can't do that).
+  //    After the delete: if it failed, the user still exists and still needs the picture.
+  await deleteAvatarFile(user.avatarUrl)
 
   res.json({ message: 'User deleted' })
 })

@@ -15,6 +15,10 @@ export default function AdminLayout() {
   const location = useLocation()
   const navigate = useNavigate()
 
+  // The section the open page belongs to. "Starts with", so /admin/guides/new still counts as
+  // Student life guides (the NavLink tabs already work like that).
+  const currentSection = SECTIONS.find((section) => location.pathname.startsWith(section.path))
+
   return (
     <div className="container py-5">
       <PageHeader title="Admin" subtitle="Manage users and the content students see." />
@@ -34,7 +38,7 @@ export default function AdminLayout() {
       <select
         className="form-select mb-4 d-md-none"
         aria-label="Admin section"
-        value={location.pathname}
+        value={currentSection?.path ?? ''}
         onChange={(event) => navigate(event.target.value)}
       >
         {SECTIONS.map((section) => (

@@ -248,6 +248,8 @@ AUTH-09/13), `emailMatchesDomain`. Read input from `const body = req.body ?? {}`
 without a body gives 400, not 500. **Passwords never go through `requireString`** (it trims,
 and spaces can be part of a password): check them by hand,
 `typeof password !== 'string' || password === ''` (login, AUTH-09).
+`isWebUrl(text)` (ADM-04) is true only for `http://` / `https://` addresses — use it for every
+link a student will click (`new URL()` + protocol check, so `javascript:alert(1)` is refused).
 
 Call the check functions with their argument: `if (!isValidEmail(email))`. Writing
 `if (!isValidEmail)` tests whether the function *exists* (always true), so the check never
@@ -257,15 +259,16 @@ register until PR #11.
 ## 4. Database (Prisma)
 - `prisma/schema.prisma` describes every table. A **relation** has a real `…Id` column plus a
   `@relation(...)` line on the "belongs to" side, and a list (`Faculty[]`) on the other side.
-  `@unique` on a foreign key makes it one-to-one (Rating ↔ Appointment). Lists on both sides
+  `@unique` on a foreign key makes it one-to-one. `@@unique([studentId, instructorId])` makes a
+  *pair* unique (Rating: one per student per instructor). Lists on both sides
   with no `…Id` make many-to-many (Scholarship ↔ StudyProgram).
 - Queries: `findMany`, `findUnique` (by id / unique field), `findFirst`, `create`, `update`,
   `delete`, `count`. Use `include` to bring related rows, `where` to filter, `orderBy` to sort,
   `select` to pick fields (e.g. never send `passwordHash` to the client).
 - `findUnique` / `findFirst` return `null` when nothing matches — TypeScript makes you handle it.
 - **Deleting rows that others point to:** PostgreSQL refuses unless the relation says what to do.
-  Ours say `onDelete: Cascade` (posts → owner, appointments → post and student, rating →
-  appointment, email tokens → user), so one `prisma.user.delete` also deletes the user's posts,
+  Ours say `onDelete: Cascade` (posts → owner, appointments → post and student, ratings →
+  student and instructor, email tokens → user), so one `prisma.user.delete` also deletes the user's posts,
   all appointments on them (other students' bookings too), their own bookings, the ratings and
   their tokens (ADM-06; tested on a real database).
 - **Search across fields** (ADM-06): every word must match one of the fields —
@@ -356,7 +359,10 @@ share and puts `<Outlet />` where the open child goes:
 </Route>
 ```
 The tabs in `AdminLayout` are `<NavLink to=... className="nav-link">` — NavLink adds `active` by
-itself. Phones get a `<select value={location.pathname} onChange={(e) => navigate(e.target.value)}>`.
+itself, also on pages below the tab (`/admin/guides/new`). Phones get a `<select>` whose value is
+the section the URL **starts with**
+(`SECTIONS.find((section) => location.pathname.startsWith(section.path))`) — with the exact
+`location.pathname`, a sub-page matched no option and the dropdown showed "Users".
 
 ### Recipe: an admin page in the admin panel (ADM-03–05)
 1. Write the page in `src/pages/admin/` (e.g. `AdminDormitoriesPage.tsx`). It's shown **inside**
@@ -368,6 +374,65 @@ itself. Phones get a `<select value={location.pathname} onChange={(e) => navigat
 3. The server routes need `requireAuth, requireAdmin` (see the admin recipe in section 3).
 4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
    first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
+
+### Recipe: admin CRUD for a module (ADM-03, ADM-05 — copy ADM-04 student life guides)
+Files to copy from: `server/src/routes/guides.ts`, `client/src/pages/admin/AdminGuidesPage.tsx`,
+`client/src/pages/admin/AdminGuideFormPage.tsx`.
+
+**Server** — in the module's own file (`routes/dormitories.ts`), next to the students' GETs:
+```ts
+// One check for create and edit; returns ONLY the fields an admin may set
+function readDormInput(body: Record<string, unknown>) {
+  const name = requireString(body.name, 'Name')
+  const applicationUrl = requireString(body.applicationUrl, 'Application link')
+  if (!isWebUrl(applicationUrl)) throw new HttpError(400, 'Application link must start with http:// or https://')
+  // ... every field the form sends
+  return { name, applicationUrl /* , ... */ }
+}
+
+router.post('/', requireAuth, requireAdmin, async (req, res) => {          // 201 + the new row
+  const data = readDormInput(req.body ?? {})
+  res.status(201).json(await prisma.dormitory.create({ data }))
+})
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {        // 200 + the updated row
+  const id = parseId(req.params.id)                                        // 400
+  const existing = await prisma.dormitory.findUnique({ where: { id }, select: { id: true } })
+  if (!existing) throw new HttpError(404, 'Dormitory not found')           // 404 before the body
+  const data = readDormInput(req.body ?? {})                               // 400
+  res.json(await prisma.dormitory.update({ where: { id }, data }))
+})
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { message }
+  // parseId → findUnique → 404 → prisma.dormitory.delete → res.json({ message: 'Dormitory deleted' })
+})
+```
+- Guards **per route** (never `router.use(requireAuth, requireAdmin)` here — students use the GETs).
+- `findUnique` first: Prisma's `update`/`delete` **throw** on a missing row, which would be a 500.
+- PUT gets **all** fields again (the form sends everything), so it reuses the same check.
+- Fixed lists (categories) need the same list on the server. Numbers can arrive as text or as
+  numbers — convert and check them: `pricePerMonth` whole KM ≥ 0 (`Number.isInteger`, NFR-02),
+  `latitude`/`longitude` real numbers (`Number.isFinite`).
+
+**Client**
+1. `AdminDormitoriesPage.tsx` (the tab): load the list once (`useEffect` + `api.get`), cards in
+   `row g-3`, **View / Edit / Delete**, a **New** button (`btn btn-primary`, the one filled
+   button). Delete = "Are you sure?" in the card with `confirmingId`; remove the card with
+   `setX((previous) => previous.filter(...))`; show a failed delete's error **inside the card**
+   (at the top it's off-screen when the admin has scrolled down). Filters on data that is already
+   loaded: `.filter(...)` during render, the choice in the URL (`?category=`, `replace: true`).
+2. `AdminDormitoryFormPage.tsx`: one form for both. `const { id } = useParams()`,
+   `const isEdit = id !== undefined`; edit loads the row first and copies **only** the editable
+   fields into the form state. Submit: `isEdit ? api.put(...) : api.post(...)`, then
+   `navigate('/admin/dormitories', { replace: true, state: { savedTitle: saved.name } })` —
+   `replace` so Back doesn't reopen the form; the list shows "… was saved" from
+   `useLocation().state` (type it like `LocationState` in CheckEmailPage).
+3. `App.tsx`, inside the `/admin` route:
+   ```tsx
+   <Route path="dormitories" element={<AdminDormitoriesPage />} />
+   <Route path="dormitories/new" element={<AdminDormitoryFormPage />} />
+   <Route path="dormitories/:id/edit" element={<AdminDormitoryFormPage />} />
+   ```
+   (a fixed word like `new` wins over `:id`; the parent's `ProtectedRoute adminOnly` protects all).
+4. Add the new client routes to `docs/requirements.md` §10 and the type to `types.ts` if needed.
 
 ### Reloading data when the URL changes (search, Show all)
 When a page's data depends on something in the URL (`?search=` on admin users, `?all=true` on
