@@ -406,7 +406,7 @@ _Keep this short. Update it when merging._
 **Not done yet:** ADM-03 (dormitories — Husein's module), ADM-05 (scholarships — Ahmed's module;
 **on hold** until the professor answers whether scholarships may come from an RSS feed). Who
 builds ADM-03/05/07 is still to agree in the team. Also open: ADM-07–08, DORM-*, INS-* (code),
-SCH-05–07 and SCH-07 (Should), NFR-06 (seed: 3 students, dorms, posts, ratings), NFR-07 (README).
+SCH-05 and SCH-07 (Should), NFR-06 (seed: 3 students, dorms, posts, ratings), NFR-07 (README).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
