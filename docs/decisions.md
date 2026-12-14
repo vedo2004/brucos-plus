@@ -528,6 +528,10 @@ decision written here won't be "forgotten" in a teammate's session.
   what showed it. And a route line in `App.tsx` was overwritten instead of a new line added below it
   (`/admin/guides/new` broke; `npm run build` can't notice a missing route). Checklist added to
   `docs/team-workflow.md` → "Before you click Merge".
+- 2026-12-14 — Seed covers all current bachelor programmes of IUS, SSST and IBU (names from
+  the official websites, Dec 2026); one location constant per campus. Existing programme
+  names are unchanged because the scholarship and demo seed look them up by name. SSST lists
+  programmes without faculties, so its faculty grouping is ours. UNSA still has 3 faculties.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
