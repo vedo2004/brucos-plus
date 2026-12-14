@@ -470,6 +470,11 @@ decision written here won't be "forgotten" in a teammate's session.
   `stretched-link` on the title); on My posts a **View** button instead, because the card already
   has Edit and Delete and a stretched link would cover them. The detail page's Back link goes to
   My posts for the owner, All posts for everyone else.
+- 2026-12-14 — INS-11 stars: the instructor's average is also shown as 5 stars, filled
+  **exactly** to the average (4.3 = 4 full stars + the fifth 30% filled), not rounded to half
+  stars. Drawn with the plain ★ character and a little CSS (a grey star with a gold copy on top,
+  cut to the right width), so no icon package is needed and INS-10 can reuse it for picking a
+  score. With no ratings, only "No ratings yet" is shown, without empty stars.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
