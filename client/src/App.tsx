@@ -21,6 +21,7 @@ import AdminLayout from './pages/admin/AdminLayout'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminGuidesPage from './pages/admin/AdminGuidesPage'
 import AdminGuideFormPage from './pages/admin/AdminGuideFormPage'
+import AdminDormitoriesPage from './pages/admin/AdminDormitoriesPage'
 import EmptyState from './components/EmptyState'
 import NewPostPage from './pages/instructions/NewPostPage'
 import InstructionsPage from './pages/instructions/InstructionsPage'
@@ -73,7 +74,7 @@ export default function App() {
           <Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
             <Route index element={<Navigate to="/admin/users" replace />} />
             <Route path="users" element={<AdminUsersPage />} />
-            <Route path="dormitories" element={<EmptyState text="Not built yet (ADM-03)" />} />
+            <Route path="dormitories" element={<AdminDormitoriesPage />} />
             <Route path="guides" element={<AdminGuidesPage />} />
             <Route path="guides/new" element={<AdminGuideFormPage />} />
             <Route path="guides/:id/edit" element={<AdminGuideFormPage />} />
