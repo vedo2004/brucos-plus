@@ -466,6 +466,7 @@ _Keep this short. Update it when merging._
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
   page in a new tab). Seed: 6 dorms with coordinates and photos in `client/public/images/dorms/`.
   No distance or maps yet.
+<<<<<<< HEAD
 - ADM-06 fix (PR #41): in the Users tab a failed delete shows its error **inside the card** that
   asked (like guides); `askToDelete(id)` opens/closes the question and clears an old error.
 - ADM-03 dormitories admin (Vedad, PRs #42 + #43): `POST /api/dormitories`, `PUT`/`DELETE
@@ -481,6 +482,12 @@ _Keep this short. Update it when merging._
 - NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
   students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). Husein's branch
   `DORM-06-distance` (not merged yet) adds every bachelor programme of IUS, SSST and IBU.
+=======
+- DORM-06: `distanceKm` on both dorm endpoints, calculated on the server with
+  `haversineKm` (`utils/distance.ts`) from the user's faculty (user → study program →
+  faculty, `getUserFaculty` in `routes/dormitories.ts`). Shown on cards and detail page.
+  Seed: campus constants with checked coordinates; all bachelor programmes of IUS, SSST, IBU.
+>>>>>>> 447821e (added description in CLAUDE.md)
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed). Who builds ADM-05 and ADM-07 is still to agree in
