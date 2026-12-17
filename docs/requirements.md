@@ -164,7 +164,7 @@ Average rating = average score of all ratings whose `instructorId` is that user.
 | Instructions | `/instructions`, `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
 | Appointments | `/appointments` (tabs: My appointments, Requests received, History) |
 | Profile | `/profile`, `/welcome/photo` |
-| Admin | `/admin`, `/admin/dormitories`, `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/users` |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/users` |
 
 ### Endpoints (all under `/api`)
 | Method | Path | Access | Purpose |

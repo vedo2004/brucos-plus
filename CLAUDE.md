@@ -75,7 +75,8 @@ client/                      React app, dev server http://localhost:5173
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser
+                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser,
+                             Dormitory (one row of the table, used by DORM-01/02 and ADM-03)
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
                              PublicPost (card and detail), PostInput (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
@@ -100,6 +101,9 @@ client/                      React app, dev server http://localhost:5173
                              and faculty; used by the post form and the All posts filter)
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
+                             DormitoriesPage (DORM-01: cards with photo, address,
+                             "from … KM / month"), DormitoryDetailPage (DORM-02/04: rooms and
+                             amenities as lists, Apply opens the official page in a new tab),
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
                              ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
@@ -115,7 +119,14 @@ client/                      React app, dev server http://localhost:5173
                              /admin/guides/new work too; <Outlet /> for the open tab;
                              /admin → /admin/users),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
-                             Delete with "Are you sure?" in the card),
+                             Delete with "Are you sure?" and its error in the card),
+                             AdminDormitoriesPage (ADM-03: dorm cards with photo, New
+                             dormitory, View / Edit / Delete with the question and its error
+                             in the card, "… was saved" from navigate state),
+                             AdminDormitoryFormPage (ADM-03: one form for
+                             /admin/dormitories/new and /admin/dormitories/:id/edit, photo
+                             preview, "Check on Google Maps" link, a pasted coordinate pair
+                             fills both fields),
                              AdminGuidesPage (ADM-04: guide cards sorted by category,
                              filter ?category=, New guide, View / Edit / Delete with the
                              question and its error in the card, "… was saved" from navigate
@@ -147,7 +158,8 @@ server/                      Express API, http://localhost:3000
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
                              "Brucoš"), 10 student guides (logos in client/public/images/guides/),
-                             5 demo scholarships (programs linked by university domain + name)
+                             5 demo scholarships (programs linked by university domain + name),
+                             6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
                              SEED_DEMO_PASSWORD), 6 posts (1 paused), 5 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
@@ -171,7 +183,9 @@ server/                      Express API, http://localhost:3000
                              isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02),
                              parseId (route :id → number or 400), isWebUrl (ADM-04: only
                              http:// or https://, so no javascript: links); INS: optionalId
-                             (?programId=), SESSION_LENGTHS, requireSessionLength, optionalPrice
+                             (?programId=), SESSION_LENGTHS, requireSessionLength, optionalPrice;
+                             requireNumber (ADM-03: 154 or "154"; empty/missing → 400 "… is
+                             required", because Number('') would be 0)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
   src/utils/avatars.ts       pictureExtension(buffer) → 'png' | 'jpg' | null (checks the first
@@ -193,6 +207,10 @@ server/                      Express API, http://localhost:3000
                              POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per
                              route); readGuideInput checks the six fields for POST and PUT;
                              GUIDE_CATEGORIES (same list as client/src/types.ts)
+  src/routes/dormitories.ts  GET /api/dormitories (by name), GET /api/dormitories/:id
+                             (requireAuth; DORM-01/02, Husein); ADM-03 at the bottom of the file:
+                             POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per route);
+                             readDormInput checks the 12 fields for POST and PUT
   src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
                              last), GET /api/scholarships/:id (requireAuth)
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
@@ -298,6 +316,14 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   Deleting a user deletes their posts, appointments (also others' bookings on their posts),
   ratings and email tokens (`onDelete: Cascade`), then their picture file
   (`deleteAvatarFile`, after the database delete).
+- Dormitories (ADM-03): all 12 fields required. `pricePerMonth` = the **cheapest** room, whole KM
+  0–2000 (0 is allowed, NFR-02), shown as "from … KM / month". Latitude 42.5–45.3 and longitude
+  15.7–19.7 (roughly Bosnia and Herzegovina; also catches the two swapped — Sarajevo is 43.8,
+  18.4). Photo is a path under `/images/` (files in `client/public/images/dorms/`) or an http(s)
+  address; application link must be http(s) (`isWebUrl`). Numbers may arrive as text: read them with
+  `requireNumber`, never plain `Number()` (`Number('')` is 0). Nothing in the schema points to
+  `Dormitory`, so deleting one deletes nothing else; its photo file stays. Husein's maps
+  (DORM-03/06/07) read `latitude`/`longitude` from this table, so admin edits show up there.
 - Guides (ADM-04): category must be exactly one of the 5 tabs (`GUIDE_CATEGORIES` exists in
   `client/src/types.ts` **and** `server/src/routes/guides.ts` — change both). `content` is plain
   text: sections separated by one empty line, first line = heading, `- ` lines = list; the server
@@ -343,7 +369,8 @@ npm run typecheck           # tsc, no output = OK
 npm install
 npm run dev                 # http://localhost:5173
 npm run build               # type check + production build
-npm run lint                # oxlint (1 known harmless warning in AuthContext.tsx)
+npm run lint                # oxlint: 2 known warnings — AuthContext.tsx (accepted) and
+                            # AllPostsList.tsx set-state-in-effect (INS, not fixed yet)
 
 # useful (server/)
 npx prisma studio           # browse the database at http://localhost:5555
@@ -439,20 +466,34 @@ _Keep this short. Update it when merging._
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
   page in a new tab). Seed: 6 dorms with coordinates and photos in `client/public/images/dorms/`.
   No distance or maps yet.
+- ADM-06 fix (PR #41): in the Users tab a failed delete shows its error **inside the card** that
+  asked (like guides); `askToDelete(id)` opens/closes the question and clears an old error.
+- ADM-03 dormitories admin (Vedad, PRs #42 + #43): `POST /api/dormitories`, `PUT`/`DELETE
+  /api/dormitories/:id` (admin only, per route, at the bottom of `routes/dormitories.ts`),
+  `readDormInput` + new `requireNumber` helper. Admin tab **Dormitories** (cards with photo, View /
+  Edit / Delete, New dormitory) and one New/Edit form at `/admin/dormitories/new` and
+  `/admin/dormitories/:id/edit`. PR #43 also brought back `/admin/guides/new` (overwritten by
+  mistake in #42). No schema change.
+- Server dependency (commit `46caf41`, pushed straight to `main`): `"overrides": { "effect":
+  "^3.22.6" }` in `server/package.json` — patched `effect` inside the Prisma CLI. Run
+  `cd server && npm install` after pulling. `npm audit` still shows 3 high warnings, all inside the
+  Prisma CLI and not reachable from the app (decisions.md, 17 Dec). Don't run `npm audit fix --force`.
+- NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
+  students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). Husein's branch
+  `DORM-06-distance` (not merged yet) adds every bachelor programme of IUS, SSST and IBU.
 
-**Not done yet:** ADM-03 (dormitories — Husein's module), ADM-05 (scholarships — Ahmed's module;
-**on hold** until the professor answers whether scholarships may come from an RSS feed). Who
-builds ADM-03/05/07 is still to agree in the team. Also open: ADM-07–08, DORM-03, DORM-05–08
-(maps, search/filter, distance, sort), INS-06–17 (code: appointments, ratings, pause, search),
-SCH-05 and SCH-07 (Should), NFR-06 (seed: 3 students, posts, ratings), NFR-07 (README).
+**Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
+whether scholarships may come from an RSS feed). Who builds ADM-05 and ADM-07 is still to agree in
+the team. Also open: ADM-07 (Should: the server already lets admins delete any post — only an admin
+page is missing), ADM-08, DORM-03, DORM-05–08 (maps, search/filter, distance, sort; Husein is on
+`DORM-06-distance`), INS-06–17 (code: appointments, ratings, pause, search), SCH-05 and SCH-07
+(Should), NFR-07 (README: still says demo students come later; add them and the map credit).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
 their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`);
-the "… was saved" message in the guides tab stays after a page refresh (the browser keeps
-navigate state).
-Small open item: in the **Users** tab (ADM-06) a failed delete shows its error at the top of the
-page, off-screen when the admin has scrolled down — show it inside the card, like the guides tab.
+the "… was saved" message in the guides and dormitories tabs stays after a page refresh (the
+browser keeps navigate state).
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -460,9 +501,9 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** all auth requirements are done. ADM-03 / ADM-05: copy ADM-04 (routes with
-`requireAuth, requireAdmin` in the module file, a list tab, one New/Edit form) — recipe in
-`docs/how-it-works.md`. Husein's map on guides ("Where to go"): locations go in the **database**
-(probably their own table, one guide → many places) with `onDelete: Cascade` to the guide;
-then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
+**Next:** feature freeze **18 Dec**. All auth requirements and ADM-01–04/06 are done. ADM-05 (once
+the professor answers): copy ADM-03 — it has numbers and a fuller form than guides; recipe in
+`docs/how-it-works.md`. After the freeze: NFR-07 README. Husein's map on guides ("Where to go"):
+locations go in the **database** (probably their own table, one guide → many places) with
+`onDelete: Cascade` to the guide; then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
 (e.g. post owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).

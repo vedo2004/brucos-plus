@@ -90,5 +90,7 @@ cd ../client && npm install
 | Page shows only the background, no navbar | A React component crashed: open the browser console (Chrome on Mac ⌥⌘J) and read the red error |
 | Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |
 | `Cannot find module 'multer'` (server won't start after a pull) | `cd server && npm install` (multer came with AUTH-04) |
+| `npm install` in `server/` says "3 high severity vulnerabilities" | Known and accepted: all inside the Prisma CLI, not reachable from the app (decisions.md, 17 Dec). **Don't** run `npm audit fix --force` — it installs Prisma 7, which breaks the project |
+| `npm run lint` (client) shows 2 warnings | Known: `AuthContext.tsx` (accepted) and `AllPostsList.tsx` (set-state-in-effect, not fixed yet). New warnings beyond these two are yours |
 | Login answers 500, server terminal says column `lastLoginAt` does not exist | You pulled a migration but didn't apply it: `cd server && npx prisma migrate dev` |
 | Picture upload answers 500 with `ENOENT … uploads` | The `server/uploads/` folder is missing (it comes with `.gitkeep` from git): pull again, or `mkdir server/uploads` |
