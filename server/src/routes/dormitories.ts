@@ -102,4 +102,51 @@ router.post('/', requireAuth, requireAdmin, async (req, res) => {
     res.status(201).json(dorm)
 })
 
+
+// ADM-03: edit a dormitory (admins only). The form sends all twelve fields again.
+router.put('/:id', requireAuth, requireAdmin, async (req, res) => {
+    // 1. Which dormitory? A bad id answers 400
+    const id = parseId(req.params.id)
+
+    // 2. Does it exist? (it may have been deleted in another tab)
+    const existing = await prisma.dormitory.findUnique({
+        where: { id },
+        select: { id: true },
+    })
+    if (!existing) {
+        throw new HttpError(404, 'Dormitory not found')
+    }
+
+    // 3. Same checks as create
+    const data = readDormInput(req.body ?? {})
+
+    // 4. Save the changes and send the updated dormitory back
+    const dorm = await prisma.dormitory.update({
+        where: { id },
+        data,
+    })
+    res.json(dorm)
+})
+
+// ADM-03: delete a dormitory (admins only)
+router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
+    // 1. Which dormitory? A bad id answers 400
+    const id = parseId(req.params.id)
+
+    // 2. Does it exist?
+    const dorm = await prisma.dormitory.findUnique({
+        where: { id },
+        select: { id: true },
+    })
+    if (!dorm) {
+        throw new HttpError(404, 'Dormitory not found')
+    }
+
+    // 3. Delete it. No other table points to Dormitory, so nothing else is deleted with it.
+    //    Its photo stays in client/public/images/dorms/ (seed photos, maybe used by other dorms).
+    await prisma.dormitory.delete({ where: { id } })
+
+    res.json({ message: 'Dormitory deleted' })
+})
+
 export default router
