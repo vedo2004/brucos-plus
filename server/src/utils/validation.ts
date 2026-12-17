@@ -100,3 +100,21 @@ export function isWebUrl(value: string): boolean {
     return false
   }
 }
+
+
+// ADM-03: reads a required number (a price, a coordinate). A form can send it as a number (154)
+// or as text ("154"), so both are accepted. Number() alone isn't enough: Number('') and
+// Number(null) are 0, so an empty price would quietly become 0 KM.
+export function requireNumber(value: unknown, field: string): number {
+  if (typeof value !== 'number' && typeof value !== 'string') {
+    throw new HttpError(400, `${field} is required`)
+  }
+  if (typeof value === 'string' && value.trim() === '') {
+    throw new HttpError(400, `${field} is required`)
+  }
+  const number = Number(value)
+  if (!Number.isFinite(number)) {
+    throw new HttpError(400, `${field} must be a number`)
+  }
+  return number
+}
