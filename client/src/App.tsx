@@ -76,8 +76,10 @@ export default function App() {
             <Route index element={<Navigate to="/admin/users" replace />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="dormitories" element={<AdminDormitoriesPage />} />
-            <Route path="guides" element={<AdminGuidesPage />} />
             <Route path="dormitories/new" element={<AdminDormitoryFormPage />} />
+            <Route path="guides" element={<AdminGuidesPage />} />
+            <Route path="guides/new" element={<AdminGuideFormPage />} />
+            <Route path="dormitories/:id/edit" element={<AdminDormitoryFormPage />} />
             <Route path="guides/:id/edit" element={<AdminGuideFormPage />} />
             <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
           </Route>
