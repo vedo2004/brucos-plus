@@ -22,6 +22,7 @@ import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminGuidesPage from './pages/admin/AdminGuidesPage'
 import AdminGuideFormPage from './pages/admin/AdminGuideFormPage'
 import AdminDormitoriesPage from './pages/admin/AdminDormitoriesPage'
+import AdminDormitoryFormPage from './pages/admin/AdminDormitoryFormPage'
 import EmptyState from './components/EmptyState'
 import NewPostPage from './pages/instructions/NewPostPage'
 import InstructionsPage from './pages/instructions/InstructionsPage'
@@ -76,7 +77,7 @@ export default function App() {
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="dormitories" element={<AdminDormitoriesPage />} />
             <Route path="guides" element={<AdminGuidesPage />} />
-            <Route path="guides/new" element={<AdminGuideFormPage />} />
+            <Route path="dormitories/new" element={<AdminDormitoryFormPage />} />
             <Route path="guides/:id/edit" element={<AdminGuideFormPage />} />
             <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
           </Route>
