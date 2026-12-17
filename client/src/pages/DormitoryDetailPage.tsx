@@ -75,6 +75,9 @@ export default function DormitoryDetailPage() {
               <p className="text-body-secondary mb-1">Address</p>
               <p className="mb-3">{dorm.address}</p>
 
+              <p className="text-body-secondary mb-1">Distance</p>
+              <p className="mb-3">{dorm.distanceKm} km from your faculty</p>
+              
               <p className="text-body-secondary mb-1">Contact</p>
               <p className="mb-0">{dorm.contact}</p>
             </div>
