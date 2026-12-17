@@ -1,8 +1,9 @@
-import { useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useEffect, useState, type ChangeEvent, type ClipboardEvent, type FormEvent } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api'
 import type { Dormitory } from '../../types'
 import ErrorMessage from '../../components/ErrorMessage'
+import Loading from '../../components/Loading'
 
 // ADM-03: the fields an admin fills in (everything of a dormitory except id and createdAt).
 // All text, because that's what inputs give us; the server turns price and coordinates into numbers.
@@ -36,14 +37,43 @@ const emptyForm: DormForm = {
   applicationUrl: '',
 }
 
-// ADM-03: the form for a new dormitory (/admin/dormitories/new).
-// Shown inside AdminLayout, which has the container and the page header.
+// ADM-03: one form for both "New dormitory" (/admin/dormitories/new) and "Edit dormitory"
+// (/admin/dormitories/7/edit). Shown inside AdminLayout, which has the container and the page header.
 export default function AdminDormitoryFormPage() {
+  const { id } = useParams() // only the edit route has :id
+  const isEdit = id !== undefined
   const navigate = useNavigate()
 
   const [form, setForm] = useState<DormForm>(emptyForm)
+  const [loading, setLoading] = useState(isEdit) // only editing has to load the dorm first
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  // Edit: fill the form with the dorm as it is now. Numbers become text, because inputs hold text.
+  useEffect(() => {
+    if (!isEdit) return
+    api
+      .get<Dormitory>(`/dormitories/${id}`)
+      .then((dorm) =>
+        setForm({
+          name: dorm.name,
+          shortDescription: dorm.shortDescription,
+          description: dorm.description,
+          pricePerMonth: String(dorm.pricePerMonth),
+          address: dorm.address,
+          latitude: String(dorm.latitude),
+          longitude: String(dorm.longitude),
+          roomTypes: dorm.roomTypes,
+          amenities: dorm.amenities,
+          contact: dorm.contact,
+          imageUrl: dorm.imageUrl,
+          applicationUrl: dorm.applicationUrl,
+        }),
+      )
+      .catch((err: Error) => setLoadError(err.message))
+      .finally(() => setLoading(false))
+  }, [id, isEdit])
 
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = event.target
@@ -65,8 +95,10 @@ export default function AdminDormitoryFormPage() {
     setError(null)
     setSubmitting(true)
     try {
-      // The server checks every field again (NFR-02)
-      const saved = await api.post<Dormitory>('/dormitories', form)
+      // Same fields for both; the server checks them again (NFR-02)
+      const saved = isEdit
+        ? await api.put<Dormitory>(`/dormitories/${id}`, form)
+        : await api.post<Dormitory>('/dormitories', form)
       // Back to the list with "… was saved". replace: the form's history entry is swapped for
       // the list, so the browser's Back button doesn't open the form again.
       navigate('/admin/dormitories', { replace: true, state: { savedName: saved.name } })
@@ -81,6 +113,18 @@ export default function AdminDormitoryFormPage() {
   const mapsUrl =
     form.latitude && form.longitude ? `https://www.google.com/maps?q=${form.latitude},${form.longitude}` : null
 
+      if (loading) return <Loading />
+
+  // Edit of a dorm that doesn't exist (or can't be loaded): no form, just the reason
+  if (loadError) {
+    return (
+      <>
+        <ErrorMessage message={loadError} />
+        <Link to="/admin/dormitories">← Back to dormitories</Link>
+      </>
+    )
+  }
+  
   return (
     <div className="row justify-content-center">
       <div className="col-lg-8">
@@ -90,7 +134,7 @@ export default function AdminDormitoryFormPage() {
 
         <div className="card">
           <div className="card-body p-4">
-            <h2 className="h4 mb-4">New dormitory</h2>
+            <h2 className="h4 mb-4">{isEdit ? 'Edit dormitory' : 'New dormitory'}</h2>
 
             <form onSubmit={handleSubmit}>
               <div className="mb-3">
@@ -199,7 +243,7 @@ export default function AdminDormitoryFormPage() {
 
               <div className="d-flex flex-wrap gap-2">
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
-                  {submitting ? 'Saving…' : 'Create dormitory'}
+                  {submitting ? 'Saving…' : isEdit ? 'Save changes' : 'Create dormitory'}
                 </button>
                 <Link to="/admin/dormitories" className="btn btn-outline-primary">
                   Cancel
