@@ -31,6 +31,19 @@ Run git commands from the **repo root** (`brucos-plus`): paths like `server/src/
 relative to the folder you're in. Before `git add .`, run `git status` and check that only
 this feature's files are listed.
 
+## Before you click Merge
+1. **Everything is pushed.** On your laptop, `git status` must say *"Your branch is up to date with
+   'origin/<branch>'"*. *"ahead of … by 2 commits"* = push first. On GitHub, the PR's **Commits**
+   tab ends with your latest commit. (PR #42 was merged without its last two commits; they needed
+   a second PR.)
+2. **A teammate clicked through it** and merges it — not the author.
+3. After the merge, `git branch -d <branch>` is your check: if it says *"not fully merged"*, some
+   commit didn't reach `main`. Don't force it with `-D`; push the branch and open a new PR.
+
+**Every change goes through a branch and a PR**, even a one-line fix in `package.json`. A commit
+made on `main` and pushed skips the review (it happened with `46caf41`). If you notice it before
+pushing, the fix is in "Two common Git fixes" below.
+
 ## When a PR has conflicts
 "This branch has conflicts that must be resolved" = a teammate merged something into `main`
 after your last pull that changes the **same lines** (often the imports or routes in
@@ -62,6 +75,14 @@ uncommitted changes aren't tied to a branch, they move with you:
 git pull                              # fresh main; your changes stay
 git checkout -b <ID-what-it-is>       # new branch, your changes come along
 git status                            # On branch <ID-...>, your files listed
+```
+
+**Committed on `main` by mistake, not pushed yet?** Move the commit to a new branch and put `main`
+back where GitHub has it:
+```bash
+git branch <ID-what-it-is>            # a new branch that keeps your commit
+git reset --hard origin/main          # main = GitHub's main again (your commit is safe on the branch)
+git checkout <ID-what-it-is>          # continue there, then push and open a PR
 ```
 
 **Last commit has a mistake and isn't pushed yet?** Fix the file, then replace the commit

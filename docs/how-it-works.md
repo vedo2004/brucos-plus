@@ -250,6 +250,9 @@ and spaces can be part of a password): check them by hand,
 `typeof password !== 'string' || password === ''` (login, AUTH-09).
 `isWebUrl(text)` (ADM-04) is true only for `http://` / `https://` addresses — use it for every
 link a student will click (`new URL()` + protocol check, so `javascript:alert(1)` is refused).
+`requireNumber(value, 'Field name')` (ADM-03) reads a required number sent as `154` or `"154"`:
+missing, `null` or empty → 400 "… is required", `"abc"` → 400 "… must be a number". It only checks
+"is this a number"; whole numbers and ranges are checked where it's used.
 
 Call the check functions with their argument: `if (!isValidEmail(email))`. Writing
 `if (!isValidEmail)` tests whether the function *exists* (always true), so the check never
@@ -375,19 +378,26 @@ the section the URL **starts with**
 4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
    first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
 
-### Recipe: admin CRUD for a module (ADM-03, ADM-05 — copy ADM-04 student life guides)
-Files to copy from: `server/src/routes/guides.ts`, `client/src/pages/admin/AdminGuidesPage.tsx`,
+### Recipe: admin CRUD for a module (ADM-05 next — copy ADM-03 dormitories or ADM-04 guides)
+Two finished examples. **ADM-03** is the closer one when the module has numbers or many fields:
+`server/src/routes/dormitories.ts` (bottom of the file), `client/src/pages/admin/AdminDormitoriesPage.tsx`,
+`client/src/pages/admin/AdminDormitoryFormPage.tsx`. **ADM-04** (text only, plus a category filter):
+`server/src/routes/guides.ts`, `client/src/pages/admin/AdminGuidesPage.tsx`,
 `client/src/pages/admin/AdminGuideFormPage.tsx`.
 
-**Server** — in the module's own file (`routes/dormitories.ts`), next to the students' GETs:
+**Server** — in the module's own file, next to the students' GETs. If a teammate owns that file,
+add your code **at the bottom** (below their routes) so you don't edit the same lines. Shortened
+from `routes/dormitories.ts`:
 ```ts
 // One check for create and edit; returns ONLY the fields an admin may set
 function readDormInput(body: Record<string, unknown>) {
   const name = requireString(body.name, 'Name')
   const applicationUrl = requireString(body.applicationUrl, 'Application link')
   if (!isWebUrl(applicationUrl)) throw new HttpError(400, 'Application link must start with http:// or https://')
+  const pricePerMonth = requireNumber(body.pricePerMonth, 'Price per month')     // "154" or 154
+  if (!Number.isInteger(pricePerMonth) || pricePerMonth < 0) throw new HttpError(400, 'Price … whole KM')
   // ... every field the form sends
-  return { name, applicationUrl /* , ... */ }
+  return { name, applicationUrl, pricePerMonth /* , ... */ }
 }
 
 router.post('/', requireAuth, requireAdmin, async (req, res) => {          // 201 + the new row
@@ -408,9 +418,11 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
 - Guards **per route** (never `router.use(requireAuth, requireAdmin)` here — students use the GETs).
 - `findUnique` first: Prisma's `update`/`delete` **throw** on a missing row, which would be a 500.
 - PUT gets **all** fields again (the form sends everything), so it reuses the same check.
-- Fixed lists (categories) need the same list on the server. Numbers can arrive as text or as
-  numbers — convert and check them: `pricePerMonth` whole KM ≥ 0 (`Number.isInteger`, NFR-02),
-  `latitude`/`longitude` real numbers (`Number.isFinite`).
+- Fixed lists (categories) need the same list on the server. **Numbers** can arrive as text or as
+  numbers: read them with `requireNumber(body.x, 'Field')` (never plain `Number()` — `Number('')`
+  is 0, so an empty price would be saved as 0 KM), then check the field's own rule, e.g.
+  `Number.isInteger(price) && price >= 0` (NFR-02). ADM-03 also puts coordinates in a box around
+  BiH, which catches latitude and longitude swapped.
 
 **Client**
 1. `AdminDormitoriesPage.tsx` (the tab): load the list once (`useEffect` + `api.get`), cards in
@@ -421,11 +433,14 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
    loaded: `.filter(...)` during render, the choice in the URL (`?category=`, `replace: true`).
 2. `AdminDormitoryFormPage.tsx`: one form for both. `const { id } = useParams()`,
    `const isEdit = id !== undefined`; edit loads the row first and copies **only** the editable
-   fields into the form state. Submit: `isEdit ? api.put(...) : api.post(...)`, then
+   fields into the form state. The form state is **all text** (inputs hold text): numbers from the
+   database go in with `String(dorm.pricePerMonth)`, and the server's `requireNumber` converts them
+   back. Submit: `isEdit ? api.put(...) : api.post(...)`, then
    `navigate('/admin/dormitories', { replace: true, state: { savedTitle: saved.name } })` —
    `replace` so Back doesn't reopen the form; the list shows "… was saved" from
    `useLocation().state` (type it like `LocationState` in CheckEmailPage).
-3. `App.tsx`, inside the `/admin` route:
+3. `App.tsx`, inside the `/admin` route — **add** new lines, don't type over an existing one (a
+   replaced `guides/new` line once broke New guide, and `npm run build` can't notice a missing route):
    ```tsx
    <Route path="dormitories" element={<AdminDormitoriesPage />} />
    <Route path="dormitories/new" element={<AdminDormitoryFormPage />} />
@@ -433,6 +448,22 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
    ```
    (a fixed word like `new` wins over `:id`; the parent's `ProtectedRoute adminOnly` protects all).
 4. Add the new client routes to `docs/requirements.md` §10 and the type to `types.ts` if needed.
+
+### Number inputs and pasting (ADM-03 form)
+`<input type="number">` still gives **text** (`event.target.value` is `"185"`), and it quietly
+drops characters it doesn't accept: pasting Google Maps' `43.85636, 18.41309` gave
+`43.856361841309`. When people paste a known format, catch the paste and handle it yourself:
+```tsx
+function handleCoordinatesPaste(event: ClipboardEvent<HTMLInputElement>) {
+  const parts = event.clipboardData.getData('text').split(',')
+  if (parts.length !== 2) return            // one number: the browser pastes normally
+  event.preventDefault()                    // stop the browser's own paste
+  setForm((previous) => ({ ...previous, latitude: parts[0].trim(), longitude: parts[1].trim() }))
+}
+// <input type="number" step="any" ... onPaste={handleCoordinatesPaste} />
+```
+`step="any"` allows decimals (without it the browser only accepts whole numbers); `step={1}` +
+`min`/`max` repeat the server's price rule for a quick message.
 
 ### Reloading data when the URL changes (search, Show all)
 When a page's data depends on something in the URL (`?search=` on admin users, `?all=true` on
