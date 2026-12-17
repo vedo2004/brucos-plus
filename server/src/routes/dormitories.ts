@@ -28,7 +28,7 @@ async function getUserFaculty(userId: number) {
   return user.studyProgram.faculty
 }
 
-// DORM-01: all dormitories; DORM-06: each with its distance from the user's faculty
+// DORM-01: all dormitories; DORM-06: each with its distance from the user's faculty; DORM-08:closest first
 router.get('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -43,6 +43,9 @@ router.get('/', requireAuth, async (req, res) => {
     ...dorm,
     distanceKm: haversineKm(faculty.latitude, faculty.longitude, dorm.latitude, dorm.longitude),
   }))
+
+  //DORM-08: closest dorms first
+  dormsWithDistance.sort((a, b) => a.distanceKm - b.distanceKm)
 
   res.json(dormsWithDistance)
 })
