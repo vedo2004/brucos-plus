@@ -42,4 +42,4 @@ printed in the server terminal. Open it, then log in.
 - `docs/team-workflow.md` — how we work with Git and Claude
 
 ## Credits
-Map style: _<style name>_ by _<author>_, Snazzy Maps (to be chosen).
+Map style: _Muted Blue_ by _Anonymous_, Snazzy Maps.

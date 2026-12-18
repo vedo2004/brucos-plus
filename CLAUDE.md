@@ -50,10 +50,10 @@ laptops for the demo; it is **not** production software.
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
-- **Planned, not installed yet:** Google Maps JS API via
-  `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
-  event links, Calendarific (Should, server only). Distance = Haversine in
-  `server/src/utils/distance.ts`.
+- **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
+  personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
+- **Planned, not installed yet:** `react-calendar`, Google Calendar event links, Calendarific
+  (Should, server only). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
 
 ## Repository layout (what exists now)
 
@@ -98,7 +98,7 @@ client/                      React app, dev server http://localhost:5173
                              DeadlineBadge (SCH-06: Active / Closes soon / Closed after a deadline),
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
-                             and faculty; used by the post form and the All posts filter)
+                             and faculty; used by the post form and the All posts filter), PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers with popups, faculty marker, zoom to fit), Footer (map style credit)
   src/pages/                 HomePage (health check + university cards),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              DormitoriesPage (DORM-01: cards with photo, address,
@@ -480,17 +480,22 @@ _Keep this short. Update it when merging._
   Prisma CLI and not reachable from the app (decisions.md, 17 Dec). Don't run `npm audit fix --force`.
 - NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
   students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). Husein's branch
-  `DORM-06-distance` (not merged yet) adds every bachelor programme of IUS, SSST and IBU.
+  `DORM-06-distance` (merged) adds every bachelor programme of IUS, SSST and IBU.
 - DORM-06, DORM-08: `distanceKm` on both dorm endpoints, calculated on the server with
   `haversineKm` (`utils/distance.ts`) from the user's faculty (user → study program →
   faculty, `getUserFaculty` in `routes/dormitories.ts`). Shown on cards and detail page. The
   list is sorted closest first. Seed: campus constants with checked coordinates; all bachelor
   programmes of IUS, SSST, IBU.
+- DORM-03, DORM-07 maps: `PlacesMap` component (APIProvider + Map + classic Markers, zoom to fit
+  all points, info window per place); `GET /api/dormitories/faculty` for the faculty marker (above
+  `/:id`). Detail page: map under the price box + "Show route" (Google Maps walking link, no API).
+  List page: map above the cards, popup with name, price, distance, Details link. Footer with the
+  Snazzy Maps credit.
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed). Who builds ADM-05 and ADM-07 is still to agree in
 the team. Also open: ADM-07 (Should: the server already lets admins delete any post — only an admin
-page is missing), ADM-08,DORM-03, DORM-05, DORM-07 (maps, search/filter; Husein), INS-06–17 (code: appointments, ratings, pause, search), SCH-05 and SCH-07 (Should), NFR-07 (README: still says demo students come later; add them and the map credit).
+page is missing), ADM-08, DORM-05 (search/filter; Husein), INS-06–17 (code: appointments, ratings, pause, search), SCH-05 and SCH-07 (Should), NFR-07 (README: still says demo students come later; add them).
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not

@@ -540,7 +540,7 @@ decision written here won't be "forgotten" in a teammate's session.
   later LIFE-06: React components for Google Maps (`APIProvider`, `Map`, `Marker`, `InfoWindow`)
   instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
   only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
-  Map style: "Muted Blue" by Anonymous, Snazzy Maps ([<link>](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
+  Map style: "Muted Blue" by Anonymous, Snazzy Maps ([snazzymaps.com/style/83/muted-blue](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
