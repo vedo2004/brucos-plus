@@ -41,11 +41,12 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* Sections: one line each; "/*" sends every address of the section to its routes file */}
-          <Route path="/dormitories/*" element={<ProtectedRoute><DormitoryRoutes /></ProtectedRoute>} />
-          <Route path="/student-life/*" element={<ProtectedRoute><StudentLifeRoutes /></ProtectedRoute>} />
-          <Route path="/scholarships/*" element={<ProtectedRoute><ScholarshipRoutes /></ProtectedRoute>} />
-          <Route path="/instructions/*" element={<ProtectedRoute><InstructionRoutes /></ProtectedRoute>} />
+          {/* Sections: one line each; "/*" sends every address of the section to its routes file.
+              Logged out, section="…" shows that section's intro page instead (AUTH-07) */}
+          <Route path="/dormitories/*" element={<ProtectedRoute section="dormitories"><DormitoryRoutes /></ProtectedRoute>} />
+          <Route path="/student-life/*" element={<ProtectedRoute section="student-life"><StudentLifeRoutes /></ProtectedRoute>} />
+          <Route path="/scholarships/*" element={<ProtectedRoute section="scholarships"><ScholarshipRoutes /></ProtectedRoute>} />
+          <Route path="/instructions/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
           <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
 
           {/* Appointments and profile */}
