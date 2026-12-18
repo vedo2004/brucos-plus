@@ -25,11 +25,6 @@ export default function DormitoriesPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  { loading && <Loading /> }
-  <ErrorMessage message={error} />
-
-  { !loading && !error && dorms.length === 0 && <EmptyState text="No dormitories yet." /> }
-
   // DORM-07: one marker per dorm; clicking it shows name, price, distance and a link
   const mapPlaces = dorms.map((dorm) => ({
     id: dorm.id,
@@ -52,6 +47,11 @@ export default function DormitoriesPage() {
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
+
+      {loading && <Loading />}
+      <ErrorMessage message={error} />
+
+      {!loading && !error && dorms.length === 0 && <EmptyState text="No dormitories yet." />}
 
       {/* DORM-07: all dorms and the user's faculty on one map */}
       {!loading && !error && dorms.length > 0 && (
