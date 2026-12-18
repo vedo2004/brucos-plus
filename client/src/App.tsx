@@ -11,12 +11,8 @@ import VerifyEmailPage from './pages/auth/VerifyEmailPage'
 import AnimatedBackground from './components/AnimatedBackground'
 import ForgotPasswordPage from './pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from './pages/auth/ResetPasswordPage'
-import StudentLifePage from './pages/StudentLifePage'
-import StudentGuideDetailPage from './pages/StudentGuideDetailPage'
 import ProfilePage from './pages/ProfilePage'
 import WelcomePhotoPage from './pages/auth/WelcomePhotoPage'
-import ScholarshipsPage from './pages/ScholarshipsPage'
-import ScholarshipDetailPage from './pages/ScholarshipDetailPage'
 import AdminLayout from './pages/admin/AdminLayout'
 import AdminUsersPage from './pages/admin/AdminUsersPage'
 import AdminGuidesPage from './pages/admin/AdminGuidesPage'
@@ -29,6 +25,8 @@ import InstructionsPage from './pages/instructions/InstructionsPage'
 import EditPostPage from './pages/instructions/EditPostPage'
 import PostDetailPage from './pages/instructions/PostDetailPage'
 import DormitoryRoutes from './routes/DormitoryRoutes'
+import StudentLifeRoutes from './routes/StudentLifeRoutes'
+import ScholarshipRoutes from './routes/ScholarshipRoutes'
 
 export default function App() {
   return (
@@ -49,13 +47,11 @@ export default function App() {
           {/* Dormitories: its pages are in routes/DormitoryRoutes.tsx */}
           <Route path="/dormitories/*" element={<ProtectedRoute><DormitoryRoutes /></ProtectedRoute>} />
 
-          {/* Student life */}
-          <Route path="/student-life" element={<ProtectedRoute><StudentLifePage /></ProtectedRoute>} />
-          <Route path="/student-life/:id" element={<ProtectedRoute><StudentGuideDetailPage /></ProtectedRoute>} />
+          {/* Student life: its pages are in routes/StudentLifeRoutes.tsx */}
+          <Route path="/student-life/*" element={<ProtectedRoute><StudentLifeRoutes /></ProtectedRoute>} />
 
-          {/* Scholarships */}
-          <Route path="/scholarships" element={<ProtectedRoute><ScholarshipsPage /></ProtectedRoute>} />
-          <Route path="/scholarships/:id" element={<ProtectedRoute><ScholarshipDetailPage /></ProtectedRoute>} />
+          {/* Scholarships: its pages are in routes/ScholarshipRoutes.tsx */}
+          <Route path="/scholarships/*" element={<ProtectedRoute><ScholarshipRoutes /></ProtectedRoute>} />
 
           {/* Instructions */}
           <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
