@@ -51,3 +51,14 @@ export const MAP_STYLE: google.maps.MapTypeStyle[] =
         ]
     }
 ]
+
+// The faculty marker: a filled circle, so it looks different from the dorm pins.
+// Colors are written here because Google draws markers itself, where CSS variables don't
+// reach (the one exception to "colors only through the theme").
+export const FACULTY_MARKER: google.maps.Symbol = {
+  path: 'M -9 0 a 9 9 0 1 0 18 0 a 9 9 0 1 0 -18 0', // a circle with radius 9
+  fillColor: '#1d3557',
+  fillOpacity: 1,
+  strokeColor: '#ffffff',
+  strokeWeight: 3,
+}
