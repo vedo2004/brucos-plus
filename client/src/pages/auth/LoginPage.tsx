@@ -1,5 +1,5 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
-import { Link, Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { api, ApiError } from '../../api'
 import { useAuth } from '../../context/AuthContext'
 import type { User } from '../../types'
@@ -24,9 +24,20 @@ export default function LoginPage() {
   const [resending, setResending] = useState(false) // true while waiting for server so that the button is disabled
   const [firstLogin, setFirstLogin] = useState(false) // AUTH-04: from the login answer
   
-  // Logged in (just now, or already before): go to the home page.
-  // AUTH-04: after the very first login, a student without a picture is asked for one first.
-  if (user) return <Navigate to={firstLogin && !user.avatarUrl ? '/welcome/photo' : '/'} replace />
+  // AUTH-07: a section's intro page sends the address the visitor wanted (state.from), e.g. /scholarships/3.
+  // Only an address inside Brucoš+ is used: it must start with one "/" ("//evil.com" would leave the site).
+  // Without one (the navbar's Log in, a bookmark), we go to the home page as before.
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
+  const backTo = from && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+
+  // Logged in (just now, or already before): go back to where the visitor was going.
+  // AUTH-04: after the very first login, a student without a picture is asked for one first;
+  // the welcome page gets backTo too, so Continue / Skip goes there afterwards.
+  if (user) {
+    if (firstLogin && !user.avatarUrl) return <Navigate to="/welcome/photo" state={{ from: backTo }} replace />
+    return <Navigate to={backTo} replace />
+  }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     const { name, value } = event.target
