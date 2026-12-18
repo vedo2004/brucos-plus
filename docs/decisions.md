@@ -536,6 +536,11 @@ decision written here won't be "forgotten" in a teammate's session.
   member (free, no billing, personal Gmail account required) in `client/.env` as
   `VITE_GOOGLE_MAPS_KEY`. Quota: 100 map loads per day per key, then the map stops until the
   next day (no charges) — avoid many reloads before the demo.
+- 2026-12-18 — Installed `@vis.gl/react-google-maps` (planned in CLAUDE.md) for DORM-03/07 and
+  later LIFE-06: React components for Google Maps (`APIProvider`, `Map`, `Marker`, `InfoWindow`)
+  instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
+  only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
+  Map style: "<style name>" by Anonymous, Snazzy Maps (<link>) — credited in the footer and README.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
