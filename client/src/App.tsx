@@ -28,8 +28,7 @@ import NewPostPage from './pages/instructions/NewPostPage'
 import InstructionsPage from './pages/instructions/InstructionsPage'
 import EditPostPage from './pages/instructions/EditPostPage'
 import PostDetailPage from './pages/instructions/PostDetailPage'
-import DormitoriesPage from './pages/DormitoriesPage'
-import DormitoryDetailPage from './pages/DormitoryDetailPage'
+import DormitoryRoutes from './routes/DormitoryRoutes'
 
 export default function App() {
   return (
@@ -47,9 +46,8 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* Dormitories */}
-          <Route path="/dormitories" element={<ProtectedRoute><DormitoriesPage /></ProtectedRoute>} />
-          <Route path="/dormitories/:id" element={<ProtectedRoute><DormitoryDetailPage /></ProtectedRoute>} />
+          {/* Dormitories: its pages are in routes/DormitoryRoutes.tsx */}
+          <Route path="/dormitories/*" element={<ProtectedRoute><DormitoryRoutes /></ProtectedRoute>} />
 
           {/* Student life */}
           <Route path="/student-life" element={<ProtectedRoute><StudentLifePage /></ProtectedRoute>} />
