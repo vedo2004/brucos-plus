@@ -1,5 +1,5 @@
-// DORM-03, DORM-07: map style "<style name>" by <author>, Snazzy Maps
-// https://snazzymaps.com/style/<number>/<name>
+// DORM-03, DORM-07: map style "Muted Blue" by Anonymus, Snazzy Maps
+// https://snazzymaps.com/style/83/muted-blue
 
 export const MAP_STYLE: google.maps.MapTypeStyle[] =
 

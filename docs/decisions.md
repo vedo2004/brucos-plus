@@ -23,8 +23,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
       → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
       phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
-- [ ] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
-- [ ] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
+- [x] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
+- [x] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
 - [ ] Requirements §1 says "No email sending" under *Not a goal*, but AUTH-10–13 require
       verification/reset emails via Nodemailer. Assumed: email sending **is** in scope
       (the later, more specific sections win). Confirm and fix the requirements doc.
@@ -540,7 +540,7 @@ decision written here won't be "forgotten" in a teammate's session.
   later LIFE-06: React components for Google Maps (`APIProvider`, `Map`, `Marker`, `InfoWindow`)
   instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
   only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
-  Map style: "<style name>" by Anonymous, Snazzy Maps (<link>) — credited in the footer and README.
+  Map style: "Muted Blue" by Anonymous, Snazzy Maps ([<link>](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
