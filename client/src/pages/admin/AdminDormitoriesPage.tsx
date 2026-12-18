@@ -23,8 +23,8 @@ export default function AdminDormitoriesPage() {
   const location = useLocation()
   const savedName = (location.state as LocationState)?.savedName
 
-  // Load all dorms once, when the tab opens (the same endpoint the Dormitories page uses,
-  // already sorted by name)
+  // Load all dorms once, when the tab opens. It's the same endpoint the Dormitories page uses,
+  // so the API sends them closest first to the admin's own faculty (DORM-08); we sort by name below.
   useEffect(() => {
     api
       .get<Dormitory[]>('/dormitories')
@@ -64,6 +64,11 @@ export default function AdminDormitoriesPage() {
     }
   }
 
+  // ADM-03: the admin finds a dorm by its name, so A to Z (the distance order means nothing here).
+  // sort() changes the array it is called on, so we sort a copy ([...dorms]), never the state.
+  // localeCompare compares like a dictionary: "Č" next to "C", not after "Z".
+  const sortedDorms = [...dorms].sort((a, b) => a.name.localeCompare(b.name))
+
   if (loading) return <Loading />
 
   return (
@@ -87,7 +92,7 @@ export default function AdminDormitoriesPage() {
           {dorms.length === 0 && <EmptyState text="No dormitories yet." />}
 
           <div className="row g-3">
-            {dorms.map((dorm) => (
+            {sortedDorms.map((dorm) => (
               <div className="col-12 col-md-6 col-lg-4" key={dorm.id}>
                 <div className="card h-100">
                   <img src={dorm.imageUrl} className="card-img-top dorm-photo" alt="" />
