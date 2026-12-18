@@ -28,7 +28,7 @@ async function getUserFaculty(userId: number) {
   return user.studyProgram.faculty
 }
 
-// DORM-01: all dormitories; DORM-06: each with its distance from the user's faculty; DORM-08:closest first
+// DORM-01: all dormitories; DORM-06: each with its distance from the user's faculty; DORM-08: closest first
 router.get('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -50,12 +50,30 @@ router.get('/', requireAuth, async (req, res) => {
   res.json(dormsWithDistance)
 })
 
-// DORM-02: one dormitory; DORM-06: with its distance from the user's faculty
+
+  // DORM-02: one dormitory; DORM-06: with its distance from the user's faculty
 router.get('/:id', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
   }
   const faculty = await getUserFaculty(req.user.id)
+
+  // 1. read the id from the URL
+  const id = parseId(req.params.id)
+  // 2. ask the database for the dormitory with that id
+  const dorm = await prisma.dormitory.findUnique({
+    where: { id },
+  })
+  // 3. if there is none, throw a 404 HttpError
+  if (!dorm) {
+    throw new HttpError(404, 'Dormitory not found')
+  }
+  // 4. send the dormitory with its distance as JSON
+  res.json({
+    ...dorm,
+    distanceKm: haversineKm(faculty.latitude, faculty.longitude, dorm.latitude, dorm.longitude),
+  })
+})
 
 
 // ADM-03: read and check a dormitory sent by the admin form. Used by POST (create) and, in the
@@ -175,20 +193,4 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {
     res.json({ message: 'Dormitory deleted' })
 })
 
-  // 1. read the id from the URL
-  const id = parseId(req.params.id)
-  // 2. ask the database for the dormitory with that id
-  const dorm = await prisma.dormitory.findUnique({
-    where: { id },
-  })
-  // 3. if there is none, throw a 404 HttpError
-  if (!dorm) {
-    throw new HttpError(404, 'Dormitory not found')
-  }
-  // 4. send the dormitory with its distance as JSON
-  res.json({
-    ...dorm,
-    distanceKm: haversineKm(faculty.latitude, faculty.longitude, dorm.latitude, dorm.longitude),
-  })
-})
 export default router
