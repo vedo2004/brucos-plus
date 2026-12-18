@@ -40,7 +40,6 @@ export const SECTION_INFO: Record<SectionKey, Section> = {
   scholarships: {
     path: '/scholarships',
     title: 'Scholarships',
-    icon: '🎓',
     description: 'Scholarships for students in Sarajevo, matched to your study program.',
     points: [
       'Scholarships for your program, plus the ones open to everyone',
