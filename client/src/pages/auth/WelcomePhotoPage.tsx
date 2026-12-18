@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useAuth } from '../../context/AuthContext'
 import AvatarUpload from '../../components/AvatarUpload'
 
@@ -6,6 +6,10 @@ import AvatarUpload from '../../components/AvatarUpload'
 // add a profile picture now, or skip (it can be added later on the profile page)
 export default function WelcomePhotoPage() {
   const { user } = useAuth()
+
+  // AUTH-07: LoginPage tells us where the student was going (already checked there); home if nothing
+  const location = useLocation()
+  const next = (location.state as { from?: string } | null)?.from ?? '/'
 
   return (
     <div className="container py-5">
@@ -23,7 +27,7 @@ export default function WelcomePhotoPage() {
 
               <div className="d-flex justify-content-end mt-4">
                 {/* After an upload the student sees the picture here, so the button says Continue */}
-                <Link to="/" replace className={user?.avatarUrl ? 'btn btn-primary' : 'btn btn-outline-primary'}>
+                <Link to={next} replace className={user?.avatarUrl ? 'btn btn-primary' : 'btn btn-outline-primary'}>
                   {user?.avatarUrl ? 'Continue' : 'Skip for now'}
                 </Link>
               </div>
