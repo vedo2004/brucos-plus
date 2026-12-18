@@ -39,6 +39,7 @@ export default function DormitoriesPage() {
                 <h2 className="h5 card-title">{dorm.name}</h2>
                 <p className="card-text text-body-secondary flex-grow-1">{dorm.shortDescription}</p>
                 <p className="small text-body-secondary mb-2">📍 {dorm.address}</p>
+                <p className="small fw-semibold mb-2">🎓 {dorm.distanceKm} km from your faculty</p>
                 <div className="d-flex justify-content-between align-items-center">
                   <span className="fw-bold text-brand">from {dorm.pricePerMonth} KM / month</span>
                   <Link to={`/dormitories/${dorm.id}`} className="stretched-link">

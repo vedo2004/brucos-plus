@@ -147,4 +147,5 @@ export type Dormitory = {
   imageUrl: string
   applicationUrl: string
   createdAt: string
+  distanceKm: number // DORM-06: from the logged-in user's faculty, calculated on the server
 }

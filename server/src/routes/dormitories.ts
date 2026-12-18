@@ -3,32 +3,76 @@ import prisma from '../prisma' //imports the Prisma client instance that is used
 import { requireAdmin, requireAuth } from '../middleware/auth' //authentication middleware that checks if the user is authenticated before allowing access to certain routes
 import { HttpError } from '../middleware/errors'
 import { isWebUrl, parseId, requireNumber, requireString } from '../utils/validation'
-
+import { haversineKm } from '../utils/distance'
 
 const router = Router()
 
-// DORM-01: all dormitories 
-router.get('/', requireAuth, async (_req, res) => {
-    const dorms = await prisma.dormitory.findMany({//retrieves all dormitories from the database
-        orderBy: { name: 'asc' },
-    })
-    res.json(dorms)
+// DORM-06: the logged-in user's faculty, found through their study program.
+// User → StudyProgram → Faculty, in one query.
+async function getUserFaculty(userId: number) {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      studyProgram: {
+        select: {
+          faculty: {
+            select: { name: true, latitude: true, longitude: true },
+          },
+        },
+      },
+    },
+  })
+  if (!user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  return user.studyProgram.faculty
+}
+
+// DORM-01: all dormitories; DORM-06: each with its distance from the user's faculty; DORM-08: closest first
+router.get('/', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const faculty = await getUserFaculty(req.user.id)
+
+  const dorms = await prisma.dormitory.findMany({
+    orderBy: { name: 'asc' },
+  })
+
+  const dormsWithDistance = dorms.map((dorm) => ({
+    ...dorm,
+    distanceKm: haversineKm(faculty.latitude, faculty.longitude, dorm.latitude, dorm.longitude),
+  }))
+
+  //DORM-08: closest dorms first
+  dormsWithDistance.sort((a, b) => a.distanceKm - b.distanceKm)
+
+  res.json(dormsWithDistance)
 })
 
-// DORM-02: one dormitory for the detail page
+
+  // DORM-02: one dormitory; DORM-06: with its distance from the user's faculty
 router.get('/:id', requireAuth, async (req, res) => {
-    // 1. read the id from the URL
-    const id = parseId(req.params.id)
-    // 2. ask the database for the dormitory with that id
-    const dorm = await prisma.dormitory.findUnique({
-        where: { id },
-    })
-    // 3. if there is none, throw a 404 HttpError
-    if (!dorm) {
-        throw new HttpError(404, 'Dormitory not found')
-    }
-    // 4. send the dormitory as JSON
-    res.json(dorm)
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const faculty = await getUserFaculty(req.user.id)
+
+  // 1. read the id from the URL
+  const id = parseId(req.params.id)
+  // 2. ask the database for the dormitory with that id
+  const dorm = await prisma.dormitory.findUnique({
+    where: { id },
+  })
+  // 3. if there is none, throw a 404 HttpError
+  if (!dorm) {
+    throw new HttpError(404, 'Dormitory not found')
+  }
+  // 4. send the dormitory with its distance as JSON
+  res.json({
+    ...dorm,
+    distanceKm: haversineKm(faculty.latitude, faculty.longitude, dorm.latitude, dorm.longitude),
+  })
 })
 
 
