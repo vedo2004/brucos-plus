@@ -23,8 +23,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
       → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
       phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
-- [ ] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
-- [ ] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
+- [x] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
+- [x] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
 - [ ] Requirements §1 says "No email sending" under *Not a goal*, but AUTH-10–13 require
       verification/reset emails via Nodemailer. Assumed: email sending **is** in scope
       (the later, more specific sections win). Confirm and fix the requirements doc.
@@ -532,6 +532,15 @@ decision written here won't be "forgotten" in a teammate's session.
   the official websites, Dec 2026); one location constant per campus. Existing programme
   names are unchanged because the scholarship and demo seed look them up by name. SSST lists
   programmes without faculties, so its faculty grouping is ours. UNSA still has 3 faculties.
+- 2026-12-18 — Maps (DORM-03, DORM-07, later LIFE-06) use a personal **Maps Demo Key** per team
+  member (free, no billing, personal Gmail account required) in `client/.env` as
+  `VITE_GOOGLE_MAPS_KEY`. Quota: 100 map loads per day per key, then the map stops until the
+  next day (no charges) — avoid many reloads before the demo.
+- 2026-12-18 — Installed `@vis.gl/react-google-maps` (planned in CLAUDE.md) for DORM-03/07 and
+  later LIFE-06: React components for Google Maps (`APIProvider`, `Map`, `Marker`, `InfoWindow`)
+  instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
+  only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
+  Map style: "Muted Blue" by Anonymous, Snazzy Maps ([snazzymaps.com/style/83/muted-blue](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

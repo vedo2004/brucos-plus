@@ -1,6 +1,7 @@
 import { Route, Routes } from 'react-router'
 import AnimatedBackground from './components/AnimatedBackground'
 import Navbar from './components/Navbar'
+import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
 
 // Public pages
@@ -58,6 +59,7 @@ export default function App() {
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>
+      <Footer />
     </>
   )
 }

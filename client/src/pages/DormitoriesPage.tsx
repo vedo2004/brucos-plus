@@ -1,25 +1,45 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
-import type { Dormitory } from '../types'
+import type { Dormitory, FacultyLocation } from '../types'
 import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
+import PlacesMap from '../components/PlacesMap'
 
 // DORM-01: all dorms as cards
 export default function DormitoriesPage() {
   const [dorms, setDorms] = useState<Dormitory[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [faculty, setFaculty] = useState<FacultyLocation | null>(null)
 
   useEffect(() => {
-    api
-      .get<Dormitory[]>('/dormitories')
-      .then((data) => setDorms(data))
+    Promise.all([api.get<Dormitory[]>('/dormitories'), api.get<FacultyLocation>('/dormitories/faculty')])
+      .then(([dormData, facultyData]) => {
+        setDorms(dormData)
+        setFaculty(facultyData)
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
   }, [])
+
+  // DORM-07: one marker per dorm; clicking it shows name, price, distance and a link
+  const mapPlaces = dorms.map((dorm) => ({
+    id: dorm.id,
+    name: dorm.name,
+    latitude: dorm.latitude,
+    longitude: dorm.longitude,
+    popup: (
+      <div className="text-dark">
+        <strong>{dorm.name}</strong>
+        <div>from {dorm.pricePerMonth} KM / month</div>
+        <div>{dorm.distanceKm} km from your faculty</div>
+        <Link to={`/dormitories/${dorm.id}`}>Details →</Link>
+      </div>
+    ),
+  }))
 
   return (
     <div className="container py-5">
@@ -28,7 +48,20 @@ export default function DormitoriesPage() {
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
+      {loading && <Loading />}
+      <ErrorMessage message={error} />
+
       {!loading && !error && dorms.length === 0 && <EmptyState text="No dormitories yet." />}
+
+      {/* DORM-07: all dorms and the user's faculty on one map */}
+      {!loading && !error && dorms.length > 0 && (
+        <div className="card p-3 mb-4">
+          <PlacesMap places={mapPlaces} faculty={faculty} />
+          <p className="small text-body-secondary mt-2 mb-0">
+            Red pins: dormitories (click one for details) · Dark circle: your faculty
+          </p>
+        </div>
+      )}
 
       <div className="row g-4">
         {dorms.map((dorm) => (

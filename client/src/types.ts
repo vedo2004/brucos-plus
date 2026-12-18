@@ -149,3 +149,10 @@ export type Dormitory = {
   createdAt: string
   distanceKm: number // DORM-06: from the logged-in user's faculty, calculated on the server
 }
+
+// DORM-03, DORM-07: what GET /api/dormitories/faculty sends (the faculty marker)
+export type FacultyLocation = {
+  name: string
+  latitude: number
+  longitude: number
+}

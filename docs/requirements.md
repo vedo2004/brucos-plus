@@ -182,6 +182,7 @@ Average rating = average score of all ratings whose `instructorId` is that user.
 | DELETE | /users/me/avatar | Login | AUTH-04, AUTH-08 remove picture → `{ user }` |
 | PUT | /users/me/password | Login | AUTH-09 |
 | GET | /dormitories, /dormitories/:id | Login | Includes `distanceKm` (DORM-06) |
+| GET | /dormitories/faculty | Login | The user's faculty `{ name, latitude, longitude }` for the map marker (DORM-03, DORM-07) |
 | POST/PUT/DELETE | /dormitories(/:id) | Admin | ADM-03 |
 | GET | /guides, /guides/:id | Login | |
 | POST/PUT/DELETE | /guides(/:id) | Admin | ADM-04 |

@@ -285,3 +285,20 @@ h1, h2, h3, h4, h5, h6,
 .dorm-photo-lg {
   height: 320px;
 }
+
+/* DORM-03, DORM-07, LIFE-06: Google maps need a fixed height */
+.places-map {
+  height: 360px;
+  border-radius: var(--bs-border-radius-lg);
+  overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .places-map {
+    height: 280px;
+  }
+}
+
+.pre-line {
+  white-space: pre-line;
+}
