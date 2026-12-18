@@ -20,13 +20,10 @@ import AdminGuideFormPage from './pages/admin/AdminGuideFormPage'
 import AdminDormitoriesPage from './pages/admin/AdminDormitoriesPage'
 import AdminDormitoryFormPage from './pages/admin/AdminDormitoryFormPage'
 import EmptyState from './components/EmptyState'
-import NewPostPage from './pages/instructions/NewPostPage'
-import InstructionsPage from './pages/instructions/InstructionsPage'
-import EditPostPage from './pages/instructions/EditPostPage'
-import PostDetailPage from './pages/instructions/PostDetailPage'
 import DormitoryRoutes from './routes/DormitoryRoutes'
 import StudentLifeRoutes from './routes/StudentLifeRoutes'
 import ScholarshipRoutes from './routes/ScholarshipRoutes'
+import InstructionRoutes from './routes/InstructionRoutes'
 
 export default function App() {
   return (
@@ -53,12 +50,8 @@ export default function App() {
           {/* Scholarships: its pages are in routes/ScholarshipRoutes.tsx */}
           <Route path="/scholarships/*" element={<ProtectedRoute><ScholarshipRoutes /></ProtectedRoute>} />
 
-          {/* Instructions */}
-          <Route path="/instructions" element={<ProtectedRoute><InstructionsPage /></ProtectedRoute>} />
-          <Route path="/instructions/new" element={<ProtectedRoute><NewPostPage /></ProtectedRoute>} />
-          <Route path="/instructions/:id" element={<ProtectedRoute><PostDetailPage /></ProtectedRoute>} />
-          <Route path="/instructions/:id/edit" element={<ProtectedRoute><EditPostPage /></ProtectedRoute>} />
-          <Route path="/instructions/:id/book" element={<ProtectedRoute><ComingSoonPage title="Book appointment" reqIds="INS-06" /></ProtectedRoute>} />
+          {/* Instructions: its pages are in routes/InstructionRoutes.tsx */}
+          <Route path="/instructions/*" element={<ProtectedRoute><InstructionRoutes /></ProtectedRoute>} />
 
           {/* Appointments and profile */}
           <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
