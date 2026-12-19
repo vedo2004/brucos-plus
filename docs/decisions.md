@@ -4,7 +4,8 @@ Append new entries at the bottom: date, decision, reason. Claude reads this file
 decision written here won't be "forgotten" in a teammate's session.
 
 ## Confirmed 3 Dec 2026 (from requirements)
-- Submission and defense: Thursday 24 Dec 2026. Feature freeze: 18 Dec 2026.
+- Submission and defense: Thursday 24 Dec 2026. Feature freeze: 18 Dec 2026 (*dropped 18 Dec —
+  see the log*).
 - Interface language: English.
 - Allowed universities: UNSA, IUS, SSST, IBU.
 - Styling: Bootstrap 5.
@@ -541,6 +542,52 @@ decision written here won't be "forgotten" in a teammate's session.
   instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
   only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
   Map style: "Muted Blue" by Anonymous, Snazzy Maps ([snazzymaps.com/style/83/muted-blue](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
+- 2026-12-18 — **Feature freeze dropped.** New features are allowed until the submission on 24 Dec.
+  Reason: a full week was left, and the professor asked for more (intro pages for guests, one route
+  per section in `App.tsx`, a home page design, a footer). Bug fixes and docs as before.
+- 2026-12-18 — ADM-03 fix: the admin Dormitories tab sorts by **name** in the browser
+  (`[...dorms].sort((a, b) => a.name.localeCompare(b.name))`, calculated during render). Since
+  DORM-08, `GET /api/dormitories` sorts by distance from the logged-in user's faculty, so the admin
+  list was ordered by distance from the admin's own faculty. Client only, so Husein's route (shared
+  with the students' page) stays as it is. `localeCompare`, not `<`: `<` compares character codes,
+  so a lowercase name went last and "Č…" landed after "S…" (tested). `[...dorms]`: `sort()` changes
+  the array it's called on, and state must not be changed directly.
+- 2026-12-18 — NFR-07 (professor: "one line per section in App.tsx"): React Router *descendant
+  routes*. `App.tsx` has `<Route path="/dormitories/*" element={<ProtectedRoute><DormitoryRoutes /></ProtectedRoute>} />`;
+  `client/src/routes/DormitoryRoutes.tsx` holds a `<Routes>` with paths relative to the section
+  (`index`, `":id"`). The guard stays visible in `App.tsx`. Every section file needs its **own**
+  `path="*"` → `NotFoundPage`: `App.tsx`'s `*` can't reach inside a section, and without it
+  `/dormitories/1/x` showed an empty page (found in testing). Admin: `AdminLayout` is a pathless
+  layout route inside `AdminRoutes.tsx`, its `*` outside the layout (no double container). Auth
+  pages stay single lines: they share no URL start, and grouping them would change the links in
+  verification and reset emails. No URL changed. Tried first and dropped: `ProtectedRoute` as a
+  layout route (`<Outlet />`) with nested routes in `App.tsx` — still several lines per section.
+- 2026-12-18 — AUTH-07 changed (professor): a guest who opens a section sees that section's
+  **intro page** instead of the login redirect. The texts live in `client/src/sections.ts`
+  (`SECTION_INFO: Record<SectionKey, Section>` — a missing section is a build error; keys equal the
+  URLs). `ProtectedRoute` got an optional `section` prop; only the four sections pass it. Profile,
+  Appointments, the welcome page and Admin still redirect to `/login` (Admin is nothing a guest can
+  register for). No icons on the intro pages (Vedad's choice). Two points describe Musts still being
+  built (the dorm map, booking) — owners check their section's text.
+- 2026-12-18 — After logging in from an intro page, the student goes **back to that address**:
+  Log in passes `state={{ from }}` (path + `?…`), LoginPage's guard goes to `from`, the welcome
+  page (first login) passes it on to Continue / Skip. LoginPage only follows an address that starts
+  with a single `/` — a login page that redirects anywhere is an *open redirect*; `//evil.com` and
+  `https://…` go to `/` (tested). Register doesn't carry `from`: the student verifies from an email
+  link, usually in another tab, so it wouldn't survive.
+- 2026-12-18 — New requirements UI-01 (home page) and UI-02 (footer), both *Should*, professor's
+  request. The home page design is agreed from a visual mockup before anyone writes code.
+- 2026-12-18 — ADM-07 (admin page to delete any post): Vedad builds it **after** Ahmed finishes the
+  Instructions pages, so the two don't change the same module at the same time. The server part
+  already exists (`DELETE /api/posts/:id` allows admins).
+- 2026-12-19 — UI-02 footer: one `Footer` component replaces the one-line footer from PR #49; the
+  map credit moved into its About column. Section links come from `SECTION_INFO` (same order and
+  titles as everywhere). Footer at the bottom of short pages: `App.tsx` wraps navbar, `<main>` and
+  footer in `d-flex flex-column min-vh-100` and gives `main` `flex-grow-1` — no fixed positioning,
+  so it never covers content (before: up to 365 px of empty space under the footer on "Page not
+  found"). `const YEAR = new Date().getFullYear()` sits **above** the component: oxlint's
+  `react/purity` flags `new Date()` during render (a component must draw the same for the same
+  props and state). First names only in About (no surname guessed).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
