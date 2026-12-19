@@ -83,80 +83,80 @@ export default function LoginPage() {
   }
 
 
-return (
-  <CenteredCard
-    title="Log in"
-    subtitle="Welcome back. Use your university email."
-    footer={
-      <>
-        No account yet? <Link to="/register">Register</Link>
-      </>
-    }
-  >
-    <ErrorMessage message={error} />
+  return (
+    <CenteredCard
+      title="Log in"
+      subtitle="Welcome back. Use your university email."
+      footer={
+        <>
+          No account yet? <Link to="/register">Register</Link>
+        </>
+      }
+    >
+      <ErrorMessage message={error} />
 
-    {needsVerification && (
-      <button
-        type="button"
-        className="btn btn-outline-primary w-100 mb-3"
-        onClick={handleResend}
-        disabled={resending}
-      >
-        {resending ? 'Sending…' : 'Resend verification link'}
-      </button>
-    )}
+      {needsVerification && (
+        <button
+          type="button"
+          className="btn btn-outline-primary w-100 mb-3"
+          onClick={handleResend}
+          disabled={resending}
+        >
+          {resending ? 'Sending…' : 'Resend verification link'}
+        </button>
+      )}
 
-    {resendMessage && <div className="alert alert-success my-3">{resendMessage}</div>}
+      {resendMessage && <div className="alert alert-success my-3">{resendMessage}</div>}
 
-    <form onSubmit={handleSubmit}>
-      <div className="mb-3">
-        <label htmlFor="email" className="form-label">Email</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          className="form-control"
-          value={form.email}
-          onChange={handleChange}
-          autoComplete="email"
-          required
-        />
-      </div>
-
-      <div className="mb-3">
-        <label htmlFor="password" className="form-label">Password</label>
-        <input
-          id="password"
-          name="password"
-          type={showPassword ? 'text' : 'password'}
-          className="form-control"
-          value={form.password}
-          onChange={handleChange}
-          autoComplete="current-password"
-          required
-        />
-        <div className="text-end mt-1">
-          <Link to="/forgot-password" className="small">Forgot password?</Link>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label htmlFor="email" className="form-label">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            className="form-control"
+            value={form.email}
+            onChange={handleChange}
+            autoComplete="email"
+            required
+          />
         </div>
-      </div>
 
-      <div className="form-check mb-4">
-        <input
-          id="showPassword"
-          type="checkbox"
-          className="form-check-input"
-          checked={showPassword}
-          onChange={(event) => setShowPassword(event.target.checked)}
-        />
-        <label htmlFor="showPassword" className="form-check-label">
-          Show password
-        </label>
-      </div>
+        <div className="mb-3">
+          <label htmlFor="password" className="form-label">Password</label>
+          <input
+            id="password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            className="form-control"
+            value={form.password}
+            onChange={handleChange}
+            autoComplete="current-password"
+            required
+          />
+          <div className="text-end mt-1">
+            <Link to="/forgot-password" className="small">Forgot password?</Link>
+          </div>
+        </div>
 
-      <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
-        {submitting ? 'Logging in…' : 'Log in'}
-      </button>
-    </form>
-  </CenteredCard>
-)
+        <div className="form-check mb-4">
+          <input
+            id="showPassword"
+            type="checkbox"
+            className="form-check-input"
+            checked={showPassword}
+            onChange={(event) => setShowPassword(event.target.checked)}
+          />
+          <label htmlFor="showPassword" className="form-check-label">
+            Show password
+          </label>
+        </div>
+
+        <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          {submitting ? 'Logging in…' : 'Log in'}
+        </button>
+      </form>
+    </CenteredCard>
+  )
 }
