@@ -88,6 +88,9 @@ UniCredit student card, student healthcare.
 | LIFE-01 | `/student-life`: tabbed panel, one tab per category (Bootstrap nav tabs on screens ≥ 768 px, a dropdown on smaller screens). The selected category shows its guides as cards — title, image, one-line summary. Empty category → "No guides in this category yet". | Must |
 | LIFE-02 | `/student-life/:id`: what it is, who can get it, documents, where to go, cost, official link. | Must |
 | LIFE-03 | *Merged into LIFE-01 (category tabs), 8 Dec 2026.* | – |
+| LIFE-04 | Guide cards fade/slide in when the page or a tab loads (short, staggered). No animation when the user's system has "Reduce motion" on. | Should |
+| LIFE-05 | Hovering a guide card lifts it slightly (move up + stronger shadow), so it's clear the card is clickable. Same reduce-motion rule. | Should |
+| LIFE-06 | Guide detail page: map of the guide's places (e.g. GRAS card offices, bank branches, the student clinic). Clicking a marker shows name, address and a Directions link (Google Maps, new tab). Guides without places show no map. | Should |
 
 ## 7. Scholarships (SCH)
 | ID | Requirement | Pri |
@@ -159,6 +162,7 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | User | email (unique), passwordHash, emailVerified, firstName, lastName, role, placeOfBirth?, avatarUrl?, studyProgramId, lastLoginAt? (AUTH-04: null = never logged in) |
 | Dormitory | name, shortDescription, description, pricePerMonth (KM), address, latitude, longitude, roomTypes, amenities, contact, imageUrl, applicationUrl |
 | StudentGuide | title, category, summary, content, officialUrl, imageUrl |
+| GuideLocation | guideId (→ StudentGuide, deleted with the guide), name, address, latitude, longitude |
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
 | LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), contactByEmail (default false, INS-01/05), ownerId, studyProgramId |
 | AvailabilitySlot | postId, weekday (1 = Monday … 7 = Sunday), startMinute, endMinute (minutes after midnight, multiples of 15: 1095 = 18:15); deleted with its post (INS-01, 06) |
@@ -203,7 +207,7 @@ intro page (AUTH-07).
 | GET | /dormitories, /dormitories/:id | Login | Includes `distanceKm` (DORM-06) |
 | GET | /dormitories/faculty | Login | The user's faculty `{ name, latitude, longitude }` for the map marker (DORM-03, DORM-07) |
 | POST/PUT/DELETE | /dormitories(/:id) | Admin | ADM-03 |
-| GET | /guides, /guides/:id | Login | |
+| GET | /guides, /guides/:id | Login | `/:id` also returns `locations` (LIFE-06) |
 | POST/PUT/DELETE | /guides(/:id) | Admin | ADM-04 |
 | GET | /scholarships?all=true | Login | SCH-02 |
 | GET | /scholarships/:id | Login | |

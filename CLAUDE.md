@@ -231,14 +231,16 @@ client/                      React app, dev server http://localhost:5173
                              WelcomePhotoPage (AUTH-04: AvatarUpload + Skip for now /
                              Continue, which go to `state.from` from LoginPage or /)
 server/                      Express API, http://localhost:3000
-  prisma/schema.prisma       all 12 tables + 3 enums (single source of truth)
+  prisma/schema.prisma       all 13 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables,
                              20261212..._user_last_login_at (AUTH-04),
                              20261212..._ins_requirements_update (INS-08 removed, ratings
                              per instructor, LecturePost.isActive)
+                             20261219..._guide_locations (LIFE-06)
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
-                             "Brucoš"), 10 student guides (logos in client/public/images/guides/),
+                             "Brucoš"), 10 student guides (logos in client/public/images/guides/), 
+                             29 guide places (LIFE-06)
                              5 demo scholarships (programs linked by university domain + name),
                              6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
@@ -487,6 +489,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   `4.3 (12)` or "No ratings yet".
 - Prices are whole KM (`Int`). Empty post price (`null`) shows "Free".
 - Guide categories (exact spelling, tab order): Transport, Banking, Telecom plans, Health, Other.
+- Guide places (LIFE-06): table `GuideLocation`, deleted with their guide (cascade). Only
+  `GET /api/guides/:id` returns them (`locations`). In the seed they are linked by guide **title** —
+  renaming a seed guide means renaming its key in `guideLocations` too.
 
 ## Commands
 
@@ -688,6 +693,9 @@ _Keep this short. Update it when merging._
   soon); finished for "Reduce motion". Pages with several screens have one `return` per screen.
   Client only, no logic change.
 - DORM-05: search by name + max price on /dormitories (in the browser, filters in the URL ?search= / ?maxPrice=); filter card next to the map
+- LIFE-06 guide map: `GuideLocation` table + migration `guide_locations`, 29 seed places,
+  `GET /api/guides/:id` includes `locations`. Guide page: "On the map" section with `PlacesMap`
+  (no faculty marker), popup with name, address and a Directions link.
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
@@ -695,7 +703,10 @@ the server already lets admins delete any post — only an admin page is missing
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
 Also open: ADM-08, INS-09–17 (Ahmed; INS-06 booking and INS-07 Requests received done; code still
 to come: My appointments / History, ratings, pause, search, holidays), SCH-05 and SCH-07
-(Should), NFR-07 README (still says demo students come later; add them).
+(Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
+(animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
+(LIFE-06 places are seed-only until then).
+
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
@@ -708,12 +719,10 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06
-are done, and so are UI-01, UI-02 and UI-03. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06 are done, and so are UI-01, UI-02 and UI-03. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
 if time allows, NFR-07 README, docs. ADM-05 (once the professor answers): copy ADM-03 — it has
-numbers and a fuller form than guides; recipe in `docs/how-it-works.md`. Husein's map on guides
-("Where to go"):
-locations go in the **database** (probably their own table, one guide → many places) with
-`onDelete: Cascade` to the guide; then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
-(e.g. post owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).
+numbers and a fuller form than guides; recipe in `docs/how-it-works.md`. ADM-04 form: fields for
+a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
+with `<Avatar user={...} />` (e.g. post owners in Instructions: select `firstName`, `lastName`,
+`avatarUrl`).
