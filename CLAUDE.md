@@ -94,11 +94,14 @@ client/                      React app, dev server http://localhost:5173
                              Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser,
                              Dormitory (one row of the table, used by DORM-01/02 and ADM-03)
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
-                             PublicPost (card and detail), PostInput (add new ones here)
+                             PublicPost (card), PostDetail (detail: + availability, ownerEmail),
+                             AvailabilitySlot, WEEKDAYS, WEEKDAYS_SHORT, MAX_SLOTS, PostInput
+                             (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
                              getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed)
   src/utils/posts.ts         formatPrice (null → "Free", 15 → "15 KM"), formatRating
-                             ("4.3 (12)" or "No ratings yet") (INS-01/03/11)
+                             ("4.3 (12)" or "No ratings yet"), formatAvailability ("Mon
+                             20:00–21:00 · Thu 18:15–20:15") (INS-01/03/05/11)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
@@ -121,7 +124,9 @@ client/                      React app, dev server http://localhost:5173
                              with popups, faculty marker, zoom to fit), Footer (UI-02: glass,
                              logo + one sentence, Sections links from SECTION_INFO, About with
                              CS412, team and the Snazzy Maps credit, © YEAR — worked out above
-                             the component, oxlint react/purity)
+                             AvailabilityEditor (INS-01: the post form's weekly slot rows, 1 to
+                             MAX_SLOTS, add/remove), TimePicker (INS-01: hour + minute dropdowns
+                             like a phone alarm, quarter hours only, no state of its own)
   src/pages/                 HomePage (health check + university cards; redesign = UI-01),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              SectionIntroPage (AUTH-07: a section's title, description and
@@ -165,7 +170,8 @@ client/                      React app, dev server http://localhost:5173
                              program filter ?program= — default own program, "all" = All
                              programs), MyPostsList (INS-02: own posts incl. paused, View /
                              Edit / Delete), NewPostPage + EditPostPage (both use PostForm),
-                             PostDetailPage (INS-05: full post, Book or Edit, "Paused" note)
+                             PostDetailPage (INS-05: full post, Availability line, "Email
+                             <first name>" link when allowed, Book or Edit, "Paused" note)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -191,9 +197,11 @@ server/                      Express API, http://localhost:3000
                              5 demo scholarships (programs linked by university domain + name),
                              6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
-                             SEED_DEMO_PASSWORD), 6 posts (1 paused), 5 appointments, 2 ratings
+                             SEED_DEMO_PASSWORD), 6 posts (1 paused; each with weekly slots,
+                             2 open to other times by email), 5 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
-  requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first)
+  requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
+                             availability 48–63, ownerEmail 64–70)
   src/index.ts               app setup: express.json(), /uploads (express.static, browser
                              cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -215,7 +223,10 @@ server/                      Express API, http://localhost:3000
                              http:// or https://, so no javascript: links); INS: optionalId
                              (?programId=), SESSION_LENGTHS, requireSessionLength, optionalPrice;
                              requireNumber (ADM-03: 154 or "154"; empty/missing → 400 "… is
-                             required", because Number('') would be 0)
+                             required", because Number('') would be 0); INS-01: readAvailability
+                             (1–10 weekly slots, 07:00–22:00, quarter hours, no overlaps →
+                             sorted AvailabilityInput[]), minutesToTime (1095 → "18:15"),
+                             optionalBoolean (a checkbox; missing → false)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
   src/utils/avatars.ts       pictureExtension(buffer) → 'png' | 'jpg' | null (checks the first
@@ -253,9 +264,10 @@ server/                      Express API, http://localhost:3000
                              also deletes the user's picture file)
   src/routes/posts.ts        INS-01–05 (requireAuth per route): POST /, GET / (?programId=;
                              others' active posts + owner + rating), GET /mine (must stay
-                             above /:id), GET /:id (owner + rating), PUT /:id (owner),
+                             above /:id), GET /:id (owner + rating + availability + ownerEmail
+                             only when contactByEmail), PUT /:id (owner; replaces all slots),
                              DELETE /:id (owner or admin, ADM-07); readPostInput,
-                             findPostForOwner helpers
+                             findPostForOwner, toPublicSlots (minutes → "18:15") helpers
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -509,6 +521,14 @@ _Keep this short. Update it when merging._
   (Book or Edit, "Paused" note). Seed: demo students amina / kenan / lejla `.demo@unsa.ba`
   (`SEED_DEMO_PASSWORD`), 6 posts (1 paused), 5 appointments, 2 ratings. REST Client tests:
   `server/requests/posts.http`.
+- INS-01/05 weekly availability (branch `INS-06-15-booking`): new table `AvailabilitySlot`
+  (migration `ins_availability`) and `LecturePost.contactByEmail`. Post form: `AvailabilityEditor`
+  (1–10 rows: weekday + From/Until with `TimePicker`, quarter hours, 07:00–22:00) and the "Also
+  open to other times by email" checkbox; the server checks it all in `readAvailability`.
+  `GET /api/posts/:id` also sends `availability` and `ownerEmail` (the owner's email only when
+  `contactByEmail`, never inside `owner`). Detail page: Availability line ("Mon 20:00–21:00 ·
+  Thu 18:15–20:15", `formatAvailability`) and "Need another time? Email <first name>" (`mailto:`
+  with the post title as subject; hidden on your own post). REST Client tests 48–70.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
