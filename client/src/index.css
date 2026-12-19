@@ -471,3 +471,49 @@ h1, h2, h3, h4, h5, h6,
   width: 5rem;
   flex-shrink: 0;
 }
+
+/* ---------- UI-03: animated status icons ---------- */
+/* The round icon above a message card's title (StatusIcon.tsx), e.g. the envelope on "Check your inbox".
+   The finished icon is the normal look; the animation only says where it starts (from). */
+.status-icon {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 1rem;
+  color: var(--brucos-primary);
+}
+
+/* Every line: no fill, drawn in the text color above (currentColor), round ends.
+   pathLength={1} in the SVG makes each line 1 long, so a dash of 1 and a gap of 1 covers it. */
+.status-icon .icon-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: icon-draw 0.6s ease-out both;
+}
+
+/* The inside starts once the ring is almost done; a second part a bit later */
+.status-icon .icon-mark {
+  animation-delay: 0.45s;
+}
+.status-icon .icon-mark-2 {
+  animation-delay: 0.7s;
+}
+
+/* From hidden (moved by the whole length) to drawn. "both" = hidden while waiting for the delay,
+   drawn after the end. */
+@keyframes icon-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* "Reduce motion": no animation, so the icon simply shows finished.
+   Same selector as the rule above: a weaker one (.status-icon *) would lose against it. */
+@media (prefers-reduced-motion: reduce) {
+  .status-icon .icon-line {
+    animation: none;
+  }
+}
