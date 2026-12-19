@@ -510,10 +510,35 @@ h1, h2, h3, h4, h5, h6,
   to { stroke-dashoffset: 0; }
 }
 
+/* The dot of the "!" (a small filled circle): pops in after its line, from nothing to full size.
+   transform-box + transform-origin: it grows from its own middle, not from the corner of the drawing. */
+.status-icon .icon-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: icon-pop 0.25s 0.9s ease-out both;
+}
+
+@keyframes icon-pop {
+  from { opacity: 0; transform: scale(0); }
+}
+
+/* "Couldn't verify": the whole icon shakes once, after it is drawn */
+.status-icon-alert {
+  animation: icon-shake 0.4s 1.1s ease-in-out;
+}
+
+@keyframes icon-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
 /* "Reduce motion": no animation, so the icon simply shows finished.
    Same selector as the rule above: a weaker one (.status-icon *) would lose against it. */
 @media (prefers-reduced-motion: reduce) {
-  .status-icon .icon-line {
+  .status-icon .icon-line,
+  .status-icon .icon-dot,
+  .status-icon-alert {
     animation: none;
   }
 }

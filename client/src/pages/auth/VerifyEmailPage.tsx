@@ -3,6 +3,8 @@ import { Link, useSearchParams } from 'react-router'
 import { api } from '../../api'
 import ErrorMessage from '../../components/ErrorMessage'
 import Loading from '../../components/Loading'
+import CenteredCard from '../../components/CenteredCard'
+import StatusIcon from '../../components/StatusIcon'
 
 type Status = 'verifying' | 'verified' | 'failed'
 
@@ -31,29 +33,32 @@ export default function VerifyEmailPage() {
 
   if (token && status === 'verifying') return <Loading />
 
+// UI-03: verified → a tick and Log in
+if (status === 'verified') {
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-8 col-lg-6">
-          <div className="card">
-            <div className="card-body p-4 text-center">
-              {status === 'verified' ? (
-                <>
-                  <h1 className="h3 mb-3">Your email is verified</h1>
-                  <p className="text-body-secondary">Your Brucoš+ account is ready. You can log in now.</p>
-                  <Link to="/login" className="btn btn-primary">Log in</Link>
-                </>
-              ) : (
-                <>
-                  <h1 className="h3 mb-3">We couldn't verify your email</h1>
-                  <ErrorMessage message={token ? error : 'This link has no token. Open the link from your email again.'} />
-                  <Link to="/login" className="btn btn-outline-primary">Go to log in</Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <CenteredCard
+      title="Your email is verified"
+      icon={<StatusIcon name="check" />}
+      subtitle="Your Brucoš+ account is ready. You can log in now."
+    >
+      <Link to="/login" className="btn btn-primary w-100">
+        Log in
+      </Link>
+    </CenteredCard>
+  )
+}
+
+// UI-03: no token, or the server refused it → an exclamation mark and the reason
+  return (
+    <CenteredCard
+      title="We couldn't verify your email"
+      icon={<StatusIcon name="alert" />}
+      footer="Log in with your email and password: if your account still needs verifying, you can ask for a new link there."
+    >
+      <ErrorMessage message={token ? error : 'This link has no token. Open the link from your email again.'} />
+      <Link to="/login" className="btn btn-outline-primary w-100">
+        Go to log in
+      </Link>
+    </CenteredCard>
   )
 }
