@@ -653,3 +653,10 @@ h1, h2, h3, h4, h5, h6,
   text-decoration: line-through;
   opacity: 0.6;
 }
+/* Confirm: the Day / Time / Instructor / Price boxes */
+.booking-summary-box {
+  height: 100%;
+  padding: 0.875rem;
+  border-radius: 0.9rem;
+  background: rgba(var(--brucos-primary-rgb), 0.06);
+}
