@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../api'
 import type { Dormitory, FacultyLocation } from '../types'
@@ -31,15 +31,27 @@ export default function DormitoriesPage() {
   const search = searchParams.get('search') ?? ''
   const maxPrice = searchParams.get('maxPrice') ?? ''
 
-  // Change one filter in the URL; an empty value removes it
-  function updateFilter(name: 'search' | 'maxPrice', value: string) {
-    const next = new URLSearchParams(searchParams)
-    if (value === '') {
-      next.delete(name)
-    } else {
-      next.set(name, value)
+  // What is typed in the fields. Only "Search" copies it to the URL, which filters the dorms,
+  // so the cards and the map don't change on every key press.
+  const [searchInput, setSearchInput] = useState(search)
+  const [maxPriceInput, setMaxPriceInput] = useState(maxPrice)
+
+  function applyFilters(event: FormEvent) {
+    event.preventDefault() // a form would otherwise reload the whole page
+    const next = new URLSearchParams()
+    if (searchInput.trim() !== '') {
+      next.set('search', searchInput.trim())
+    }
+    if (maxPriceInput !== '') {
+      next.set('maxPrice', maxPriceInput)
     }
     setSearchParams(next, { replace: true })
+  }
+
+  function clearFilters() {
+    setSearchInput('')
+    setMaxPriceInput('')
+    setSearchParams({}, { replace: true })
   }
 
   const searchText = search.trim().toLowerCase()
@@ -80,9 +92,10 @@ export default function DormitoriesPage() {
 
       {!loading && !error && dorms.length > 0 && (
         <div className="row g-4 mb-4">
+
           {/* DORM-05: search and price filter (left on wide screens, on top on phones) */}
           <div className="col-lg-4">
-            <div className="card p-4 h-100 d-flex flex-column">
+            <form className="card p-4 h-100 d-flex flex-column" onSubmit={applyFilters}>
               <h2 className="h5 fw-bold text-brand mb-3">Find a dorm</h2>
 
               <label htmlFor="dorm-search" className="form-label small mb-1">Search by name</label>
@@ -91,8 +104,8 @@ export default function DormitoriesPage() {
                 type="search"
                 className="form-control mb-3"
                 placeholder="e.g. Bjelave"
-                value={search}
-                onChange={(e) => updateFilter('search', e.target.value)}
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
               />
 
               <label htmlFor="dorm-max-price" className="form-label small mb-1">Max price per month</label>
@@ -104,25 +117,30 @@ export default function DormitoriesPage() {
                   step="10"
                   className="form-control"
                   placeholder="any"
-                  value={maxPrice}
-                  onChange={(e) => updateFilter('maxPrice', e.target.value)}
+                  value={maxPriceInput}
+                  onChange={(e) => setMaxPriceInput(e.target.value)}
                 />
                 <span className="input-group-text">KM</span>
               </div>
 
-              <button
-                type="button"
-                className="btn btn-outline-primary w-100"
-                disabled={search === '' && maxPrice === ''}
-                onClick={() => setSearchParams({}, { replace: true })}
-              >
-                Clear filters
-              </button>
+              <div className="d-flex gap-2">
+                <button type="submit" className="btn btn-primary flex-grow-1">
+                  Search
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-outline-primary"
+                  disabled={search === '' && maxPrice === '' && searchInput === '' && maxPriceInput === ''}
+                  onClick={clearFilters}
+                >
+                  Clear
+                </button>
+              </div>
 
               <p className="small text-body-secondary mt-auto pt-3 mb-0">
                 Showing {visibleDorms.length} of {dorms.length} dormitories, closest first.
               </p>
-            </div>
+            </form>
           </div>
 
           {/* DORM-07: the dorms that match the filters, and the user's faculty, on one map */}
@@ -130,7 +148,7 @@ export default function DormitoriesPage() {
             <div className="card p-3 h-100">
               {visibleDorms.length > 0 ? (
                 <>
-                  <PlacesMap places={mapPlaces} faculty={faculty} />
+                  <PlacesMap key={searchParams.toString()} places={mapPlaces} faculty={faculty} />
                   <p className="small text-body-secondary mt-2 mb-0">
                     Red pins: dormitories (click one for details) · Dark circle: your faculty
                   </p>
