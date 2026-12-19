@@ -733,6 +733,11 @@ decision written here won't be "forgotten" in a teammate's session.
   and INS-13's navbar count can link to it; an unknown `?tab=` opens My appointments. An answered
   card is taken off the list without reloading; on 409 the list reloads (a `reloadKey` counter
   that the `useEffect` watches). New navbar link "Appointments" for logged-in users.
+- 2026-12-19 — DORM-05: search and max-price filter run in the browser on the already loaded list
+  (6 dorms; no new endpoint). Filters in the URL (`?search=`, `?maxPrice=`) like Student life's
+  `?tab=`. Search is case-insensitive and matches anywhere in the name; an empty or invalid price
+  means no limit. Layout: filter card left, map right (equal height), stacked on phones; the map
+  shows the same filtered dorms as the cards, or "no match" in its place.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

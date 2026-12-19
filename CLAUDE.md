@@ -687,13 +687,14 @@ _Keep this short. Update it when merging._
   changed), "!" that shakes once (verify failed, reset link without token), pulsing dots (Coming
   soon); finished for "Reduce motion". Pages with several screens have one `return` per screen.
   Client only, no logic change.
+- DORM-05: search by name + max price on /dormitories (in the browser, filters in the URL ?search= / ?maxPrice=); filter card next to the map
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, DORM-05 (search/filter; Husein, branch `DORM-05-search-filter` not merged yet),
-INS-09–17 (Ahmed; INS-06 booking and INS-07 Requests received done; code still to come: My appointments / History, ratings, pause, search, holidays), SCH-05 and SCH-07
+Also open: ADM-08, INS-09–17 (Ahmed; INS-06 booking and INS-07 Requests received done; code still
+to come: My appointments / History, ratings, pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them).
 **Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
 a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.
