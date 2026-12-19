@@ -146,6 +146,7 @@ Editing a post's availability never changes existing appointments.
 |---|---|---|
 | UI-01 | Home page `/` presents Brucoš+ and its four sections (texts from `client/src/sections.ts`) with links; visitors get Register / Log in, logged-in students quick links into the sections. No server status box. Design agreed from a mockup before code. | Should |
 | UI-02 | Footer on every page: logo + one sentence, links to the four sections, About (CS412 course, team), the Snazzy Maps credit (§2), © year. On short pages it sits at the bottom of the window. | Should |
+| UI-03 | The small one-card pages (log in, register, check email, verify email, forgot and reset password, welcome photo, 404, coming soon) look the same: one card width and a centered header (title, accent bar, short explanation). Message pages show an icon that draws itself once (shown finished when the computer asks for reduced motion). Design agreed from a mockup before code. | Should |
 
 ## 9. Data model (12 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.

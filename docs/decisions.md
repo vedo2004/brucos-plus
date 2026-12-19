@@ -680,6 +680,37 @@ decision written here won't be "forgotten" in a teammate's session.
   or 400 on Send, the page shows the server's message, loads the day's times again and goes back
   to Time (the note is kept). It looks only at the status code, never the message text. The note
   is optional, max 500 characters (checked again on the server).
+- 2026-12-19 — UI-03 auth pages (PR #61, agreed from a mockup on a design canvas): **one
+  component, `CenteredCard`,** for every small one-card page instead of fixing each page's
+  classes. Reason: the 19 Dec polish check found different card widths and title alignments
+  (login/forgot/reset vs register/verify/welcome) and three pages without a card (check email,
+  404, Coming soon); with one component the frame can only be changed in one place. One width
+  for all: `col-sm-10 col-md-8 col-lg-6 col-xl-5` (about 450 px on md–xl, full width on phones) —
+  wide enough for Register's first/last name side by side. One centered header (icon, `h1`,
+  accent bar, subtitle); form fields stay left-aligned. The design rule "every page starts with
+  PageHeader" now lists these pages as an exception (Coming soon used PageHeader before).
+- 2026-12-19 — UI-03 Register: the 9 fields are split into three `fieldset`s with a `legend`
+  (`.eyebrow`): Where you study / About you / Your login. Same fields, order and logic. Reason:
+  easier to fill in; `fieldset` + `legend` is the HTML for a group (screen readers announce it),
+  no new CSS. Placeholders that only repeated the label were removed; `autoComplete="email"` /
+  `"new-password"` added.
+- 2026-12-19 — UI-03 **`StatusIcon`** (envelope, tick, "!", dots): inline SVG drawn with the
+  skyline's trick (`pathLength={1}`, `stroke-dasharray: 1 1`, `stroke-dashoffset` 1 → 0) — no
+  icon library (tech stack rule). Every drawn line is a `<path>` (the ring too, two arcs from
+  the top), like the skyline. Colors through `currentColor` = `--brucos-primary`, so dark mode
+  needs nothing. The finished icon is the normal CSS and the keyframes only say where it starts,
+  so "Reduce motion" (`animation: none`) shows it finished. Two bugs caught in testing: the
+  reduce-motion selector must be as strong as the rule it switches off (`.status-icon *` lost to
+  `.status-icon .icon-line`), and delayed parts need `both`, or they show fully during the delay
+  (the Coming soon dots flashed on). Only the Coming soon dots repeat (`infinite`): "still being
+  built"; the others play once.
+- 2026-12-19 — UI-03 smaller choices: Forgot password's "sent" screen shows the envelope and
+  Reset password's "done" screen the tick (not on the mockup, which showed only the forms — the
+  icons were reused instead of a new look); the "sent" text stays the server's own AUTH-12
+  sentence. A page with several screens (verify, forgot, reset) has one `return` per screen
+  instead of a `? :` inside one card. `AvatarUpload` got an optional `centered` prop instead of
+  a second component (the profile page keeps the side-by-side layout). Coming soon keeps the
+  requirement IDs as a small "Planned: …" footer line and gets a Back to home button.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

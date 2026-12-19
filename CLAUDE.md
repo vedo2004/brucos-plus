@@ -121,7 +121,8 @@ client/                      React app, dev server http://localhost:5173
                              ChangePasswordForm (AUTH-09: current/new/confirm, own state),
                              Avatar (AUTH-04: picture or initials in a circle, size prop;
                              takes any { firstName, lastName, avatarUrl }), AvatarUpload
-                             (picture + Upload/Replace/Remove; used on Profile + welcome page),
+                             (picture + Upload/Replace/Remove; used on Profile + welcome page;
+                             `centered` prop = picture above the buttons, for the welcome page),
                              DeadlineBadge (SCH-06: Active / Closes soon / Closed after a deadline),
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
@@ -148,14 +149,21 @@ client/                      React app, dev server http://localhost:5173
                              BookingStepBar (1 Day — 2 Time — 3 Confirm), DayPicker (strip on a
                              phone, 7-column calendar from 768 px), TimeSlotPicker (Morning /
                              Afternoon / Evening, taken crossed out, dashed = can be added),
-                             BookingConfirm (summary boxes + note, max 500)
+                             BookingConfirm (summary boxes + note, max 500),
+                             UI-03 small pages: CenteredCard (one card, ~450 px on desktop, full
+                             width on phones; centered header: optional icon, h1, accent bar,
+                             subtitle; children; optional footer line under a divider — used by
+                             the login flow, 404 and Coming soon), StatusIcon (name mail | check |
+                             alert | wait: round SVG icon that draws itself once, alert then shakes
+                             once, wait's three dots keep pulsing; CSS `.status-icon` in index.css)
   src/pages/                 HomePage (UI-01: hero with SarajevoSkyline — visitors: intro,
                              Register / Log in, "How to become a member" steps; students: "Hi,
                              <name>", buttons into the sections (+ Admin panel for admins) —
                              then one SectionBand per section: visitors see the section's
                              points, students its highlight component; visitors also get a
                              closing Register / Log in band),
-                             ComingSoonPage (uses PageHeader), NotFoundPage,
+                             ComingSoonPage and NotFoundPage (UI-03: CenteredCard; Coming soon
+                             shows "Planned: <IDs>", 404 a big "404"),
                              SectionIntroPage (AUTH-07: a section's title, description and
                              points from sections.ts + Log in (passes state.from = path +
                              search) / Register),
@@ -362,8 +370,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   variable to **both** mode blocks in `index.css`.
 - **Every page starts with `<PageHeader title subtitle? actions? />`** inside a
   `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid. Exceptions: the
-  small one-card pages of the login flow (login, verify, welcome photo) and the section intro
-  page (`SectionIntroPage`) use an `h1` inside the card, and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
+  **small one-card pages** — the login flow (login, register, check email, verify email, forgot
+  and reset password, welcome photo), 404 and Coming soon — use
+  `<CenteredCard title subtitle? icon? footer?>` (UI-03: it has the container, the width and the
+  `h1`; no PageHeader); the section intro page (`SectionIntroPage`) uses an `h1` inside its card;
+  and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
   PageHeader — the layout has them; start directly with the content (see `AdminUsersPage`).
   Admin sub-pages (a New/Edit form) are child routes of `/admin` too: a "← Back" link, then a
   card with an `h2` title (see `AdminGuideFormPage`).
@@ -377,10 +388,17 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
   `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
   database name.
-- **Polish now (19–23 Dec):** the footer (UI-02) and the home page (UI-01) are done; next are
-  visual polish redesigns of Vedad's pages (auth, profile, admin), each agreed from a mockup
-  before code. The intro pages, the footer and the home page read the section texts from
-  `client/src/sections.ts` — change a section's title or text there, once.
+- **Status icons and animations (UI-03):** a message card's icon is `<StatusIcon name="…" />` in
+  `CenteredCard`'s `icon` slot — no icon library. New CSS animations follow the same pattern as
+  the skyline and the status icons: the **finished look is the normal CSS**, `@keyframes` only say
+  where it starts (`from`), `both` keeps it hidden during an `animation-delay`, and every
+  animation gets a line in the `prefers-reduced-motion` rule **with the same selector** (a weaker
+  one like `.status-icon *` loses on specificity, and the icon keeps moving).
+- **Polish now (19–23 Dec):** the footer (UI-02), the home page (UI-01) and the auth pages + 404 +
+  Coming soon (UI-03) are done; next are visual polish redesigns of Vedad's admin panel and
+  profile page, each agreed from a mockup before code. The intro pages, the footer and the home
+  page read the section texts from `client/src/sections.ts` — change a section's title or text
+  there, once.
 
 ## Key domain rules (easy to get wrong)
 
@@ -641,6 +659,16 @@ _Keep this short. Update it when merging._
   were merged by their author).
 - Polish check (19 Dec): 39 pages at phone and desktop width, light and dark, as visitor, student
   and admin — no sideways scrolling, no broken images, no console errors, no bugs in Vedad's areas.
+  Inconsistencies found: auth card widths and title alignment differed, check-email / 404 /
+  Coming soon had no card (fixed by UI-03); the admin Scholarships tab says "Not built yet
+  (ADM-05)" and the admin panel is all card grids (next: admin redesign).
+- UI-03 auth pages (PR #61, agreed from a mockup): `CenteredCard` for login, register (three
+  `fieldset` groups: Where you study / About you / Your login), check email, verify email, forgot
+  and reset password, welcome photo (`AvatarUpload centered`), 404 and Coming soon — one width,
+  one centered header. `StatusIcon`: envelope (check email, forgot sent), tick (verified, password
+  changed), "!" that shakes once (verify failed, reset link without token), pulsing dots (Coming
+  soon); finished for "Reduce motion". Pages with several screens have one `return` per screen.
+  Client only, no logic change.
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
@@ -664,10 +692,11 @@ Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link 
 server terminal.
 
 **Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06
-are done, and so are UI-01 and UI-02. Vedad: polish redesigns of his own pages (auth, profile,
-admin — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08 if time allows,
-NFR-07 README, docs. ADM-05 (once the professor answers): copy ADM-03 — it has numbers and a fuller
-form than guides; recipe in `docs/how-it-works.md`. Husein's map on guides ("Where to go"):
+are done, and so are UI-01, UI-02 and UI-03. Vedad: polish redesigns of his own pages (admin
+panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
+if time allows, NFR-07 README, docs. ADM-05 (once the professor answers): copy ADM-03 — it has
+numbers and a fuller form than guides; recipe in `docs/how-it-works.md`. Husein's map on guides
+("Where to go"):
 locations go in the **database** (probably their own table, one guide → many places) with
 `onDelete: Cascade` to the guide; then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
 (e.g. post owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).
