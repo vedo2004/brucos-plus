@@ -83,6 +83,21 @@ export type AdminUser = {
 // INS-01: the session lengths a post can have, in minutes. Must match SESSION_LENGTHS on the server.
 export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
 
+// INS-01, INS-05: one weekly time slot as the API sends and receives it,
+// e.g. { weekday: 4, start: "18:15", end: "20:15" } = Thursday 18:15–20:15
+export type AvailabilitySlot = {
+  weekday: number // 1 = Monday … 7 = Sunday
+  start: string // "HH:MM"
+  end: string // "HH:MM"
+}
+
+// INS-01, INS-05: weekday names; WEEKDAYS[weekday - 1] gives the label (1 = Monday)
+export const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+export const WEEKDAYS_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+
+// INS-01: at most this many slots per post. Must match MAX_SLOTS on the server.
+export const MAX_SLOTS = 10
+
 // INS-01: one post as the server sends it (one row of the LecturePost table)
 export type LecturePost = {
   id: number
@@ -94,6 +109,7 @@ export type LecturePost = {
   sessionLength: number
   pricePerSession: number | null // null = "Free"
   isActive: boolean // false = paused (INS-16)
+  contactByEmail: boolean // INS-01, INS-05: "Also open to other times by email"
   ownerId: number
   studyProgramId: number
   createdAt: string
@@ -120,6 +136,12 @@ export type PublicPost = LecturePost & {
   rating: InstructorRating | null
 }
 
+// INS-01, INS-05: one post as GET /api/posts/:id sends it: a PublicPost plus its weekly slots.
+// Only the detail answer has the slots (the All posts and My posts lists don't need them).
+export type PostDetail = PublicPost & {
+  availability: AvailabilitySlot[]
+}
+
 // INS-01, INS-02: what the post form sends to POST /api/posts and PUT /api/posts/:id
 export type PostInput = {
   title: string
@@ -130,7 +152,10 @@ export type PostInput = {
   sessionLength: number
   pricePerSession: number | null
   studyProgramId: number
+  availability: AvailabilitySlot[] // INS-01: 1–10 weekly slots
+  contactByEmail: boolean // INS-01: "Also open to other times by email"
 }
+
 // DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)
 export type Dormitory = {
   id: number

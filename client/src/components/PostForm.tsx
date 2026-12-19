@@ -1,8 +1,10 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { useAuth } from '../context/AuthContext'
-import { SESSION_LENGTHS, type PostInput } from '../types'
+import { SESSION_LENGTHS, type AvailabilitySlot, type PostInput } from '../types'
 import ErrorMessage from './ErrorMessage'
 import StudyProgramSelect from './StudyProgramSelect'
+import AvailabilityEditor from './AvailabilityEditor'
+import { findSlotProblems, newSlot } from '../utils/availability'
 
 type Props = {
   initial?: PostInput // Edit (INS-02) passes the post's current values; New leaves it out
@@ -41,6 +43,13 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
   const { user } = useAuth()
 
   const [form, setForm] = useState<PostFormState>(() => toFormState(initial, user?.studyProgramId))
+
+  // INS-01: the slots and the checkbox live in their own state, because they aren't plain text
+  // fields like the rest of the form. Edit starts with the post's slots, New with one Monday row.
+  const [availability, setAvailability] = useState<AvailabilitySlot[]>(
+    () => initial?.availability ?? [newSlot([], initial?.sessionLength ?? 60)],
+  )
+  const [contactByEmail, setContactByEmail] = useState(initial?.contactByEmail ?? false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -53,6 +62,12 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+
+    // INS-01: don't send while a slot row shows a red message; the server would only refuse it
+    if (findSlotProblems(availability, Number(form.sessionLength)).some(Boolean)) {
+      setError('Please fix the time slots marked in red first.')
+      return
+    }
     setSubmitting(true)
     try {
       // Convert the text fields to what the server expects (PostInput)
@@ -65,6 +80,8 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         sessionLength: Number(form.sessionLength),
         pricePerSession: form.pricePerSession.trim() === '' ? null : Number(form.pricePerSession),
         studyProgramId: Number(form.studyProgramId),
+        availability,
+        contactByEmail,
       })
     } catch (err) {
       // The server's 400 message ("Lecture title is required", …) shows above the form
@@ -193,6 +210,30 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
           />
           <div className="form-text">Leave empty for a free session.</div>
         </div>
+      </div>
+
+      {/* INS-01: weekly availability. Below session length, because the rows check against it. */}
+      <fieldset className="mb-3">
+        <legend className="form-label fs-6 mb-2">Weekly availability</legend>
+        <AvailabilityEditor
+          slots={availability}
+          sessionLength={Number(form.sessionLength)}
+          onChange={setAvailability}
+        />
+      </fieldset>
+
+      <div className="form-check mb-4">
+        <input
+          id="contactByEmail"
+          type="checkbox"
+          className="form-check-input"
+          checked={contactByEmail}
+          onChange={(event) => setContactByEmail(event.target.checked)}
+        />
+        <label htmlFor="contactByEmail" className="form-check-label">
+          Also open to other times by email
+        </label>
+        <div className="form-text">Students will see an "Email" link on your post for times outside your slots.</div>
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting}>
