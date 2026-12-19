@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../../api'
-import type { PublicPost } from '../../types'
+import type { PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatPrice, formatRating } from '../../utils/posts'
+import { formatAvailability, formatPrice, formatRating } from '../../utils/posts'
 import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
@@ -12,7 +12,8 @@ import Avatar from '../../components/Avatar'
 // CSS white-space: pre-line keeps the line breaks (Enter) the owner typed in the post form
 const keepLineBreaks = { whiteSpace: 'pre-line' } as const
 
-// INS-05: one post with all its details, and "Book appointment" (hidden on your own post).
+// INS-05: one post with all its details, its weekly availability and "Book appointment" (hidden on
+// your own post), plus "Need another time? Email <first name>" when the owner allows it.
 // INS-11: the instructor's average rating. INS-16: a paused post shows "Paused" and can't be booked.
 export default function PostDetailPage() {
   const { id } = useParams()
@@ -21,7 +22,7 @@ export default function PostDetailPage() {
   // The last answer from the API, and which id it is for (same pattern as ScholarshipDetailPage)
   const [result, setResult] = useState<{
     id: string | undefined
-    post: PublicPost | null
+    post: PostDetail | null
     error: string | null
   } | null>(null)
 
@@ -30,7 +31,7 @@ export default function PostDetailPage() {
     let ignore = false // becomes true if the id changes before this answer arrives
 
     api
-      .get<PublicPost>(`/posts/${id}`)
+      .get<PostDetail>(`/posts/${id}`)
       .then((data) => {
         if (!ignore) setResult({ id, post: data, error: null })
       })
@@ -54,6 +55,14 @@ export default function PostDetailPage() {
   const isOwner = post !== null && post.ownerId === user?.id
   // Back to the tab you most likely came from
   const backTo = isOwner ? '/instructions?tab=mine' : '/instructions'
+
+  // INS-05: "Need another time? Email Amina". A mailto: link opens the student's email app with the
+  // owner's address and the post title as subject. encodeURIComponent makes the title safe inside
+  // a link ("C++" would otherwise turn into spaces). null = no link (the owner didn't allow email).
+  const emailLink =
+    post !== null && post.ownerEmail !== null
+      ? `mailto:${post.ownerEmail}?subject=${encodeURIComponent(post.title)}`
+      : null
 
   return (
     <div className="container py-5">
@@ -120,6 +129,20 @@ export default function PostDetailPage() {
                   </div>
                 </div>
               </div>
+
+              {/* INS-05: when the instructor is available each week, e.g. "Mon 20:00–21:00 · Thu 18:15–20:15" */}
+              <section className="mb-4">
+                <h2 className="h5 fw-bold text-brand">Availability</h2>
+                <p className="mb-0">
+                  {post.availability.length > 0 ? formatAvailability(post.availability) : 'No weekly times set yet.'}
+                </p>
+                {/* INS-05: only if the owner ticked "Also open to other times by email", never on your own post */}
+                {emailLink && !isOwner && (
+                  <p className="small mt-2 mb-0">
+                    Need another time? <a href={emailLink}>Email {post.owner.firstName}</a>
+                  </p>
+                )}
+              </section>
 
               {/* INS-01: the texts the owner wrote, with their line breaks kept */}
               <section className="mb-4">
