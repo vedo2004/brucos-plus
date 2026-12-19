@@ -71,6 +71,7 @@ body {
 /* Headings, the logo and big titles use Oswald; all other text stays DM Sans */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
+.display-3,
 .display-5,
 .navbar-brand {
   font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
@@ -323,4 +324,30 @@ h1, h2, h3, h4, h5, h6,
 
 .pre-line {
   white-space: pre-line;
+}
+
+/* ---------- UI-01: home page ---------- */
+/* A small line in capitals above a big title, e.g. "For students in Sarajevo" */
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brucos-muted);
+}
+
+/* The numbered circles in "How it works" */
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--brucos-primary);
+  color: var(--brucos-on-primary);
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
 }
