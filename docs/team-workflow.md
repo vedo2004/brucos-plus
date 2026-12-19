@@ -36,7 +36,8 @@ this feature's files are listed.
    'origin/<branch>'"*. *"ahead of … by 2 commits"* = push first. On GitHub, the PR's **Commits**
    tab ends with your latest commit. (PR #42 was merged without its last two commits; they needed
    a second PR.)
-2. **A teammate clicked through it** and merges it — not the author.
+2. **A teammate clicked through it** and merges it — not the author. (PRs #46–#50 were merged by
+   their author; ask a teammate to click through `main` afterwards when that happens.)
 3. After the merge, `git branch -d <branch>` is your check: if it says *"not fully merged"*, some
    commit didn't reach `main`. Don't force it with `-D`; push the branch and open a new PR.
 
@@ -46,8 +47,9 @@ pushing, the fix is in "Two common Git fixes" below.
 
 ## When a PR has conflicts
 "This branch has conflicts that must be resolved" = a teammate merged something into `main`
-after your last pull that changes the **same lines** (often the imports or routes in
-`client/src/App.tsx`). Fix it on your laptop, from the repo root:
+after your last pull that changes the **same lines** (often imports, or route lines — since
+NFR-07 those are in your section's file in `client/src/routes/`, so `client/src/App.tsx` rarely
+conflicts any more). Fix it on your laptop, from the repo root:
 ```bash
 git checkout main
 git pull
@@ -68,7 +70,7 @@ git push
 To make conflicts rarer: if a teammate merged while you worked, `git merge main` into your
 branch **before** opening the PR.
 
-## Two common Git fixes
+## Common Git fixes
 **Wrote (or `git add`-ed) code on `main` by mistake, not committed yet?** Nothing to undo —
 uncommitted changes aren't tied to a branch, they move with you:
 ```bash
@@ -92,6 +94,16 @@ git add <the fixed file>
 git commit --amend --no-edit          # --no-edit keeps the message, no editor opens
 ```
 Only for commits that are **not pushed**: after amending a pushed commit, `git push` refuses.
+
+**Moving a file?** Use `git mv old/path new/path` (Git records a rename and keeps the history),
+then **close the old tab** in VS Code and open the file again from the Explorer sidebar. Saving an
+old tab silently re-creates the file at its old place (happened with `sections.ts`, 18 Dec).
+Prefer `git add <file names>` over `git add .`, so a stray file can't slip into the commit.
+
+**`npm install` changed `package-lock.json`, but you added no package?** Look with `git diff`: if
+it only added lines like `"peer": true` (a different npm version's bookkeeping), throw it away
+with `git restore client/package-lock.json` (or `server/…`). Otherwise `git checkout` to another
+branch may refuse ("Your local changes … would be overwritten").
 
 ## Rules that keep context in sync
 - Long chats lose detail. Start a fresh session per task; rely on files, not chat history.

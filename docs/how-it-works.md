@@ -85,15 +85,28 @@ Logout: token removed + user = null (nothing to do on the server)
   narrow first: `if (!req.user) throw new HttpError(401, 'Please log in')`, then use
   `req.user.id` / `req.user.role`. Never trust a user id sent in the request body.
 - To send a user to the browser, always use `select: publicUserFields`.
-- **After login** LoginPage only calls `saveLogin(...)`; its guard
-  `if (user) return <Navigate to="/" replace />` then sends the student home. Don't add a
-  `navigate(...)` after `saveLogin` as well: React Router runs navigations as transitions, the
-  page re-renders with the user set first, and the guard wins anyway (that was the jump through
-  `/dormitories`, fixed in PR #17). To change where login leads, change the guard — AUTH-04
-  did: `<Navigate to={firstLogin && !user.avatarUrl ? '/welcome/photo' : '/'} replace />`.
-  `firstLogin` comes from the login answer: the server reads `User.lastLoginAt` **before**
-  setting it to now, and `null` means this is the first successful login. LoginPage keeps it in
-  a `useState`, set right before `saveLogin`, so the guard already knows it on the next render.
+- **After login** LoginPage only calls `saveLogin(...)`; its guard (`if (user) { … }`) then
+  sends the student on. Don't add a `navigate(...)` after `saveLogin` as well: React Router runs
+  navigations as transitions, the page re-renders with the user set first, and the guard wins
+  anyway (that was the jump through `/dormitories`, fixed in PR #17). To change where login
+  leads, change the guard. Today (AUTH-04 + AUTH-07):
+  ```tsx
+  const location = useLocation()                     // a hook: above the early return
+  const from = (location.state as { from?: string } | null)?.from
+  const backTo = from && from.startsWith('/') && !from.startsWith('//') ? from : '/'
+
+  if (user) {
+    if (firstLogin && !user.avatarUrl) return <Navigate to="/welcome/photo" state={{ from: backTo }} replace />
+    return <Navigate to={backTo} replace />
+  }
+  ```
+  `from` is the address an intro page's Log in sent (see "Logged-out visitors" in section 5). Only
+  an address inside the app is followed (one leading `/`): otherwise the login page would be an
+  *open redirect* (`//evil.com` is read by browsers as another site). `firstLogin` comes from the
+  login answer: the server reads `User.lastLoginAt` **before** setting it to now, and `null` means
+  this is the first successful login. LoginPage keeps it in a `useState`, set right before
+  `saveLogin`, so the guard already knows it on the next render. The welcome page reads the same
+  `state.from` for its Continue / Skip link (`?? '/'`).
 
 ### Recipe: a protected endpoint
 ```ts
@@ -110,7 +123,8 @@ router.get('/mine', requireAuth, async (req, res) => {
 })
 ```
 On the frontend nothing extra is needed: `api.get(...)` already sends the token, and the page
-should be wrapped in `<ProtectedRoute>` in `App.tsx`.
+goes into its section's routes file (`client/src/routes/`), which `App.tsx` already wraps in
+`<ProtectedRoute>` — see "Routes: one file per section" in section 5.
 
 ### The "me" routes: profile and password (AUTH-08, AUTH-09)
 All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
@@ -293,8 +307,11 @@ register until PR #11.
 
 ## 5. Frontend
 - `main.tsx` wraps the app: `BrowserRouter` (routing) → `AuthProvider` (logged-in user) → `App`.
-- `App.tsx` lists every route. `<Navbar />` is outside `<Routes>`, so it's on every page.
-  Protected pages: `<ProtectedRoute>…</ProtectedRoute>`; admin pages: `<ProtectedRoute adminOnly>`.
+- `App.tsx` is the map of the site: public pages one by one, **one line per section**, a few
+  single pages, and `*`. `<Navbar />` and `<Footer />` are outside `<Routes>`, so they're on every
+  page; they sit with `<main className="flex-grow-1">` in a `d-flex flex-column min-vh-100` column,
+  so the footer stays at the window's bottom on short pages (UI-02). Protected: `<ProtectedRoute>`
+  (`section="…"` on the four sections, AUTH-07); admin: `<ProtectedRoute adminOnly>`.
 - `api.ts` is the **only** place that calls `fetch`: `api.get<Type>('/path')`,
   `api.post<Type>('/path', body)`. It adds the token and throws `ApiError` with the server's
   message. The `<Type>` is a generic: you tell it what comes back, and TypeScript checks the rest.
@@ -306,6 +323,55 @@ register until PR #11.
 - `types.ts` holds types for backend data. When a route's response changes, change its type.
 - Styling: Bootstrap classes only (`container`, `row`/`col-md-6`, `card`, `btn btn-primary`,
   `alert alert-danger`, spacing like `py-5`, `mb-3`, `me-2`).
+
+### Routes: one file per section (NFR-07)
+`App.tsx` gives each section **one** line; the `/*` sends every address that starts with it to
+the section's file in `client/src/routes/` (React Router calls these *descendant routes*):
+```tsx
+// App.tsx
+<Route path="/dormitories/*" element={<ProtectedRoute section="dormitories"><DormitoryRoutes /></ProtectedRoute>} />
+
+// routes/DormitoryRoutes.tsx
+export default function DormitoryRoutes() {
+  return (
+    <Routes>
+      <Route index element={<DormitoriesPage />} />           {/* /dormitories */}
+      <Route path=":id" element={<DormitoryDetailPage />} />  {/* /dormitories/3 — relative, no leading / */}
+      <Route path="*" element={<NotFoundPage />} />           {/* /dormitories/3/xyz */}
+    </Routes>
+  )
+}
+```
+- Forget the `/*` in `App.tsx` and only the list works; every detail page is "Page not found".
+- Every section file needs its own `path="*"`: `App.tsx` already handed the whole `/dormitories/*`
+  to the file, so its own `*` never sees `/dormitories/3/xyz` — without it the page is empty.
+- Order inside a file doesn't decide the match: React Router ranks routes, and a fixed word like
+  `new` beats a placeholder like `:id`. Still list `new` before `:id` for the reader.
+- `?tab=`, `?all=true` and link `state` work as before: the `?…` part isn't route matching.
+- Admin: `AdminRoutes.tsx` wraps its tabs in a **pathless** layout route `<Route element={<AdminLayout />}>`
+  (draws the frame, adds nothing to the URL); its `*` sits outside the layout.
+
+**Recipe: a new page in a section** — add one line to that section's file, path relative to the
+section (`<Route path=":id/book" element={<BookPage />} />` in `InstructionRoutes.tsx`), import the
+page there with `../pages/...`. `App.tsx` doesn't change. Add the route to `docs/requirements.md` §10.
+
+**Recipe: a new section** — a routes file in `client/src/routes/`, one line in `App.tsx`
+(`path="/x/*"`, `<ProtectedRoute section="x">`), an entry in `SECTION_INFO` (`client/src/sections.ts`,
+also add `'x'` to `SectionKey`), a `NavLink` in `Navbar.tsx`. The intro page and the footer link
+then work by themselves.
+
+### Logged-out visitors: section intro pages (AUTH-07)
+`ProtectedRoute` decides what a guest gets:
+```tsx
+if (!user) return section ? <SectionIntroPage section={section} /> : <Navigate to="/login" replace />
+```
+`SectionIntroPage` looks up `SECTION_INFO[section]` (title, description, points) and shows Log in
+/ Register. Log in passes the wanted address along —
+`<Link to="/login" state={{ from: location.pathname + location.search }}>` — and LoginPage's guard
+goes back there after logging in (section 3). Because the guard wraps the whole section line, the
+address stays in the browser (`/scholarships/3`) while the intro shows. The texts are in
+`client/src/sections.ts`; the footer reads the same object (`Object.values(SECTION_INFO)` keeps the
+written order).
 
 ### Forms (see RegisterPage / LoginPage)
 - Controlled inputs: `value={form.x}` + `onChange={handleChange}`; every input's `name` matches
@@ -351,15 +417,19 @@ when you come back. State kept in the page itself (the Edit profile form) surviv
 On small screens StudentLifePage swaps its 5 tabs for a `<select>`; ProfilePage's 2 tabs fit.
 
 **Tabs that are separate pages** (the admin panel): when each tab has its own URL
-(`/admin/users`, `/admin/dormitories`), use a **layout route** instead of `?tab=`. In `App.tsx`
-the parent route has children between its tags; the parent's component draws what all tabs
-share and puts `<Outlet />` where the open child goes:
+(`/admin/users`, `/admin/dormitories`), use a **layout route** instead of `?tab=`. The parent
+route has children between its tags; the parent's component draws what all tabs share and puts
+`<Outlet />` where the open child goes. In `routes/AdminRoutes.tsx` (since NFR-07; `App.tsx` has
+`<Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />`):
 ```tsx
-<Route path="/admin" element={<ProtectedRoute adminOnly><AdminLayout /></ProtectedRoute>}>
-  <Route index element={<Navigate to="/admin/users" replace />} />   {/* exactly /admin */}
-  <Route path="users" element={<AdminUsersPage />} />                 {/* no leading / */}
-  <Route path="dormitories" element={<EmptyState text="Not built yet (ADM-03)" />} />
-</Route>
+<Routes>
+  <Route element={<AdminLayout />}>                                   {/* pathless: frame only */}
+    <Route index element={<Navigate to="/admin/users" replace />} />  {/* exactly /admin */}
+    <Route path="users" element={<AdminUsersPage />} />                {/* no leading / */}
+    <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
+  </Route>
+  <Route path="*" element={<NotFoundPage />} />
+</Routes>
 ```
 The tabs in `AdminLayout` are `<NavLink to=... className="nav-link">` — NavLink adds `active` by
 itself, also on pages below the tab (`/admin/guides/new`). Phones get a `<select>` whose value is
@@ -372,8 +442,8 @@ the section the URL **starts with**
    `AdminLayout`, which already has the `container`, the "Admin" PageHeader and the tabs — so
    the page returns its content directly, wrapped in a Fragment `<>…</>`, no container, no
    PageHeader (see `AdminUsersPage`).
-2. In `App.tsx`, replace that tab's `EmptyState` element with your page. Nothing else:
-   `ProtectedRoute adminOnly` on the parent already protects every tab.
+2. In `routes/AdminRoutes.tsx`, replace that tab's `EmptyState` element with your page. Nothing
+   else: `ProtectedRoute adminOnly` on the `/admin/*` line in `App.tsx` already protects every tab.
 3. The server routes need `requireAuth, requireAdmin` (see the admin recipe in section 3).
 4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
    first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
@@ -439,14 +509,15 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
    `navigate('/admin/dormitories', { replace: true, state: { savedTitle: saved.name } })` —
    `replace` so Back doesn't reopen the form; the list shows "… was saved" from
    `useLocation().state` (type it like `LocationState` in CheckEmailPage).
-3. `App.tsx`, inside the `/admin` route — **add** new lines, don't type over an existing one (a
-   replaced `guides/new` line once broke New guide, and `npm run build` can't notice a missing route):
+3. `routes/AdminRoutes.tsx`, inside the `AdminLayout` route — **add** new lines, don't type over
+   an existing one (a replaced `guides/new` line once broke New guide, and `npm run build` can't
+   notice a missing route):
    ```tsx
    <Route path="dormitories" element={<AdminDormitoriesPage />} />
    <Route path="dormitories/new" element={<AdminDormitoryFormPage />} />
    <Route path="dormitories/:id/edit" element={<AdminDormitoryFormPage />} />
    ```
-   (a fixed word like `new` wins over `:id`; the parent's `ProtectedRoute adminOnly` protects all).
+   (a fixed word like `new` wins over `:id`; `ProtectedRoute adminOnly` on `/admin/*` protects all).
 4. Add the new client routes to `docs/requirements.md` §10 and the type to `types.ts` if needed.
 
 ### Number inputs and pasting (ADM-03 form)
@@ -574,7 +645,8 @@ export default function DormitoriesPage() {
   )
 }
 ```
-Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, add the type to
+Then: put the page in `src/pages/`, add or replace its line in the section's file in
+`src/routes/` (e.g. the `ComingSoonPage` for `:id/book` in `InstructionRoutes.tsx`), add the type to
 `types.ts`. Lists need a `key` (use the database `id`). For a detail page, read the id with
 `const { id } = useParams()` from `'react-router'` and use `[id]` as the `useEffect` dependency.
 
@@ -602,6 +674,10 @@ Then: put the page in `src/pages/`, replace its `ComingSoonPage` in `App.tsx`, a
   stretching) and the initials on `--brucos-primary`. `background-clip: padding-box` keeps that
   blue out of the semi-transparent ring (it showed in dark mode). `Avatar` sets only the size
   inline — the one exception to "no inline styles".
+- **Footer** (UI-02): `.footer.glass` keeps only the **top** border and casts its shadow upwards
+  (the mirror of `.navbar.glass`); `.footer-brand` gives the logo Oswald; `.footer ul a` makes the
+  section links muted grey with the brand color on hover — through `--brucos-*` variables, so dark
+  mode needs nothing extra. It sits at the window's bottom via the `App.tsx` column (section 5).
 - **Animated background:** three `.cloud` divs (radial gradients) in a fixed layer behind the
   page (`z-index: -1`, `pointer-events: none`), each moved by a `@keyframes` animation on
   `transform` only (GPU, cheap), 26/32/38 s, `alternate`. Turned off for users with

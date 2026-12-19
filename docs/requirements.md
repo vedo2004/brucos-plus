@@ -4,8 +4,8 @@ Markdown copy of `docs/Requirements.pdf` (Dec 3, 2026 · Vedad). This file is th
 version: when a requirement changes, edit it here and note it in `docs/decisions.md`.
 
 **IDs:** use them in task titles, branch names and commit messages.
-**Priority:** *Must* = needed to pass, build first. *Should* = only if every Must works by the
-18 December feature freeze.
+**Priority:** *Must* = needed to pass, build first. *Should* = only if every Must works. (The
+18 December feature freeze was dropped on 18 Dec; work continues until the 24 Dec submission.)
 
 ## 1. Scope
 In scope: (1) Accounts — registration, login, profile, admin panel; (2) Dormitories;
@@ -21,10 +21,12 @@ Not a goal: production readiness, payments, real deployment, mobile app. Runs on
 ## 2. Tech stack
 See `CLAUDE.md`. API keys: Maps key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (restrict to
 localhost + Maps JavaScript API in Google Cloud). Holiday key in `server/.env` only.
-Map style credit in footer and README: "Map style: <style name> by <author>, Snazzy Maps".
+Map style credit in footer and README: "Map style: Muted Blue by Anonymous, Snazzy Maps" (chosen
+18 Dec, in the footer's About column since UI-02).
 
 ## 3. Roles and permissions
 Roles: `STUDENT`, `ADMIN`, plus guests. Every page except landing, login and register requires login.
+A guest who opens a section sees only its intro page (AUTH-07), never its content.
 
 | Action | Guest | Student | Admin |
 |---|---|---|---|
@@ -44,7 +46,7 @@ Roles: `STUDENT`, `ADMIN`, plus guests. Every page except landing, login and reg
 | AUTH-04 | After first successful login: "Add a profile picture" with Upload / Skip. JPG or PNG, max 2 MB. | Must |
 | AUTH-05 | Login returns JWT valid 24 h. Wrong details → "Invalid email or password". Unverified → "Please verify your email first" + Resend link button. | Must |
 | AUTH-06 | Logout removes token, returns to login. | Must |
-| AUTH-07 | Protected page while logged out → redirect to `/login`. | Must |
+| AUTH-07 | Protected page while logged out: on a **section** (Dormitories, Student life, Scholarships, Instructions) every address of the section shows that section's **intro page** — a short explanation of what it offers + Log in and Register buttons. Log in returns to the address the visitor wanted (first login: the AUTH-04 picture page first). Other protected pages (profile, appointments, welcome photo, admin) → redirect to `/login`. *Changed 18 Dec 2026 at the professor's request; was "redirect to `/login`".* | Must |
 | AUTH-08 | `/profile` shows details + Edit profile: first/last name, place of birth, study program, picture (upload/replace/remove). Email not editable. | Must |
 | AUTH-09 | Change password: current, new, confirm. Wrong current → error; new follows AUTH-03. | Must |
 | AUTH-10 | Email verification: account starts unverified, "Check your inbox"; link `/verify-email?token=…` verifies and leads to login. Single use, expires 24 h. | Must |
@@ -134,6 +136,14 @@ cancels; only a student with a completed lesson with that instructor can rate th
 optional reason) | CANCELLED (student cancels).
 APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated; student can rate the instructor).
 
+## 8a. Site-wide pages (UI)
+*Added 18 Dec 2026 at the professor's request — see `docs/decisions.md`.*
+
+| ID | Requirement | Pri |
+|---|---|---|
+| UI-01 | Home page `/` presents Brucoš+ and its four sections (texts from `client/src/sections.ts`) with links; visitors get Register / Log in, logged-in students quick links into the sections. No server status box. Design agreed from a mockup before code. | Should |
+| UI-02 | Footer on every page: logo + one sentence, links to the four sections, About (CS412 course, team), the Snazzy Maps credit (§2), © year. On short pages it sits at the bottom of the window. | Should |
+
 ## 9. Data model (11 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
 
@@ -155,6 +165,10 @@ Average rating = average score of all ratings whose `instructorId` is that user.
 
 ## 10. Pages and API (the frontend ↔ backend contract)
 ### Pages
+In `client/src/App.tsx` each section is one route (`/dormitories/*` …); its pages are listed in
+`client/src/routes/<Section>Routes.tsx` (NFR-07). Logged out, a section's addresses show its
+intro page (AUTH-07).
+
 | Area | Routes |
 |---|---|
 | Public | `/`, `/login`, `/register`, `/check-email`, `/verify-email`, `/forgot-password`, `/reset-password` |
@@ -217,4 +231,6 @@ needed, cached by the browser for a year); `avatarUrl` holds that path.
 - **NFR-05** Responsive with Bootstrap grid and collapsing navbar.
 - **NFR-06** `npx prisma db seed`: universities, programs, 1 admin, 3 students, dorms, guides, scholarships, posts, ratings.
 - **NFR-07** Same folder structure and naming in every module; README explains install and run.
+  Client routes: one file per section in `client/src/routes/`, one line per section in `App.tsx`
+  (18 Dec, professor's request).
 - **NFR-08** Email tokens: 32 random bytes, single use, expire (24 h / 1 h); no email or password in links.
