@@ -433,3 +433,25 @@ h1, h2, h3, h4, h5, h6,
     display: none;
   }
 }
+
+/* A full-width band of the home page; every second one is glass (class "glass" too).
+   Only lines above and below and no shadow, so the bands read as stripes, not as cards. */
+.band.glass {
+  border-width: 1px 0;
+  box-shadow: none;
+}
+
+/* The ✓ in front of each point of a section band */
+.check-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--brucos-primary);
+  border-radius: 50%;
+  color: var(--brucos-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
