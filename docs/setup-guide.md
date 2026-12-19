@@ -77,8 +77,8 @@ cd ../client && npm install
 ## Common problems
 | Problem | Fix |
 |---|---|
-| Red "Can't reach the server" on the home page | The server terminal isn't running or crashed; read its error |
-| Yellow "database is not reachable" | Postgres not running, or wrong `DATABASE_URL` |
+| "Request failed (502)" when logging in or on a page that loads data | The server terminal isn't running or crashed; read its error (the home page no longer has a server-status box, UI-01) |
+| "Something went wrong" (500) everywhere, server terminal shows a Prisma error | Postgres not running, or wrong `DATABASE_URL` |
 | `Missing JWT_SECRET in server/.env` | Set it in `server/.env` |
 | `P1001: Can't reach database server` | Start Postgres.app; check the port in `DATABASE_URL` |
 | `P1000` / `P1010` access denied, or database "mydb" | Wrong `DATABASE_URL`, or you ran a prisma command outside `server/` |

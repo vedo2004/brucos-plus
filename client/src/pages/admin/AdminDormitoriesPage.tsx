@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { api } from '../../api'
 import type { Dormitory } from '../../types'
 import Loading from '../../components/Loading'
@@ -19,9 +19,19 @@ export default function AdminDormitoriesPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // After a save, the form sends the dorm's name along (navigate state)
+  // After a save, the form sends the dorm's name along (navigate state).
+  // useState keeps the first value, so the message stays after we clear the state below.
   const location = useLocation()
-  const savedName = (location.state as LocationState)?.savedName
+  const navigate = useNavigate()
+  const [savedName] = useState((location.state as LocationState)?.savedName)
+
+  // The browser keeps navigate state in its history, so a refresh would show "… was saved" again.
+  // If we arrived with state: swap this history entry for the same address without it.
+  useEffect(() => {
+    if (location.state) {
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }
+  }, [location.state, location.pathname, location.search, navigate])
 
   // Load all dorms once, when the tab opens. It's the same endpoint the Dormitories page uses,
   // so the API sends them closest first to the admin's own faculty (DORM-08); we sort by name below.

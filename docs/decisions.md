@@ -450,7 +450,8 @@ decision written here won't be "forgotten" in a teammate's session.
   After saving: `navigate('/admin/guides?category=<saved category>', { replace: true, state:
   { savedTitle } })` → the list shows "… was saved". `replace` so the browser's Back doesn't
   reopen the form (tested). Accepted: the message survives a page refresh (browsers keep history
-  state), like CheckEmailPage's email.
+  state), like CheckEmailPage's email. *Changed 19 Dec (PR #57): the message no longer survives a
+  refresh — see below.*
 - 2026-12-12 — `AdminLayout` phone dropdown: value = the section the URL **starts with**, not the
   exact URL. Reason: on `/admin/guides/new` no option matched and the dropdown showed "Users"
   (tested). Works for every future admin sub-page.
@@ -627,6 +628,33 @@ decision written here won't be "forgotten" in a teammate's session.
   instructor agreed. The page builds a `mailto:` link with the post title as subject
   (`encodeURIComponent`, so "C++" survives) and hides it on your own post. A post without slots
   (saved before availability existed) shows "No weekly times set yet." instead of an empty line.
+- 2026-12-19 — UI-01 home page, agreed from a mockup (several rounds): **section bands**, not a
+  grid of cards (Vedad didn't want cards on the home page); one band per `SECTION_INFO` entry, every
+  second band glass and mirrored. Logged-in students see a **highlight** per section (3 closest
+  dorms, one guide per category, next 3 open scholarships with days left, 3 newest tutors for their
+  program), each from the section's existing endpoint — no new server route. Visitors see only the
+  section's points (no data, they aren't logged in). The server-status box and university cards
+  were dropped (UI-01 says so).
+- 2026-12-19 — UI-01 background: a faint **Sarajevo skyline** (Vijećnica, čaršija, Sahat-kula,
+  Gazi Husrev-beg mosque, Sebilj, Sacred Heart Cathedral — Sarajevo is multicultural — and
+  pigeons), drawn **once** by a glowing line and then left finished, not looping (a looping line
+  behind text distracts). Pure SVG + CSS (`pathLength={1}`, `stroke-dashoffset`), no library.
+  Opacity lowered after the first try so it never competes with the text (`--brucos-skyline`,
+  0.12 light / 0.2 dark). "Reduce motion" shows the finished drawing. Step 5 of the plan (the
+  student's program and faculty above "Hi, …") was **skipped** on purpose.
+- 2026-12-19 — Navbar phone menu (NFR-05, PRs #55, #56): opened and closed with React state
+  (`menuOpen`) instead of Bootstrap's `data-bs-toggle`, because React Router changes pages
+  without a reload, so Bootstrap never closed the menu after a link was tapped. Every link, the
+  logo and Log out call `closeMenu`; the theme toggle doesn't. Accepted: no slide animation any
+  more (keeping it would need Bootstrap's JS API and `@types/bootstrap` — not worth a new
+  dependency for this).
+- 2026-12-19 — "… was saved" in the admin Dormitories and Guides tabs (PR #57): read once into
+  `useState`, then the history entry is replaced with the same address and `state: null`, so a
+  refresh no longer shows it again. Side effect, accepted: in the Guides tab the message now stays
+  when the category filter changes (before it disappeared), like the Dormitories tab.
+  CheckEmailPage and LoginPage's `from` keep their navigate state on purpose.
+- 2026-12-19 — PRs #55–#57 were merged by their author; a teammate clicks through them on `main`
+  afterwards (team-workflow "Before you click Merge").
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
