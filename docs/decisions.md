@@ -615,6 +615,11 @@ decision written here won't be "forgotten" in a teammate's session.
   holidays are greyed out. Time: start times grouped into Morning / Afternoon / Evening grids
   (side by side on desktop, stacked on a phone); booked times crossed out, passed times hidden.
   Confirm: day, time, price and the optional note, then Send request → Pending.
+  Several sessions: the first tap picks a time, times that can be added before or after it get
+  a dashed border, tapping the first or last selected time removes it; the bottom bar and
+  Confirm show the range, number of sessions and total price. *(Built 19 Dec: on a laptop the
+  days are a 7-column calendar, Mon–Sun, as in the final mockup; no "N free" under each day,
+  which would need 31 requests per page.)*
 - 2026-12-19 — INS-06 **several sessions**: a student can pick 1–3 back-to-back times in the
   same availability slot (11:00 + 12:00 at 60 min), saved as **one** appointment 11:00–13:00
   (`endTime` = start + sessions × sessionLength; no new field). Price shown = sessions × price.
@@ -655,6 +660,26 @@ decision written here won't be "forgotten" in a teammate's session.
   CheckEmailPage and LoginPage's `from` keep their navigate state on purpose.
 - 2026-12-19 — PRs #55–#57 were merged by their author; a teammate clicks through them on `main`
   afterwards (team-workflow "Before you click Merge").
+- 2026-12-19 — INS-06 **time zones**: every booking time is Sarajevo time and the database stores
+  UTC moments. `server/src/utils/time.ts` converts with the built-in `Intl.DateTimeFormat`
+  (`timeZone: 'Europe/Sarajevo'`), so winter (UTC+1) and summer (UTC+2) time work without a
+  library. The slots route sends each start time's exact moment and the page sends it back
+  unchanged, so the browser never builds a date. Reason: `new Date().setHours(18)` uses the
+  computer's own zone, so a server or laptop set to another zone would book the wrong hour.
+  Rejected: date-fns-tz / Luxon (one more library to explain for four small functions).
+- 2026-12-19 — INS-06 **one calculator for both routes**: `buildDaySlots` (`utils/slots.ts`) marks
+  each start time free / taken / past. `GET /posts/:id/slots` shows its answer; `POST
+  /appointments` runs it again inside the transaction (after the lock) and `checkPick` checks the
+  pick against it. Reason: the page can't offer a time that the server then refuses by another
+  rule. The request sends only the first time + how many sessions, so a pick with gaps can't be
+  sent at all. Passed time or past the slot's end → 400; taken → 409. The slots route answers
+  like booking does: 403 own post, 409 paused, 400 outside today → +30.
+- 2026-12-19 — INS-06 booking page details: Morning = before 12:00, Afternoon = 12:00–16:59,
+  Evening = from 17:00; back-to-back times can cross groups (16:00 + 17:00) because the pick is
+  stored per slot, not per group. The day's times load as soon as a day is clicked. After a 409
+  or 400 on Send, the page shows the server's message, loads the day's times again and goes back
+  to Time (the note is kept). It looks only at the status code, never the message text. The note
+  is optional, max 500 characters (checked again on the server).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
