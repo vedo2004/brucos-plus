@@ -108,6 +108,7 @@ export function groupByDayPart(slots: DaySlot[]): Record<DayPart, TimeButton[]> 
   })
   return groups
 }
+
 // Is this button one of the picked times?
 export function isSelected(selection: Selection | null, button: TimeButton): boolean {
   return (

@@ -471,3 +471,133 @@ h1, h2, h3, h4, h5, h6,
   width: 5rem;
   flex-shrink: 0;
 }
+
+/* ---------- Booking (INS-06) ---------- */
+
+/* Step bar: 1 Day — 2 Time — 3 Confirm */
+.booking-steps {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.booking-step {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--brucos-muted);
+}
+.booking-step-dot {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--brucos-glass-border);
+  font-weight: 800;
+}
+.booking-step-current {
+  color: var(--brucos-text);
+}
+.booking-step-current .booking-step-dot {
+  background: var(--brucos-primary);
+  border-color: var(--brucos-primary);
+  color: var(--brucos-on-primary);
+}
+.booking-step-done .booking-step-dot {
+  background: var(--brucos-accent);
+  border-color: var(--brucos-accent);
+  color: var(--brucos-on-accent);
+}
+/* Phone: only the current step keeps its name, so the bar fits on one line */
+@media (max-width: 575.98px) {
+  .booking-step-name {
+    display: none;
+  }
+  .booking-step-current .booking-step-name {
+    display: inline;
+  }
+}
+
+/* Days: a sideways strip on a phone… */
+.booking-weekdays,
+.booking-day-blank {
+  display: none;
+}
+.booking-days {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+.booking-day {
+  flex: 0 0 4rem;
+  height: 5.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 1rem;
+  border: 1px solid rgba(var(--brucos-primary-rgb), 0.45);
+  background: var(--brucos-glass);
+  color: var(--brucos-text);
+}
+.booking-day:hover:not(:disabled) {
+  background: rgba(var(--brucos-primary-rgb), 0.15);
+}
+.booking-day.selected {
+  background: var(--brucos-primary);
+  border-color: var(--brucos-primary);
+  color: var(--brucos-on-primary);
+}
+.booking-day:disabled {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brucos-muted);
+  opacity: 0.5;
+}
+.booking-day-weekday,
+.booking-day-month {
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.booking-day-number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+/* …and a 7-column calendar (Mon–Sun) from 768px */
+@media (min-width: 768px) {
+  .booking-weekdays,
+  .booking-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .booking-weekdays {
+    margin-bottom: 0.25rem;
+    text-align: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--brucos-muted);
+  }
+  .booking-days {
+    overflow: visible;
+  }
+  .booking-day-blank {
+    display: block;
+  }
+  .booking-day {
+    height: 4rem;
+  }
+  .booking-day-weekday {
+    display: none;
+  }
+}
