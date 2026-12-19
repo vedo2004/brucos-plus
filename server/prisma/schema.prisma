@@ -126,7 +126,7 @@ model Scholarship {
 }
 
 model LecturePost {
-  id              Int           @id @default(autoincrement())
+  id              Int                @id @default(autoincrement())
   title           String
   course          String
   description     String
@@ -134,13 +134,27 @@ model LecturePost {
   skills          String
   sessionLength   Int
   pricePerSession Int?
-  isActive        Boolean       @default(true) // INS-16: false = paused
+  isActive        Boolean            @default(true) // INS-16: false = paused
+  contactByEmail  Boolean            @default(false) // INS-01, INS-05: "Also open to other times by email"
   ownerId         Int
-  owner           User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner           User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   studyProgramId  Int
-  studyProgram    StudyProgram  @relation(fields: [studyProgramId], references: [id])
-  createdAt       DateTime      @default(now())
+  studyProgram    StudyProgram       @relation(fields: [studyProgramId], references: [id])
+  createdAt       DateTime           @default(now())
   appointments    Appointment[]
+  availability    AvailabilitySlot[] // INS-01: weekly time slots, e.g. Mon 20:00–21:00
+}
+
+// INS-01, INS-06: one weekly time slot of a post, e.g. Thursday 18:15–20:15.
+// Times are minutes after midnight (18:15 = 18 * 60 + 15 = 1095), always multiples of 15.
+// No dates: the same slot repeats every week. Deleted together with its post.
+model AvailabilitySlot {
+  id          Int         @id @default(autoincrement())
+  postId      Int
+  post        LecturePost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  weekday     Int // 1 = Monday … 7 = Sunday
+  startMinute Int
+  endMinute   Int
 }
 
 // Connection between a post (what's being booked) and a student (who books) with two FK's

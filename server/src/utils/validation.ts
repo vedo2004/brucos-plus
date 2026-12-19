@@ -118,3 +118,104 @@ export function requireNumber(value: unknown, field: string): number {
   }
   return number
 }
+
+// INS-01: bookable hours (07:00–22:00), in minutes after midnight
+const DAY_START = 7 * 60 // 420 = 07:00
+const DAY_END = 22 * 60 // 1320 = 22:00
+const MAX_SLOTS = 10
+const WEEKDAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+
+// INS-01: "18:15" → 1095 (minutes after midnight). Minutes must be 00, 15, 30 or 45.
+// label says which field is wrong in the message, e.g. "Slot 2 From".
+function parseTime(value: unknown, label: string): number {
+  const match = typeof value === 'string' ? /^(\d{2}):(\d{2})$/.exec(value) : null
+  if (!match) {
+    throw new HttpError(400, `${label} must be a time like 18:15`)
+  }
+  const hours = Number(match[1])
+  const minutes = Number(match[2])
+  if (hours > 23 || ![0, 15, 30, 45].includes(minutes)) {
+    throw new HttpError(400, `${label}: minutes must be 00, 15, 30 or 45`)
+  }
+  return hours * 60 + minutes
+}
+
+// INS-01, INS-05: 1095 → "18:15", the format the API sends back
+export function minutesToTime(totalMinutes: number): string {
+  const hours = Math.floor(totalMinutes / 60)
+  const minutes = totalMinutes % 60
+  return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
+}
+
+// INS-01: one checked slot, as AvailabilitySlot stores it
+export type AvailabilityInput = {
+  weekday: number // 1 = Monday … 7 = Sunday
+  startMinute: number
+  endMinute: number
+}
+
+// INS-01: reads and checks the weekly availability: [{ weekday: 4, start: "18:15", end: "20:15" }, …]
+// Rules: 1–10 slots, weekday 1–7, times 07:00–22:00 with minutes 00/15/30/45, Until after From,
+// each slot at least one session long, no overlapping slots on the same day.
+// Returns the slots sorted by day and time, ready to save. Throws 400 with a clear message.
+export function readAvailability(value: unknown, sessionLength: number): AvailabilityInput[] {
+  if (!Array.isArray(value) || value.length === 0) {
+    throw new HttpError(400, 'Add at least one time slot')
+  }
+  if (value.length > MAX_SLOTS) {
+    throw new HttpError(400, `At most ${MAX_SLOTS} time slots`)
+  }
+
+  // 1. Check each slot on its own
+  const slots = value.map((raw, index): AvailabilityInput => {
+    const label = `Slot ${index + 1}`
+    if (typeof raw !== 'object' || raw === null) {
+      throw new HttpError(400, `${label} is not valid`)
+    }
+    const slot = raw as Record<string, unknown>
+
+    const weekday = Number(slot.weekday)
+    if (!Number.isInteger(weekday) || weekday < 1 || weekday > 7) {
+      throw new HttpError(400, `${label}: choose a weekday`)
+    }
+
+    const startMinute = parseTime(slot.start, `${label} From`)
+    const endMinute = parseTime(slot.end, `${label} Until`)
+
+    if (startMinute < DAY_START || endMinute > DAY_END) {
+      throw new HttpError(400, `${label}: times must be between 07:00 and 22:00`)
+    }
+    if (endMinute <= startMinute) {
+      throw new HttpError(400, `${label}: Until must be later than From`)
+    }
+    if (endMinute - startMinute < sessionLength) {
+      throw new HttpError(400, `${label} must be at least one session long (${sessionLength} minutes)`)
+    }
+
+    return { weekday, startMinute, endMinute }
+  })
+
+  // 2. No two slots on the same day may overlap. After sorting by day and start time,
+  //    only neighbours on the same day need comparing.
+  slots.sort((a, b) => a.weekday - b.weekday || a.startMinute - b.startMinute)
+  for (let i = 1; i < slots.length; i++) {
+    const previous = slots[i - 1]
+    const current = slots[i]
+    if (current.weekday === previous.weekday && current.startMinute < previous.endMinute) {
+      throw new HttpError(400, `${WEEKDAY_NAMES[current.weekday - 1]} slots overlap`)
+    }
+  }
+
+  return slots
+}
+
+// INS-01: an optional true/false field (a checkbox). Missing → false.
+export function optionalBoolean(value: unknown, field: string): boolean {
+  if (value === undefined || value === null) {
+    return false
+  }
+  if (typeof value !== 'boolean') {
+    throw new HttpError(400, `${field} must be true or false`)
+  }
+  return value
+}

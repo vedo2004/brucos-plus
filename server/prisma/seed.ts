@@ -20,9 +20,9 @@ type SeedUniversity = {
 
 // One location per campus: every faculty on the campus uses it.
 // Coordinates checked in Google Maps (DORM-06 depends on them).
-const IUS_CAMPUS = { address: 'Hrasnička cesta 15, Sarajevo', latitude: 43.8217, longitude: 18.3090 } 
-const SSST_CAMPUS = { address: 'Hrasnička cesta 3a, Sarajevo', latitude: 43.8238, longitude: 18.3083 } 
-const IBU_CAMPUS = { address: 'Francuske revolucije bb, Ilidža', latitude: 43.8186, longitude: 18.3120 } 
+const IUS_CAMPUS = { address: 'Hrasnička cesta 15, Sarajevo', latitude: 43.8217, longitude: 18.3090 }
+const SSST_CAMPUS = { address: 'Hrasnička cesta 3a, Sarajevo', latitude: 43.8238, longitude: 18.3083 }
+const IBU_CAMPUS = { address: 'Francuske revolucije bb, Ilidža', latitude: 43.8186, longitude: 18.3120 }
 const universities: SeedUniversity[] = [
   {
     name: 'University of Sarajevo (UNSA)',
@@ -641,6 +641,20 @@ const demoStudents: SeedStudent[] = [
   },
 ]
 
+// INS-01: one weekly time slot as written in the seed, e.g. { weekday: 4, start: '18:15', end: '20:15' }
+// weekday: 1 = Monday … 7 = Sunday
+type SeedSlot = {
+  weekday: number
+  start: string
+  end: string
+}
+
+// '18:15' → 1095 (minutes after midnight), the format AvailabilitySlot stores
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
 // Demo posts (INS-01). Different session lengths for testing slots, two free, one paused.
 type SeedPost = {
   key: string
@@ -653,6 +667,8 @@ type SeedPost = {
   sessionLength: number // 30, 45, 60, 90 or 120
   pricePerSession: number | null // null = "Free"
   isActive: boolean // false = paused (INS-16)
+  contactByEmail: boolean // INS-01, INS-05: "Also open to other times by email"
+  availability: SeedSlot[] // INS-01: weekly time slots
 }
 
 const demoPosts: SeedPost[] = [
@@ -667,6 +683,11 @@ const demoPosts: SeedPost[] = [
     sessionLength: 60,
     pricePerSession: 15,
     isActive: true,
+    contactByEmail: true,
+    availability: [
+      { weekday: 1, start: '20:00', end: '21:00' },
+      { weekday: 4, start: '18:15', end: '20:15' },
+    ],
   },
   {
     key: 'amina-discrete',
@@ -679,6 +700,11 @@ const demoPosts: SeedPost[] = [
     sessionLength: 90,
     pricePerSession: null,
     isActive: true,
+    contactByEmail: false,
+    availability: [
+      { weekday: 2, start: '16:00', end: '19:00' },
+      { weekday: 6, start: '10:00', end: '11:30' },
+    ],
   },
   {
     key: 'amina-ds',
@@ -691,6 +717,8 @@ const demoPosts: SeedPost[] = [
     sessionLength: 45,
     pricePerSession: 20,
     isActive: false,
+    contactByEmail: false,
+    availability: [{ weekday: 3, start: '17:00', end: '18:30' }],
   },
   {
     key: 'kenan-python',
@@ -703,6 +731,12 @@ const demoPosts: SeedPost[] = [
     sessionLength: 60,
     pricePerSession: null,
     isActive: true,
+    contactByEmail: true,
+    availability: [
+      { weekday: 1, start: '18:00', end: '20:00' },
+      { weekday: 3, start: '18:00', end: '20:00' },
+      { weekday: 5, start: '18:00', end: '20:00' },
+    ],
   },
   {
     key: 'kenan-calculus',
@@ -715,6 +749,11 @@ const demoPosts: SeedPost[] = [
     sessionLength: 120,
     pricePerSession: 25,
     isActive: true,
+    contactByEmail: false,
+    availability: [
+      { weekday: 6, start: '09:00', end: '13:00' },
+      { weekday: 7, start: '10:00', end: '12:00' },
+    ],
   },
   {
     key: 'lejla-accounting',
@@ -727,6 +766,12 @@ const demoPosts: SeedPost[] = [
     sessionLength: 30,
     pricePerSession: 10,
     isActive: true,
+    contactByEmail: false,
+    availability: [
+      { weekday: 2, start: '12:00', end: '13:30' },
+      { weekday: 4, start: '12:00', end: '13:00' },
+      { weekday: 5, start: '21:00', end: '22:00' },
+    ],
   },
 ]
 
@@ -1077,6 +1122,15 @@ async function main() {
         sessionLength: p.sessionLength,
         pricePerSession: p.pricePerSession,
         isActive: p.isActive,
+        contactByEmail: p.contactByEmail,
+        // Nested create: the slots are saved together with the post, and Prisma fills in their postId
+        availability: {
+          create: p.availability.map((slot) => ({
+            weekday: slot.weekday,
+            startMinute: toMinutes(slot.start),
+            endMinute: toMinutes(slot.end),
+          })),
+        },
         ownerId: owner.id,
         studyProgramId: owner.programId,
       },
@@ -1126,6 +1180,7 @@ async function main() {
     guides: await prisma.studentGuide.count(),
     scholarships: await prisma.scholarship.count(),
     lecturePosts: await prisma.lecturePost.count(),
+    availabilitySlots: await prisma.availabilitySlot.count(),
     appointments: await prisma.appointment.count(),
     ratings: await prisma.rating.count(),
     dorms: await prisma.dormitory.count(),

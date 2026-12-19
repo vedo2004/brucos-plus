@@ -2,7 +2,17 @@ import { Router } from 'express'
 import prisma from '../prisma'
 import { requireAuth } from '../middleware/auth'
 import { HttpError } from '../middleware/errors'
-import { optionalId, optionalPrice, parseId, requireSessionLength, requireString } from '../utils/validation'
+import {
+  minutesToTime,
+  optionalBoolean,
+  optionalId,
+  optionalPrice,
+  parseId,
+  readAvailability,
+  requireSessionLength,
+  requireString,
+  type AvailabilityInput,
+} from '../utils/validation'
 import { getInstructorRatings } from '../utils/ratings'
 import type { Prisma, Role } from '../generated/prisma/client'
 
@@ -17,13 +27,20 @@ type PostData = {
   skills: string
   sessionLength: number
   pricePerSession: number | null
+  contactByEmail: boolean // INS-01: "Also open to other times by email"
   studyProgramId: number
 }
 
-// INS-01, INS-02: reads and checks every post field from the request body.
+// INS-01: what readPostInput returns: the post's own fields, and its slots (saved in their own table)
+type CheckedPost = {
+  data: PostData
+  availability: AvailabilityInput[]
+}
+
+// INS-01, INS-02: reads and checks every post field from the request body, and its weekly slots.
 // Create (POST) and edit (PUT) both use it, so the rules live in one place.
 // Throws 400 with a clear message if a field is wrong.
-async function readPostInput(body: Record<string, unknown>): Promise<PostData> {
+async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost> {
   const title = requireString(body.title, 'Lecture title')
   const course = requireString(body.course, 'Course or topic')
   const description = requireString(body.description, 'Description')
@@ -45,7 +62,14 @@ async function readPostInput(body: Record<string, unknown>): Promise<PostData> {
     throw new HttpError(400, 'Study program not found')
   }
 
-  return { title, course, description, experience, skills, sessionLength, pricePerSession, studyProgramId }
+  // INS-01: the weekly slots (checked against the session length) and the email checkbox
+  const availability = readAvailability(body.availability, sessionLength)
+  const contactByEmail = optionalBoolean(body.contactByEmail, 'Also open to other times by email')
+
+  return {
+    data: { title, course, description, experience, skills, sessionLength, pricePerSession, studyProgramId, contactByEmail },
+    availability,
+  }
 }
 
 // INS-02, INS-16: loads a post the user wants to change (edit, delete, pause).
@@ -66,21 +90,39 @@ async function findPostForOwner(postId: number, user: { id: number; role: Role }
   return post
 }
 
+// INS-01, INS-05: slots always come back Monday first, earliest first
+const SLOT_ORDER: Prisma.AvailabilitySlotOrderByWithRelationInput[] = [{ weekday: 'asc' }, { startMinute: 'asc' }]
+
+// INS-01, INS-05: database slots (minutes) → what the API sends: { weekday: 4, start: "18:15", end: "20:15" }
+function toPublicSlots(slots: AvailabilityInput[]) {
+  return slots.map((slot) => ({
+    weekday: slot.weekday,
+    start: minutesToTime(slot.startMinute),
+    end: minutesToTime(slot.endMinute),
+  }))
+}
+
 // INS-01: create a post. The owner is always the logged-in user (from the token), never from the body.
 router.post('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
   }
-  // 1. Read and check every field (400 with a clear message if one is wrong)
-  const data = await readPostInput(req.body ?? {})
+  // 1. Read and check every field, the slots too (400 with a clear message if one is wrong)
+  const { data, availability } = await readPostInput(req.body ?? {})
 
-  // 2. Save it. ownerId comes from the token, so nobody can post in someone else's name
+  // 2. Save the post and its slots in one go (nested create, like in the seed).
+  //    ownerId comes from the token, so nobody can post in someone else's name
   const post = await prisma.lecturePost.create({
-    data: { ...data, ownerId: req.user.id },
+    data: {
+      ...data,
+      ownerId: req.user.id,
+      availability: { create: availability },
+    },
+    include: { availability: { orderBy: SLOT_ORDER } },
   })
 
-  // 3. 201 = "Created", and the new post goes back (with its id, isActive and createdAt)
-  res.status(201).json(post)
+  // 3. 201 = "Created". The new post goes back with its slots as "18:15" text
+  res.status(201).json({ ...post, availability: toPublicSlots(post.availability) })
 })
 
 // INS-03, INS-04, INS-11: the All posts tab. Every active post except the user's own, newest first,
@@ -157,6 +199,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     include: {
       studyProgram: { select: { name: true } },
       owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+      availability: { orderBy: SLOT_ORDER }, // INS-01, INS-05: weekly slots, Monday first
     },
   })
   if (!post) {
@@ -167,7 +210,7 @@ router.get('/:id', requireAuth, async (req, res) => {
   const ratings = await getInstructorRatings([post.ownerId])
 
   // 3. Send the post with its rating. Not in the Map = no ratings → null ("No ratings yet")
-  res.json({ ...post, rating: ratings.get(post.ownerId) ?? null })
+  res.json({ ...post, availability: toPublicSlots(post.availability), rating: ratings.get(post.ownerId) ?? null })
 })
 
 // INS-02: edit a post. Only the owner (403 otherwise); same field checks as create.
@@ -182,16 +225,22 @@ router.put('/:id', requireAuth, async (req, res) => {
   // 1. 404 if the post doesn't exist, 403 if it isn't yours
   await findPostForOwner(id, req.user)
 
-  // 2. Same checks as create (400 with a clear message if a field is wrong)
-  const data = await readPostInput(req.body ?? {})
+  // 2. Same checks as create, the slots too (400 with a clear message if something is wrong)
+  const { data, availability } = await readPostInput(req.body ?? {})
 
-  // 3. Save the new values and send the updated post back
+  // 3. Save the new values. The slots are replaced as a whole: delete all old ones, create the
+  //    new list. Both run inside this one update, so they happen together or not at all.
+  //    Existing appointments aren't linked to slots, so they stay (requirements: INS-01/06).
   const post = await prisma.lecturePost.update({
     where: { id },
-    data,
+    data: {
+      ...data,
+      availability: { deleteMany: {}, create: availability },
+    },
+    include: { availability: { orderBy: SLOT_ORDER } },
   })
 
-  res.json(post)
+  res.json({ ...post, availability: toPublicSlots(post.availability) })
 })
 
 // INS-02, ADM-07: delete a post. The owner can, and so can an admin (allowAdmin = true).
@@ -212,3 +261,4 @@ router.delete('/:id', requireAuth, async (req, res) => {
 })
 
 export default router
+
