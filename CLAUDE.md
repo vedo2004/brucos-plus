@@ -86,7 +86,7 @@ client/                      React app, dev server http://localhost:5173
   src/sections.ts            AUTH-07: SectionKey ('dormitories' | 'student-life' | 'scholarships'
                              | 'instructions', same as the URLs), SECTION_INFO: Record<SectionKey,
                              Section> with path, title, description, points — read by
-                             SectionIntroPage and Footer (home page later)
+                             SectionIntroPage, Footer and HomePage (bands + visitor points)
   src/api.ts                 ONLY place that calls fetch: api.get<T>(path), post, put,
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
@@ -96,14 +96,18 @@ client/                      React app, dev server http://localhost:5173
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
                              PublicPost (card and detail), PostInput (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
-                             getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed)
+                             getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed),
+                             DAY_MS, daysLeft(deadline) (UI-01: calendar days, both dates at
+                             midnight + Math.round, so the summer-time change doesn't break it)
   src/utils/posts.ts         formatPrice (null → "Free", 15 → "15 KM"), formatRating
                              ("4.3 (12)" or "No ratings yet") (INS-01/03/11)
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
   src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
-                             ThemeToggle), ProtectedRoute (adminOnly prop; section prop →
+                             ThemeToggle; phone menu opened/closed by React state `menuOpen`,
+                             not Bootstrap's JS — every link, the logo and Log out close it,
+                             the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
                              logged out shows that section's SectionIntroPage instead of
                              redirecting to /login, AUTH-07), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
@@ -121,8 +125,23 @@ client/                      React app, dev server http://localhost:5173
                              with popups, faculty marker, zoom to fit), Footer (UI-02: glass,
                              logo + one sentence, Sections links from SECTION_INFO, About with
                              CS412, team and the Snazzy Maps credit, © YEAR — worked out above
-                             the component, oxlint react/purity)
-  src/pages/                 HomePage (health check + university cards; redesign = UI-01),
+                             the component, oxlint react/purity),
+                             UI-01 home page parts: SarajevoSkyline (faint SVG line drawing of
+                             Vijećnica, čaršija, Sahat-kula, Gazi Husrev-beg, Sebilj, Cathedral,
+                             pigeons, drawn once by a glowing line; CSS in index.css),
+                             SectionBand (one band per section: number, title, description,
+                             "Open … →", children on the other side; even bands are glass and
+                             mirrored), and the logged-in highlights ClosestDorms (3 closest
+                             dorms), GuideHighlights (one guide per category), NextDeadlines
+                             (3 open scholarships, date block + DeadlineBadge + days left),
+                             NewestTutors (3 posts for the student's program) — each loads its
+                             own data with loading / error / empty states (NFR-04)
+  src/pages/                 HomePage (UI-01: hero with SarajevoSkyline — visitors: intro,
+                             Register / Log in, "How to become a member" steps; students: "Hi,
+                             <name>", buttons into the sections (+ Admin panel for admins) —
+                             then one SectionBand per section: visitors see the section's
+                             points, students its highlight component; visitors also get a
+                             closing Register / Log in band),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
                              SectionIntroPage (AUTH-07: a section's title, description and
                              points from sections.ts + Log in (passes state.from = path +
@@ -150,7 +169,9 @@ client/                      React app, dev server http://localhost:5173
                              AdminDormitoriesPage (ADM-03: dorm cards with photo, sorted by
                              name in the browser — the API sends them closest first (DORM-08) —,
                              New dormitory, View / Edit / Delete with the question and its error
-                             in the card, "… was saved" from navigate state),
+                             in the card, "… was saved" from navigate state — read once into
+                             useState, then the history entry is replaced without state, so a
+                             refresh doesn't show it again),
                              AdminDormitoryFormPage (ADM-03: one form for
                              /admin/dormitories/new and /admin/dormitories/:id/edit, photo
                              preview, "Check on Google Maps" link, a pasted coordinate pair
@@ -158,7 +179,7 @@ client/                      React app, dev server http://localhost:5173
                              AdminGuidesPage (ADM-04: guide cards sorted by category,
                              filter ?category=, New guide, View / Edit / Delete with the
                              question and its error in the card, "… was saved" from navigate
-                             state), AdminGuideFormPage (ADM-04: one form for
+                             state, cleared like in the Dormitories tab), AdminGuideFormPage (ADM-04: one form for
                              /admin/guides/new and /admin/guides/:id/edit, image preview)
   src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts, ?tab=mine),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
@@ -323,9 +344,10 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
   `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
   database name.
-- **Polish now (19–23 Dec):** the footer is done (UI-02); next the home page (UI-01, agreed from a
-  mockup before code) and smaller visual fixes. The intro pages and the footer read the section
-  texts from `client/src/sections.ts` — change a section's title or text there, once.
+- **Polish now (19–23 Dec):** the footer (UI-02) and the home page (UI-01) are done; next are
+  visual polish redesigns of Vedad's pages (auth, profile, admin), each agreed from a mockup
+  before code. The intro pages, the footer and the home page read the section texts from
+  `client/src/sections.ts` — change a section's title or text there, once.
 
 ## Key domain rules (easy to get wrong)
 
@@ -546,12 +568,27 @@ _Keep this short. Update it when merging._
   `npm install` in `client/` and a key in `client/.env` (see `docs/setup-guide.md`).
 - UI-02 footer (PR #50): `Footer` replaces the one-line footer from PR #49 (the map credit moved
   into its About column); `App.tsx` column layout keeps it at the window's bottom on short pages.
+- UI-01 home page (PR #53, agreed from a mockup): hero over a faint Sarajevo skyline that a
+  glowing line draws once (`SarajevoSkyline`, finished drawing for "Reduce motion"), then one
+  `SectionBand` per section from `SECTION_INFO`. Visitors: intro, Register / Log in, three
+  steps, the sections' points, a closing Register band. Logged-in students: "Hi, <name>",
+  buttons into the sections (+ Admin panel), and per band a highlight — `ClosestDorms`,
+  `GuideHighlights`, `NextDeadlines` (`daysLeft` in `utils/dates.ts`), `NewestTutors`. The old
+  server-status box and university cards are gone. No server change.
+- Fixes (19 Dec, PRs #55–#57, client only): the phone navbar menu now closes after tapping a link
+  (#55 + #56 for Log in / Register: React state `menuOpen` in `Navbar.tsx`; the toggler no
+  longer uses `data-bs-toggle`); "… was saved" in the admin Dormitories and Guides tabs no longer
+  comes back after a page refresh (#57). **A teammate still has to click through #55–#57** (they
+  were merged by their author).
+- Polish check (19 Dec): 39 pages at phone and desktop width, light and dark, as visitor, student
+  and admin — no sideways scrolling, no broken images, no console errors, no bugs in Vedad's areas.
 
 **Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
-Ahmed finishes the Instructions pages. Also open: UI-01 home page (Vedad, next), ADM-08, DORM-05
-(search/filter; Husein), INS-06–17 (code: appointments, ratings, pause, search), SCH-05 and SCH-07
+Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
+Also open: ADM-08, DORM-05 (search/filter; Husein, branch `DORM-05-search-filter` not merged yet),
+INS-06–17 (Ahmed, branch `INS-06-15-booking`: weekly availability done, booking still to come; code: appointments, ratings, pause, search), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them).
 **Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
 a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.
@@ -559,9 +596,7 @@ Known limitations (accepted, in decisions.md): JWTs from before a password reset
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
 their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`);
-the "… was saved" message in the guides and dormitories tabs stays after a page refresh (the
-browser keeps navigate state); on a phone the navbar menu stays open after tapping a link (polish
-list).
+on a phone the navbar menu opens without Bootstrap's slide animation (React state, #55).
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -570,8 +605,9 @@ Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link 
 server terminal.
 
 **Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06
-are done. Vedad: UI-01 home page (mockup first), visual polish, ADM-07 after Ahmed's Instructions
-work, NFR-07 README. ADM-05 (once the professor answers): copy ADM-03 — it has numbers and a fuller
+are done, and so are UI-01 and UI-02. Vedad: polish redesigns of his own pages (auth, profile,
+admin — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08 if time allows,
+NFR-07 README, docs. ADM-05 (once the professor answers): copy ADM-03 — it has numbers and a fuller
 form than guides; recipe in `docs/how-it-works.md`. Husein's map on guides ("Where to go"):
 locations go in the **database** (probably their own table, one guide → many places) with
 `onDelete: Cascade` to the guide; then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`

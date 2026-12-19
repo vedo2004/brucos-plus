@@ -508,7 +508,8 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
    back. Submit: `isEdit ? api.put(...) : api.post(...)`, then
    `navigate('/admin/dormitories', { replace: true, state: { savedTitle: saved.name } })` —
    `replace` so Back doesn't reopen the form; the list shows "… was saved" from
-   `useLocation().state` (type it like `LocationState` in CheckEmailPage).
+   `useLocation().state` (type it like `LocationState` in CheckEmailPage) — read it **once** into
+   `useState` and clear it from the history, see "A message from navigate state" below.
 3. `routes/AdminRoutes.tsx`, inside the `AdminLayout` route — **add** new lines, don't type over
    an existing one (a replaced `guides/new` line once broke New guide, and `npm run build` can't
    notice a missing route):
@@ -650,6 +651,72 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
 `types.ts`. Lists need a `key` (use the database `id`). For a detail page, read the id with
 `const { id } = useParams()` from `'react-router'` and use `[id]` as the `useEffect` dependency.
 
+### Home page (UI-01)
+`HomePage.tsx` has three parts; the small helpers (`VisitorHero`, `StudentHero`,
+`SectionPoints`, `bandContent`) live in the same file.
+- **Hero** (`<section className="hero">`): `<SarajevoSkyline />` behind the text, then
+  `user ? <StudentHero user={user} /> : <VisitorHero />`. While `useAuth()` is still `loading`
+  the page returns `<Loading />`, so a logged-in student never sees the visitor version flash.
+- **One band per section:** `(Object.keys(SECTION_INFO) as SectionKey[]).map(...)` →
+  `<SectionBand number section>{bandContent(key, user !== null)}</SectionBand>`. `bandContent`
+  returns the section's points for visitors and a highlight component for students
+  (`ClosestDorms`, `GuideHighlights`, `NextDeadlines`, `NewestTutors`). A new section in
+  `sections.ts` gets a band automatically; give it a highlight in `bandContent`.
+- **Highlights** each load their own data (the recipe below: loading / error / empty) from the
+  section's normal endpoint and show the first three (`.slice(0, 3)`): the server already sorts
+  them (dorms closest first, scholarships by deadline). `NewestTutors` asks
+  `/posts?programId=<the student's program>`; `GuideHighlights` picks one guide per category with
+  `GUIDE_CATEGORIES.map(c => guides.find(...)).filter(g => g !== undefined)`.
+- **Days left** (`NextDeadlines`): `daysLeft(deadline)` in `utils/dates.ts` sets both dates to
+  midnight and rounds, so it counts calendar days and the summer-time change (a 23 h day) doesn't
+  make it one short. 0 → "Last day".
+- **Skyline animation** (CSS in `index.css`): the SVG paths have `pathLength={1}`, so the whole
+  line counts as length 1. `stroke-dasharray: 1 1` + `stroke-dashoffset` animated from 1 to 0
+  draws it; a second path (`.skyline-glow`, a short dash with `drop-shadow`) is the glowing tip.
+  `forwards` keeps the finished drawing; "Reduce motion" shows it finished, without the glow.
+  On phones the drawing is wider than the screen (`.hero` has `overflow: hidden`) and starts
+  near Sebilj.
+
+### Navbar on phones: the menu is React state
+Bootstrap's `data-bs-toggle="collapse"` opened the menu by adding the `show` class itself, and
+nothing took it away when a React Router link changed the page (no reload), so the menu stayed
+open. Now `Navbar.tsx` owns it:
+```tsx
+const [menuOpen, setMenuOpen] = useState(false)
+function closeMenu() { setMenuOpen(false) }
+
+<button className="navbar-toggler" aria-controls="mainNav" aria-expanded={menuOpen}
+  onClick={() => setMenuOpen(!menuOpen)}>…</button>
+<div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
+  <NavLink to="/dormitories" onClick={closeMenu}>…</NavLink>
+```
+**A new link in the navbar needs `onClick={closeMenu}`** (the logo and Log out have it too; the
+theme toggle doesn't, so the menu stays open while switching). No `data-bs-*` attributes on the
+toggler, or Bootstrap's JS and React would both toggle it. On desktop (`navbar-expand-md`) the
+links always show, whatever `menuOpen` is.
+
+### A message from navigate state ("… was saved")
+`navigate(path, { state })` stores `state` in the browser's **history entry**, not in React, so
+a page refresh gives it back and the message would show again forever. The admin Dormitories and
+Guides tabs read it once and then clear the entry:
+```tsx
+const location = useLocation()
+const navigate = useNavigate()
+const [savedName] = useState((location.state as LocationState)?.savedName) // first value only
+
+useEffect(() => {
+  if (location.state) {
+    navigate(location.pathname + location.search, { replace: true, state: null })
+  }
+}, [location.state, location.pathname, location.search, navigate])
+```
+`useState` keeps the first value, so the message stays on screen after `location.state` becomes
+`null`. `replace` swaps the entry (Back doesn't land on the same page twice); `location.search`
+keeps `?category=`. The effect runs again once `state` is `null` and does nothing, so no loop.
+List every value the effect uses in its dependencies — with `[]` oxlint warns
+(`react-hooks/exhaustive-deps`). `CheckEmailPage` and `LoginPage`'s `from` still keep their state
+on purpose.
+
 ## 6. Design and theme
 - **All colors live in `client/src/index.css`.** Two blocks define the same `--brucos-*`
   variables: `:root, [data-bs-theme='light']` and `[data-bs-theme='dark']`. Each block also
@@ -663,8 +730,8 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
   because Bootstrap's button colors are fixed in its CSS; they set `--bs-btn-*` variables.
   `--brucos-on-primary` / `--brucos-on-accent` are the text colors on top (chosen for contrast:
   dark text on gold; dark text on the bright blue in dark mode).
-- **Fonts:** Oswald (`'Oswald Variable'`) for `h1`–`h6`, `.h1`–`.h6`, `.display-5` and
-  `.navbar-brand`; Manrope (`'Manrope Variable'`) for everything else (`body`). Both come from
+- **Fonts:** Oswald (`'Oswald Variable'`) for `h1`–`h6`, `.h1`–`.h6`, `.display-3`, `.display-5`
+  and `.navbar-brand`; Manrope (`'Manrope Variable'`) for everything else (`body`). Both come from
   npm (`@fontsource-variable/...`, imported in `main.tsx`), so no request to Google Fonts.
 - **Glass** (`.glass` and every `.card`): see-through color + `backdrop-filter: blur(24px)
   saturate(180%)` + a sheen gradient + `inset` top-edge highlight + soft shadow, rounded
@@ -678,6 +745,12 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
   (the mirror of `.navbar.glass`); `.footer-brand` gives the logo Oswald; `.footer ul a` makes the
   section links muted grey with the brand color on hover — through `--brucos-*` variables, so dark
   mode needs nothing extra. It sits at the window's bottom via the `App.tsx` column (section 5).
+- **Home page classes** (UI-01): `.eyebrow` (small uppercase muted label above a title),
+  `.step-number` (filled circle with a number), `.check-circle` (outlined circle for the visitor
+  points), `.hero` (relative, `overflow: hidden`, `min-height: 30rem`), `.skyline`,
+  `.skyline-line`, `.skyline-glow` + their keyframes, `.band.glass` (a full-width glass band: top
+  and bottom border only, no shadow), `.guide-logo-sm`, `.deadline-date`. Colour of the drawing:
+  `--brucos-skyline` (in both mode blocks, kept faint so it never competes with the text).
 - **Animated background:** three `.cloud` divs (radial gradients) in a fixed layer behind the
   page (`z-index: -1`, `pointer-events: none`), each moved by a `@keyframes` animation on
   `transform` only (GPU, cheap), 26/32/38 s, `alternate`. Turned off for users with
