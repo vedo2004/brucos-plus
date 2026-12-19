@@ -2,7 +2,7 @@
 // with the same trick as the home page skyline: pathLength={1} makes every line 1 long, and the
 // CSS (.status-icon in index.css) moves stroke-dashoffset from 1 (hidden) to 0 (drawn).
 type Props = {
-  name: 'mail' | 'check' | 'alert'
+  name: 'mail' | 'check' | 'alert' | 'wait'
 }
 
 export default function StatusIcon({ name }: Props) {
@@ -30,6 +30,15 @@ export default function StatusIcon({ name }: Props) {
           {/* An exclamation mark: the line, then the dot */}
           <path className="icon-line icon-mark" d="M28 17 V31" pathLength={1} />
           <circle className="icon-dot" cx="28" cy="38" r="1.8" />
+        </>
+      )}
+
+        {name === 'wait' && (
+        <>
+          {/* Three dots that keep pulsing, one after the other ("still working on it") */}
+          <circle className="icon-wait" cx="19" cy="28" r="2.5" />
+          <circle className="icon-wait icon-wait-2" cx="28" cy="28" r="2.5" />
+          <circle className="icon-wait icon-wait-3" cx="37" cy="28" r="2.5" />
         </>
       )}
     </svg>

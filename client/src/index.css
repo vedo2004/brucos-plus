@@ -533,11 +533,29 @@ h1, h2, h3, h4, h5, h6,
   75% { transform: translateX(3px); }
 }
 
+/* "Coming soon": three dots that keep pulsing softly, one after the other, for as long as the page is open */
+.status-icon .icon-wait {
+  fill: currentColor;
+  animation: icon-wait 1.4s ease-in-out infinite both;
+}
+.status-icon .icon-wait-2 {
+  animation-delay: 0.2s;
+}
+.status-icon .icon-wait-3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes icon-wait {
+  0%, 60%, 100% { opacity: 0.25; }
+  30% { opacity: 1; }
+}
+
 /* "Reduce motion": no animation, so the icon simply shows finished.
    Same selector as the rule above: a weaker one (.status-icon *) would lose against it. */
 @media (prefers-reduced-motion: reduce) {
   .status-icon .icon-line,
   .status-icon .icon-dot,
+  .status-icon .icon-wait,
   .status-icon-alert {
     animation: none;
   }
