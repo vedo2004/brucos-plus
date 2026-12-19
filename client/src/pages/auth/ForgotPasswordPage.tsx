@@ -2,6 +2,8 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api'
 import ErrorMessage from '../../components/ErrorMessage'
+import CenteredCard from '../../components/CenteredCard'
+import StatusIcon from '../../components/StatusIcon'
 
 type MessageResponse = {
   message: string
@@ -28,57 +30,48 @@ export default function ForgotPasswordPage() {
     }
   }
 
+  // The same link back on both screens
+  const backToLogin = <Link to="/login">Back to log in</Link>
+
+  // UI-03: sent → the envelope, like after registering. The text is the server's own answer, which is the
+  // same whether the account exists or not (AUTH-12).
+  if (message) {
+    return (
+      <CenteredCard title="Check your inbox" icon={<StatusIcon name="mail" />} subtitle={message} footer={backToLogin}>
+        <p className="text-center text-body-secondary mb-0">
+          The link works for 1 hour. If you don't see the email, check your Spam folder.
+        </p>
+      </CenteredCard>
+    )
+  }
+
+  // UI-03: the form
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-6 col-lg-4">
-          <div className="card">
-            <div className="card-body p-4">
-              <h1 className="h3 mb-3">Forgot password?</h1>
+    <CenteredCard
+      title="Forgot password?"
+      subtitle="Enter your university email and we'll send you a link to choose a new password."
+      footer={backToLogin}
+    >
+      <ErrorMessage message={error} />
 
-              {message ? (
-                <>
-                  <div className="alert alert-success">{message}</div>
-                  <p className="text-body-secondary mb-0">
-                    The link works for 1 hour. If you don't see the email, check your Spam folder.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p className="text-body-secondary">
-                    Enter your university email and we'll send you a link to choose a new password.
-                  </p>
-
-                  <ErrorMessage message={error} />
-
-                  <form onSubmit={handleSubmit}>
-                    <div className="mb-3">
-                      <label htmlFor="email" className="form-label">Email</label>
-                      <input
-                        id="email"
-                        type="email"
-                        className="form-control"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        autoComplete="email"
-                        required
-                      />
-                    </div>
-
-                    <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
-                      {submitting ? 'Sending…' : 'Send reset link'}
-                    </button>
-                  </form>
-                </>
-              )}
-
-              <p className="text-center mt-3 mb-0">
-                <Link to="/login">Back to log in</Link>
-              </p>
-            </div>
-          </div>
+      <form onSubmit={handleSubmit}>
+        <div className="mb-3">
+          <label htmlFor="email" className="form-label">Email</label>
+          <input
+            id="email"
+            type="email"
+            className="form-control"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            autoComplete="email"
+            required
+          />
         </div>
-      </div>
-    </div>
+
+        <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          {submitting ? 'Sending…' : 'Send reset link'}
+        </button>
+      </form>
+    </CenteredCard>
   )
 }
