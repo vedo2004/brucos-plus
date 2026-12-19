@@ -562,7 +562,8 @@ with the updater form, e.g. `setResult((previous) => previous && { ...previous, 
   `firstName`, `lastName`, `avatarUrl` (`Pick<User, ...>`), and shows the initials in a circle
   when `avatarUrl` is `null`. For post owners (INS-03/05), select exactly those three fields of
   the owner on the server.
-- **Change** your own picture: `<AvatarUpload />` (Profile page, welcome page). The
+- **Change** your own picture: `<AvatarUpload />` (Profile page; the welcome page uses
+  `<AvatarUpload centered />` — picture above the buttons, all centered). The
   `<input type="file">` is hidden (`d-none`); our themed button opens it with
   `fileInput.current?.click()` — `useRef` gives a handle on the real element. After choosing,
   `event.target.value = ''` so the same file can be chosen again.
@@ -647,7 +648,8 @@ export default function DormitoriesPage() {
 }
 ```
 Then: put the page in `src/pages/`, add or replace its line in the section's file in
-`src/routes/` (e.g. the `ComingSoonPage` for `:id/book` in `InstructionRoutes.tsx`), add the type to
+`src/routes/` (e.g. INS-06's `BookingPage` replaced the `ComingSoonPage` for `:id/book` in
+`InstructionRoutes.tsx`), add the type to
 `types.ts`. Lists need a `key` (use the database `id`). For a detail page, read the id with
 `const { id } = useParams()` from `'react-router'` and use `[id]` as the `useEffect` dependency.
 
@@ -676,6 +678,40 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
   `forwards` keeps the finished drawing; "Reduce motion" shows it finished, without the glow.
   On phones the drawing is wider than the screen (`.hero` has `overflow: hidden`) and starts
   near Sebilj.
+
+### Small one-card pages: `CenteredCard` and `StatusIcon` (UI-03)
+Login, register, check email, verify email, forgot / reset password, welcome photo, 404 and
+Coming soon all use one component, so they have the same width and header:
+```tsx
+<CenteredCard
+  title="Check your inbox"
+  icon={<StatusIcon name="mail" />}               // optional; any ReactNode (404 passes a big "404")
+  subtitle={<>We sent a link to <strong className="text-body">{email}</strong>.</>}  // optional
+  footer={<>No account yet? <Link to="/register">Register</Link></>}               // optional
+>
+  …the form, text or buttons (children)…
+</CenteredCard>
+```
+- `CenteredCard` has the `container`, the column (`col-sm-10 col-md-8 col-lg-6 col-xl-5`) and
+  the `h1`, so these pages have **no** PageHeader (design rules). `subtitle` and `footer` are
+  `ReactNode`, so they can hold bold text or a `<Link>`; `{footer && …}` draws nothing (not even
+  the divider) when it's `undefined`.
+- **Several screens on one page** (VerifyEmailPage, ForgotPasswordPage, ResetPasswordPage): one
+  `if (…) return <CenteredCard …>` per screen, the form last — easier to read than `? :` inside
+  one card.
+- **`StatusIcon`** draws an inline SVG (`viewBox="0 0 56 56"`, `aria-hidden`): a ring, then
+  the inside — `mail` (envelope, then flap), `check` (tick), `alert` ("!" line, then the dot
+  pops in, then the whole icon shakes once: class `status-icon-alert`), `wait` (three dots that
+  keep pulsing). The `name` type is a union (`'mail' | 'check' | 'alert' | 'wait'`), so a typo
+  fails the build.
+- **How it draws:** every line has `pathLength={1}` and the class `icon-line`; the CSS sets
+  `stroke-dasharray: 1 1` and animates `stroke-dashoffset` from 1 (hidden) to 0 (drawn) — the
+  skyline's trick. `icon-mark` / `icon-mark-2` delay the inside until the ring is (almost) done;
+  `both` keeps a part hidden during its delay.
+- **A new icon:** add its name to the union, add its `<path className="icon-line icon-mark" …
+  pathLength={1} />` under `{name === '…' && …}`. Lines need no new CSS; anything else (a filled
+  dot, a shake) gets a rule in the UI-03 section of `index.css` **and** a line in its
+  reduce-motion rule, with the same selector.
 
 ### Navbar on phones: the menu is React state
 Bootstrap's `data-bs-toggle="collapse"` opened the menu by adding the `show` class itself, and
@@ -751,6 +787,13 @@ on purpose.
   `.skyline-line`, `.skyline-glow` + their keyframes, `.band.glass` (a full-width glass band: top
   and bottom border only, no shadow), `.guide-logo-sm`, `.deadline-date`. Colour of the drawing:
   `--brucos-skyline` (in both mode blocks, kept faint so it never competes with the text).
+- **Status icon classes** (UI-03, end of `index.css`, before the Booking section): `.status-icon`
+  (block, 3.5 rem, centered, `color: var(--brucos-primary)`), `.icon-line` (no fill,
+  `stroke: currentColor`, round ends, the draw animation), `.icon-mark` / `.icon-mark-2` (delays),
+  `.icon-dot` (pops in; `transform-box: fill-box` + `transform-origin: center` so it grows from
+  its own middle, not from the drawing's corner), `.status-icon-alert` (one shake),
+  `.icon-wait` / `-2` / `-3` (pulsing dots, `infinite`). Keyframes: `icon-draw`, `icon-pop`,
+  `icon-shake`, `icon-wait`. "Reduce motion": no animation, the icon shows finished.
 - **Animated background:** three `.cloud` divs (radial gradients) in a fixed layer behind the
   page (`z-index: -1`, `pointer-events: none`), each moved by a `@keyframes` animation on
   `transform` only (GPU, cheap), 26/32/38 s, `alternate`. Turned off for users with
@@ -779,7 +822,9 @@ export default function ScholarshipsPage() {
   )
 }
 ```
-Then look at it in light **and** dark mode and at phone width.
+Then look at it in light **and** dark mode and at phone width. A **small one-card page** (a
+message, a short form) uses `<CenteredCard>` instead of this (see "Small one-card pages" in
+section 5).
 
 ## 7. TypeScript habits in this project
 - Props: `type Props = { title: string; reqIds?: string }` (`?` = optional).
