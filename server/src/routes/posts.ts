@@ -14,6 +14,8 @@ import {
   type AvailabilityInput,
 } from '../utils/validation'
 import { getInstructorRatings } from '../utils/ratings'
+import { BOOKING_DAYS, isInBookingWindow, readDate, weekdayOf } from '../utils/time'
+import { buildDaySlots, sarajevoDayRange } from '../utils/slots'
 import type { Prisma, Role } from '../generated/prisma/client'
 
 const router = Router()
@@ -225,6 +227,66 @@ router.get('/:id', requireAuth, async (req, res) => {
     availability: toPublicSlots(post.availability),
     rating: ratings.get(post.ownerId) ?? null,
     ownerEmail,
+  })
+})
+
+// INS-06: the start times of one day for the booking page, e.g. GET /api/posts/3/slots?date=2026-12-24
+// → { date, sessionLength, slots: [{ start: "18:15", end: "20:15", times: [{ time, startTime, status }] }] }
+// A day without availability → slots: []. Taken = overlaps the instructor's PENDING/APPROVED
+// appointments on ANY of their posts.
+router.get('/:id/slots', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. The date must be real and inside the booking window (today → +30 days)
+  const date = readDate(req.query.date)
+  if (!isInBookingWindow(date)) {
+    throw new HttpError(400, `Pick a day from today to ${BOOKING_DAYS} days ahead`)
+  }
+
+  // 2. Load the post with only that weekday's slots
+  const post = await prisma.lecturePost.findUnique({
+    where: { id },
+    select: {
+      ownerId: true,
+      isActive: true,
+      sessionLength: true,
+      availability: {
+        where: { weekday: weekdayOf(date) },
+        select: { startMinute: true, endMinute: true },
+      },
+    },
+  })
+  if (!post) {
+    throw new HttpError(404, 'Post not found')
+  }
+  if (post.ownerId === req.user.id) {
+    throw new HttpError(403, "You can't book your own post")
+  }
+  if (!post.isActive) {
+    throw new HttpError(409, 'This post is paused and cannot be booked')
+  }
+
+  // 3. The instructor's appointments that touch this day, on ALL their posts
+  //    (an appointment touches the day when it starts before the day ends and ends after it starts)
+  const { from, to } = sarajevoDayRange(date)
+  const busy = await prisma.appointment.findMany({
+    where: {
+      post: { ownerId: post.ownerId },
+      status: { in: ['PENDING', 'APPROVED'] },
+      startTime: { lt: to },
+      endTime: { gt: from },
+    },
+    select: { startTime: true, endTime: true },
+  })
+
+  // 4. Let the calculator mark each start time free, taken or past
+  res.json({
+    date,
+    sessionLength: post.sessionLength,
+    slots: buildDaySlots(date, post.availability, post.sessionLength, busy),
   })
 })
 

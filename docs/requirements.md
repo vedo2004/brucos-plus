@@ -213,8 +213,8 @@ intro page (AUTH-07).
 | POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07; PUT replaces the whole availability list |
 | PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |
-| GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06 |
-| POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }`; 409 if a time is taken, the post is paused or already pending |
+| GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days, 403 own post, 409 paused |
+| POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09 |
 | GET | /appointments/received | Login | INS-07 |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 |

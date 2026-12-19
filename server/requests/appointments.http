@@ -1,0 +1,239 @@
+@baseUrl = http://localhost:3000/api
+@kenanToken = {{loginKenan.response.body.token}}
+@aminaToken = {{loginAmina.response.body.token}}
+@testPostId = {{testPost.response.body.id}}
+@pausedPostId = {{aminaPosts.response.body.$[?(@.isActive==false)].id}}
+@today = {{$datetime "YYYY-MM-DD"}}
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+
+### Before testing: run `npx prisma db seed` today, so the demo appointments are relative to today
+### (Kenan's APPROVED lesson with Amina is TOMORROW 09:00–10:00).
+
+### 0. Log in as Kenan (send first)
+# @name loginKenan
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "kenan.demo@unsa.ba", "password": "Student12345" }
+
+### 1. Log in as Amina (send first)
+# @name loginAmina
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "amina.demo@unsa.ba", "password": "Student12345" }
+
+### 2. Amina creates a test post: 60 min, every day 08:30–11:45 → 201 (send 1 first)
+# @name testPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{
+  "title": "Booking test (delete me)",
+  "course": "Testing",
+  "description": "Only for testing the booking routes.",
+  "experience": "X",
+  "skills": "X",
+  "sessionLength": 60,
+  "studyProgramId": {{loginAmina.response.body.user.studyProgramId}},
+  "availability": [
+    { "weekday": 1, "start": "08:30", "end": "11:45" },
+    { "weekday": 2, "start": "08:30", "end": "11:45" },
+    { "weekday": 3, "start": "08:30", "end": "11:45" },
+    { "weekday": 4, "start": "08:30", "end": "11:45" },
+    { "weekday": 5, "start": "08:30", "end": "11:45" },
+    { "weekday": 6, "start": "08:30", "end": "11:45" },
+    { "weekday": 7, "start": "08:30", "end": "11:45" }
+  ]
+}
+
+### 3. Amina's own posts, to find her paused one (send 1 first)
+# @name aminaPosts
+GET {{baseUrl}}/posts/mine
+Authorization: Bearer {{aminaToken}}
+
+### 4. Kenan, tomorrow (send 0 and 2 first) → 200, one slot 08:30–11:45 with
+###    08:30 taken, 09:30 taken (they overlap Amina's 09:00–10:00 lesson on ANOTHER post), 10:30 free.
+###    No 11:30: it would end at 12:30, after 11:45.
+# @name slotsTomorrow
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 5. Kenan, today (send 0 and 2 first) → 200; every time that has already started is "past"
+# @name slotsToday
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{today}}
+Authorization: Bearer {{kenanToken}}
+
+### 6. Kenan, 30 days ahead → 200 (the last day you can book)
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 30 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 7. Kenan, 31 days ahead → 400 "Pick a day from today to 30 days ahead"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 31 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 8. Kenan, yesterday → 400 "Pick a day from today to 30 days ahead"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" -1 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 9. Wrong date format → 400 "Date must look like 2026-12-24"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=24.12.2026
+Authorization: Bearer {{kenanToken}}
+
+### 10. A date that doesn't exist → 400 "That date does not exist"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=2027-02-30
+Authorization: Bearer {{kenanToken}}
+
+### 11. No date at all → 400 "Date must look like 2026-12-24"
+GET {{baseUrl}}/posts/{{testPostId}}/slots
+Authorization: Bearer {{kenanToken}}
+
+### 12. Amina asks for her own post → 403 "You can't book your own post"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{aminaToken}}
+
+### 13. Kenan, Amina's paused post (send 3 first) → 409 "This post is paused and cannot be booked"
+GET {{baseUrl}}/posts/{{pausedPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 14. A post that doesn't exist → 404 "Post not found"
+GET {{baseUrl}}/posts/99999/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 15. Not logged in → 401
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
+
+### ───────────── POST /appointments (INS-06) ─────────────
+
+### 16. Kenan, the day after tomorrow (send 0 and 2 first) → 200, 08:30, 09:30 and 10:30 all free
+# @name slotsDay2
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 2 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 17. 4 sessions (send 16 first) → 400 "Sessions must be a whole number from 1 to 3"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 4 }
+
+### 18. Sessions as text "2" (send 16 first) → 400 "Sessions must be a whole number from 1 to 3"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": "2" }
+
+### 19. Start time that isn't a time → 400 "Pick a start time"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "hello", "sessions": 1 }
+
+### 20. A moment that isn't one of the start times (now + 2 days) → 400 "That time is not one of this post's start times"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{$datetime iso8601 2 d}}", "sessions": 1 }
+
+### 21. 31 days ahead → 400 "Pick a day from today to 30 days ahead"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{$datetime iso8601 31 d}}", "sessions": 1 }
+
+### 22. 09:30 × 3 (send 16 first) → 400 "The sessions run past the end of this time slot" (the 3rd would be 11:30–12:30)
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[1].startTime}}", "sessions": 3 }
+
+### 23. Today 08:30 (send 5 first; only after 08:30) → 400 "That time has already passed"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsToday.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
+
+### 24. Tomorrow 08:30 (send 4 first) → 409 "Someone already booked this time…" (Amina's lesson on ANOTHER post)
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsTomorrow.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
+
+### 25. Amina books her own post (send 16 first) → 403 "You can't book your own post"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
+
+### 26. Amina's paused post (send 3 and 16 first) → 409 "This post is paused and cannot be booked"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{pausedPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
+
+### 27. A post that doesn't exist (send 16 first) → 404 "Post not found"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": 99999, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
+
+### 28. ✅ Kenan books 08:30 × 2 (send 16 first) → 201, status PENDING, one appointment 08:30–10:30
+###     (in UTC: startTime 07:30, endTime 09:30 in winter), with the note
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 2, "studentNote": "Please go slowly, I'm a beginner." }
+
+### 29. Kenan again, 10:30 (send 28 first) → 409 "You already have a pending request for this post…"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[2].startTime}}", "sessions": 1 }
+
+### 30. Log in as Lejla
+# @name loginLejla
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "lejla.demo@unsa.ba", "password": "Student12345" }
+
+### 31. Lejla, 09:30 (send 28 and 30 first) → 409 "Someone already booked this time…" (Kenan's PENDING 08:30–10:30 blocks it too)
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[1].startTime}}", "sessions": 1 }
+
+### 32. ✅ Lejla, 10:30 (send 28 and 30 first) → 201: starts exactly when Kenan's ends (back to back is fine)
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[2].startTime}}", "sessions": 1 }
+
+### 33. Slots again (send 28 and 32 first) → 200, 08:30, 09:30 and 10:30 are now all "taken"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 2 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 34. Not logged in → 401
+POST {{baseUrl}}/appointments
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "hello", "sessions": 1 }
+
+### 35. Clean-up: Amina deletes the test post → 204 (its appointments are deleted with it)
+DELETE {{baseUrl}}/posts/{{testPostId}}
+Authorization: Bearer {{aminaToken}}

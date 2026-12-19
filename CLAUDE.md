@@ -53,8 +53,9 @@ laptops for the demo; it is **not** production software.
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
 - **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
   personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
-- **Planned, not installed yet:** `react-calendar`, Google Calendar event links, Calendarific
-  (Should, server only). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
+- **Planned, not installed yet:** Calendarific (INS-15, Should, server only); Google Calendar event
+  links (INS-14) need no package. No `react-calendar`: the booking page draws its own day strip /
+  calendar (INS-06). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
 
 ## Repository layout (what exists now)
 
@@ -80,7 +81,7 @@ client/                      React app, dev server http://localhost:5173
   src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
                              to the section and its own `path="*"` → NotFoundPage:
                              DormitoryRoutes, StudentLifeRoutes, ScholarshipRoutes,
-                             InstructionRoutes (/:id/book = ComingSoonPage until INS-06),
+                             InstructionRoutes (/:id/book = BookingPage, INS-06),
                              AdminRoutes (pathless <Route element={<AdminLayout/>}> around the
                              tabs, `*` outside it). **New pages go here, not in App.tsx.**
   src/sections.ts            AUTH-07: SectionKey ('dormitories' | 'student-life' | 'scholarships'
@@ -96,7 +97,8 @@ client/                      React app, dev server http://localhost:5173
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
                              PublicPost (card), PostDetail (detail: + availability, ownerEmail),
                              AvailabilitySlot, WEEKDAYS, WEEKDAYS_SHORT, MAX_SLOTS, PostInput
-                             (add new ones here)
+                             + INS-06: MAX_SESSIONS, StartTime, DaySlot, DaySlots, BookingInput,
+                             AppointmentStatus, Appointment (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
                              getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed),
                              DAY_MS, daysLeft(deadline) (UI-01: calendar days, both dates at
@@ -141,7 +143,12 @@ client/                      React app, dev server http://localhost:5173
                              own data with loading / error / empty states (NFR-04),
                              AvailabilityEditor (INS-01: the post form's weekly slot rows, 1 to
                              MAX_SLOTS, add/remove), TimePicker (INS-01: hour + minute dropdowns
-                             like a phone alarm, quarter hours only, no state of its own)
+                             like a phone alarm, quarter hours only, no state of its own),
+                             INS-06 booking parts (no state of their own; BookingPage keeps it):
+                             BookingStepBar (1 Day — 2 Time — 3 Confirm), DayPicker (strip on a
+                             phone, 7-column calendar from 768 px), TimeSlotPicker (Morning /
+                             Afternoon / Evening, taken crossed out, dashed = can be added),
+                             BookingConfirm (summary boxes + note, max 500)
   src/pages/                 HomePage (UI-01: hero with SarajevoSkyline — visitors: intro,
                              Register / Log in, "How to become a member" steps; students: "Hi,
                              <name>", buttons into the sections (+ Admin panel for admins) —
@@ -193,7 +200,10 @@ client/                      React app, dev server http://localhost:5173
                              programs), MyPostsList (INS-02: own posts incl. paused, View /
                              Edit / Delete), NewPostPage + EditPostPage (both use PostForm),
                              PostDetailPage (INS-05: full post, Availability line, "Email
-                             <first name>" link when allowed, Book or Edit, "Paused" note)
+                             <first name>" link when allowed, Book or Edit, "Paused" note),
+                             BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
+                             → "Request sent"; loads the post and the day's slots, sends
+                             POST /appointments, on 409/400 reloads the times and goes back)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -224,6 +234,8 @@ server/                      Express API, http://localhost:3000
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
                              availability 48–63, ownerEmail 64–70)
+  requests/appointments.http REST Client tests for INS-06 (send 0 and 1 first; slots 2–15,
+                             booking 16–34, clean-up 35)
   src/index.ts               app setup: express.json(), /uploads (express.static, browser
                              cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -259,6 +271,11 @@ server/                      Express API, http://localhost:3000
                              24 h / 1 h, deletes the user's older token of that type
   src/utils/ratings.ts       getInstructorRatings(ids) → Map instructorId → { average (1
                              decimal), count }, all in one groupBy (INS-03/05/11)
+  src/utils/time.ts          INS-06: Sarajevo time ↔ UTC: readDate (?date=), todaySarajevo,
+                             addDays, isInBookingWindow (today → +30), weekdayOf (1 = Mon),
+                             sarajevoToUtc(date, minutes), utcToSarajevo(moment)
+  src/utils/slots.ts         INS-06: buildDaySlots (start times free / taken / past),
+                             sarajevoDayRange, readSessions (1–3), checkPick (400 / 409)
   src/routes/health.ts       GET /api/health → { server, database }
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
@@ -289,7 +306,10 @@ server/                      Express API, http://localhost:3000
                              above /:id), GET /:id (owner + rating + availability + ownerEmail
                              only when contactByEmail), PUT /:id (owner; replaces all slots),
                              DELETE /:id (owner or admin, ADM-07); readPostInput,
-                             findPostForOwner, toPublicSlots (minutes → "18:15") helpers
+                             + INS-06: GET /:id/slots?date= (start times of one day, free /
+                             taken / past; 400 outside today → +30, 403 own post, 409 paused)
+  src/routes/appointments.ts INS-06: POST /api/appointments (1–3 back-to-back sessions → one
+                             PENDING appointment; lock + checks + insert in one transaction)
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -425,6 +445,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   instructor's PENDING/APPROVED appointments on any of their posts (overlap = each starts before
   the other ends) → 409. Check + insert run in one `prisma.$transaction` that first locks the
   instructor's `User` row (`SELECT … FOR UPDATE`), so two students can't get the same slot.
+- Times (INS-06): every booking time is **Sarajevo time**; the database stores UTC moments.
+  Convert only with `server/src/utils/time.ts` (`sarajevoToUtc`, `utcToSarajevo`, `todaySarajevo`),
+  never `setHours` / `getHours`, which use the computer's own zone. The slots route sends each
+  start time's exact moment (`startTime`); the page sends it back unchanged when booking.
+  `GET /slots` and `POST /appointments` share `buildDaySlots`, so they can't disagree.
 - Can't book your own post or a paused post (`LecturePost.isActive = false`, INS-16). One PENDING
   request per student per post (409). Only the owner approves/declines (decline reason in
   `ownerMessage`); only the requester cancels.
@@ -552,6 +577,15 @@ _Keep this short. Update it when merging._
   `contactByEmail`, never inside `owner`). Detail page: Availability line ("Mon 20:00–21:00 ·
   Thu 18:15–20:15", `formatAvailability`) and "Need another time? Email <first name>" (`mailto:`
   with the post title as subject; hidden on your own post). REST Client tests 48–70.
+- INS-06 booking (branch `INS-06-15-booking`): server `utils/time.ts` (Sarajevo day + minutes ↔
+  UTC moment, `Intl` only, no library), `utils/slots.ts` (`buildDaySlots` marks each start time
+  free / taken / past; `checkPick` checks 1–3 back-to-back times in one slot), `GET
+  /api/posts/:id/slots?date=` in `routes/posts.ts`, new `routes/appointments.ts` with `POST
+  /api/appointments` (lock + checks + insert in one transaction). Client: `/instructions/:id/book`
+  = `BookingPage` (Day → Time → Confirm → "Request sent") with `BookingStepBar`, `DayPicker`
+  (strip on a phone, 7-column calendar on a laptop), `TimeSlotPicker` (Morning / Afternoon /
+  Evening, dashed = can be added), `BookingConfirm`; helpers in `client/src/utils/booking.ts`.
+  REST Client tests: `server/requests/appointments.http` (slots 0–15, booking 16–35).
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -582,8 +616,8 @@ _Keep this short. Update it when merging._
   to the admin's own faculty. Client only; Husein's route unchanged.
 - NFR-07 routes (PR #47, professor's request): `client/src/routes/` with one file per section;
   `App.tsx` has one line per section (`/dormitories/*` …) and grouped imports (95 → 62 lines).
-  URLs unchanged. **Ahmed:** new Instructions pages (e.g. the real booking page replacing the
-  `:id/book` ComingSoonPage) go into `InstructionRoutes.tsx`.
+  URLs unchanged. **Ahmed:** new Instructions pages go into `InstructionRoutes.tsx` (the booking
+  page replaced the `:id/book` ComingSoonPage in INS-06).
 - AUTH-07 intro pages (PR #48, professor's request): `sections.ts`, `SectionIntroPage`,
   `ProtectedRoute section`, LoginPage goes back to `state.from`, WelcomePhotoPage continues there.
 - DORM-03, DORM-07 maps (PR #49): `PlacesMap` component (APIProvider + Map + classic Markers, zoom
@@ -613,7 +647,7 @@ whether scholarships may come from an RSS feed; who builds it is still to agree)
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
 Also open: ADM-08, DORM-05 (search/filter; Husein, branch `DORM-05-search-filter` not merged yet),
-INS-06–17 (Ahmed, branch `INS-06-15-booking`: weekly availability done, booking still to come; code: appointments, ratings, pause, search), SCH-05 and SCH-07
+INS-07, INS-09–17 (Ahmed; INS-06 booking done on branch `INS-06-15-booking`; code still to come: Requests received / My appointments, ratings, pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them).
 **Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
 a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.
