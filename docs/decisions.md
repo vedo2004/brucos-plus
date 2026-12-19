@@ -621,6 +621,12 @@ decision written here won't be "forgotten" in a teammate's session.
   PENDING request per post" still works. Rejected: one appointment per hour (several requests
   for the same lesson) and times with gaps between them. Max 3 so one student can't take a
   whole evening. Times that aren't back to back, or that run past the slot's end, → 400.
+- 2026-12-19 — INS-05 email contact: `GET /api/posts/:id` sends the owner's email only as
+  `ownerEmail`, only when the post has `contactByEmail`, and never inside `owner` (the server
+  takes it out with `const { email, ...owner }`), so the email stays private unless the
+  instructor agreed. The page builds a `mailto:` link with the post title as subject
+  (`encodeURIComponent`, so "C++" survives) and hides it on your own post. A post without slots
+  (saved before availability existed) shows "No weekly times set yet." instead of an empty line.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
