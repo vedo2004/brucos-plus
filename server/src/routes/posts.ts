@@ -186,19 +186,21 @@ router.get('/mine', requireAuth, async (req, res) => {
 })
 
 // INS-02, INS-05, INS-11: one post, for the detail page and the Edit page.
-// Same shape as one All posts card: the post, its program's name, the owner's public info and
-// the owner's average rating. Any logged-in user can read any post, paused ones too: isActive is
-// in the answer, so the page shows "Paused" and hides Book (booking a paused post is 409, INS-16).
-// Changing a post is checked by findPostForOwner. Must stay BELOW router.get('/mine').
+// Same shape as one All posts card (the post, its program's name, the owner's public info and
+// average rating) plus its weekly slots and ownerEmail: the owner's email only when the post has
+// contactByEmail (the INS-05 "Email <first name>" link), otherwise null. Any logged-in user can read
+// any post, paused ones too: isActive is in the answer, so the page shows "Paused" and hides Book
+// (booking a paused post is 409, INS-16). Changing a post is checked by findPostForOwner.
+// Must stay BELOW router.get('/mine').
 router.get('/:id', requireAuth, async (req, res) => {
   const id = parseId(req.params.id)
 
-  // 1. Load the post with its program and its owner (only public fields: never email or passwordHash)
+  // 1. Load the post with its program, its slots and its owner (public fields + email; step 3 takes the email out)
   const post = await prisma.lecturePost.findUnique({
     where: { id },
     include: {
       studyProgram: { select: { name: true } },
-      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true, email: true } },
       availability: { orderBy: SLOT_ORDER }, // INS-01, INS-05: weekly slots, Monday first
     },
   })
@@ -209,8 +211,20 @@ router.get('/:id', requireAuth, async (req, res) => {
   // 2. The owner's rating: the same helper as All posts, given a list with one id
   const ratings = await getInstructorRatings([post.ownerId])
 
-  // 3. Send the post with its rating. Not in the Map = no ratings → null ("No ratings yet")
-  res.json({ ...post, availability: toPublicSlots(post.availability), rating: ratings.get(post.ownerId) ?? null })
+  // 3. Take the email OUT of the owner object: owner stays public (id, name, picture).
+  //    The email goes out only as ownerEmail, and only if the owner ticked
+  //    "Also open to other times by email" (INS-05); otherwise ownerEmail is null.
+  const { email, ...owner } = post.owner
+  const ownerEmail = post.contactByEmail ? email : null
+  // 4. Send the post with the public owner (no email), its slots, the rating and ownerEmail.
+  //    Not in the Map = no ratings → null ("No ratings yet")
+  res.json({
+    ...post,
+    owner,
+    availability: toPublicSlots(post.availability),
+    rating: ratings.get(post.ownerId) ?? null,
+    ownerEmail,
+  })
 })
 
 // INS-02: edit a post. Only the owner (403 otherwise); same field checks as create.
