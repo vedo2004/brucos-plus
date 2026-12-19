@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams, useLocation } from 'react-router'
+import { Link, useSearchParams, useLocation, useNavigate } from 'react-router'
 import { api } from '../../api'
 import { GUIDE_CATEGORIES, type StudentGuide } from '../../types'
 import Loading from '../../components/Loading'
@@ -26,9 +26,19 @@ export default function AdminGuidesPage() {
   const categoryParam = searchParams.get('category')
   const category = categoryParam && GUIDE_CATEGORIES.includes(categoryParam) ? categoryParam : ''
 
-// After a save, the form sends the guide's title along (navigate state)
+  // After a save, the form sends the guide's title along (navigate state).
+  // useState keeps the first value, so the message stays after we clear the state below.
   const location = useLocation()
-  const savedTitle = (location.state as LocationState)?.savedTitle
+  const navigate = useNavigate()
+  const [savedTitle] = useState((location.state as LocationState)?.savedTitle)
+
+  // The browser keeps navigate state in its history, so a refresh would show "… was saved" again.
+  // If we arrived with state: swap this history entry for the same address without it.
+  useEffect(() => {
+    if (location.state) {
+      navigate(location.pathname + location.search, { replace: true, state: null })
+    }
+  }, [location.state, location.pathname, location.search, navigate])
 
   // Load all guides once, when the tab opens (the same endpoint the Student life page uses)
   useEffect(() => {
