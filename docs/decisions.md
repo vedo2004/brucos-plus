@@ -614,6 +614,13 @@ decision written here won't be "forgotten" in a teammate's session.
   holidays are greyed out. Time: start times grouped into Morning / Afternoon / Evening grids
   (side by side on desktop, stacked on a phone); booked times crossed out, passed times hidden.
   Confirm: day, time, price and the optional note, then Send request → Pending.
+- 2026-12-19 — INS-06 **several sessions**: a student can pick 1–3 back-to-back times in the
+  same availability slot (11:00 + 12:00 at 60 min), saved as **one** appointment 11:00–13:00
+  (`endTime` = start + sessions × sessionLength; no new field). Price shown = sessions × price.
+  Reason: one request for the instructor to approve and one Google Calendar event, and "one
+  PENDING request per post" still works. Rejected: one appointment per hour (several requests
+  for the same lesson) and times with gaps between them. Max 3 so one student can't take a
+  whole evening. Times that aren't back to back, or that run past the slot's end, → 400.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

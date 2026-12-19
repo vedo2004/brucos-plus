@@ -384,7 +384,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - Slots (INS-06): only inside the post's weekly availability (`AvailabilitySlot`: weekday
   1 = Mon … 7 = Sun, start/end in minutes after midnight, multiples of 15). In each slot: start
   at the slot's start, step = session length, last session ends by the slot's end (ending
-  exactly then is allowed); booking window today → +30 days. Server rejects overlaps with the
+  exactly then is allowed); booking window today → +30 days. A request books 1–3 back-to-back
+  sessions as one appointment (`endTime` = start + sessions × length), all in the same slot.
+  Server rejects overlaps of the whole span with the
   instructor's PENDING/APPROVED appointments on any of their posts (overlap = each starts before
   the other ends) → 409. Check + insert run in one `prisma.$transaction` that first locks the
   instructor's `User` row (`SELECT … FOR UPDATE`), so two students can't get the same slot.
