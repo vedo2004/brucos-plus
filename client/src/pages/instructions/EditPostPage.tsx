@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { api } from '../../api'
 import { useAuth } from '../../context/AuthContext'
-import type { LecturePost, PostInput } from '../../types'
+import type { LecturePost, PostDetail, PostInput } from '../../types'
 import PageHeader from '../../components/PageHeader'
 import PostForm from '../../components/PostForm'
 import Loading from '../../components/Loading'
@@ -18,14 +18,14 @@ export default function EditPostPage() {
   const { user } = useAuth()
   const navigate = useNavigate()
 
-  const [post, setPost] = useState<LecturePost | null>(null)
+  const [post, setPost] = useState<PostDetail | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   // Load the post whose id is in the URL (GET /api/posts/:id from step 4)
   useEffect(() => {
     api
-      .get<LecturePost>(`/posts/${id}`)
+      .get<PostDetail>(`/posts/${id}`)
       .then((data) => setPost(data))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))

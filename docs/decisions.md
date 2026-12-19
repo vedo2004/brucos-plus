@@ -12,7 +12,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - No automated tests required; a teammate clicks through every feature before merge.
 - External APIs: Google Maps JS API + Snazzy Maps style (free Maps Demo Key, no billing),
   Google Calendar event links, Calendarific holidays if time allows.
-- Appointment times 07:00–22:00; each post sets its own session length.
+- Appointment times 07:00–22:00; each post sets its own session length (*17 Dec: and its own
+  weekly availability inside those hours — see the log*).
 - Dorm and scholarship applications are external links, not forms.
 - Verification and reset emails go through Nodemailer from a team Gmail; links point to localhost.
 - Ratings belong to the instructor; same average on all their posts.
@@ -472,6 +473,11 @@ decision written here won't be "forgotten" in a teammate's session.
   `stretched-link` on the title); on My posts a **View** button instead, because the card already
   has Edit and Delete and a stretched link would cover them. The detail page's Back link goes to
   My posts for the owner, All posts for everyone else.
+- 2026-12-14 — INS-11 stars: the instructor's average is also shown as 5 stars, filled
+  **exactly** to the average (4.3 = 4 full stars + the fifth 30% filled), not rounded to half
+  stars. Drawn with the plain ★ character and a little CSS (a grey star with a gold copy on top,
+  cut to the right width), so no icon package is needed and INS-10 can reuse it for picking a
+  score. With no ratings, only "No ratings yet" is shown, without empty stars.
 - 2026-12-17 — ADM-06 fix (PR #41): a failed delete in the Users tab shows its error **inside the
   card** that asked, like guides (at the top it was off-screen when the admin had scrolled — tested,
   867 px above the screen). One `deleteError` for the page, so `askToDelete(id)` clears it whenever a
@@ -589,6 +595,39 @@ decision written here won't be "forgotten" in a teammate's session.
   found"). `const YEAR = new Date().getFullYear()` sits **above** the component: oxlint's
   `react/purity` flags `new Date()` during render (a component must draw the same for the same
   props and state). First names only in About (no surname guessed).
+- 2026-12-19 — INS-01/05/06 **availability** (decided 17 Dec): instead of assuming every
+  instructor is free 07:00–22:00 every day, each post has weekly availability slots (weekday +
+  from/until, 1–10 per post) and an optional "Also open to other times by email" checkbox.
+  Booking only offers times inside the slots; the step stays = session length. Reason: realistic
+  times, and students who need another time email the instructor, so the time grid stays simple.
+  Rejected: email-only posts (no in-app booking means no Requests received, Google Calendar or
+  ratings; INS-10 needs a completed lesson) and start times every 15 minutes (messy grid, gaps
+  between bookings). Slots belong to the post, not the user: a simpler form, and the overlap
+  check already covers all the instructor's posts. Editing slots keeps existing appointments.
+  New table `AvailabilitySlot` (12 tables), new field `LecturePost.contactByEmail`.
+- 2026-12-19 — INS-01 time picker: From and Until are picked like a phone alarm, with an hour
+  column (07–22) and a minute column showing only 00, 15, 30 and 45, not a long dropdown of
+  times. Hour 22 allows only :00, and Until must be later than From. The server checks again
+  that minutes are 0/15/30/45 (`startMinute` and `endMinute` divisible by 15). Reason: quicker
+  to pick on a phone, and quarter hours are enough for tutoring.
+- 2026-12-19 — Booking page design (agreed 14 Dec from a mockup): three steps, Day → Time →
+  Confirm, on phone and desktop. Day: a strip of the next 30 days; days without a slot and
+  holidays are greyed out. Time: start times grouped into Morning / Afternoon / Evening grids
+  (side by side on desktop, stacked on a phone); booked times crossed out, passed times hidden.
+  Confirm: day, time, price and the optional note, then Send request → Pending.
+- 2026-12-19 — INS-06 **several sessions**: a student can pick 1–3 back-to-back times in the
+  same availability slot (11:00 + 12:00 at 60 min), saved as **one** appointment 11:00–13:00
+  (`endTime` = start + sessions × sessionLength; no new field). Price shown = sessions × price.
+  Reason: one request for the instructor to approve and one Google Calendar event, and "one
+  PENDING request per post" still works. Rejected: one appointment per hour (several requests
+  for the same lesson) and times with gaps between them. Max 3 so one student can't take a
+  whole evening. Times that aren't back to back, or that run past the slot's end, → 400.
+- 2026-12-19 — INS-05 email contact: `GET /api/posts/:id` sends the owner's email only as
+  `ownerEmail`, only when the post has `contactByEmail`, and never inside `owner` (the server
+  takes it out with `const { email, ...owner }`), so the email stays private unless the
+  instructor agreed. The page builds a `mailto:` link with the post title as subject
+  (`encodeURIComponent`, so "C++" survives) and hides it on your own post. A post without slots
+  (saved before availability existed) shows "No weekly times set yet." instead of an empty line.
 - 2026-12-19 — UI-01 home page, agreed from a mockup (several rounds): **section bands**, not a
   grid of cards (Vedad didn't want cards on the home page); one band per `SECTION_INFO` entry, every
   second band glass and mirrored. Logged-in students see a **highlight** per section (3 closest

@@ -1,4 +1,4 @@
-import type { InstructorRating } from '../types'
+import { WEEKDAYS_SHORT, type AvailabilitySlot, type InstructorRating } from '../types'
 
 // INS-01, INS-03: a post's price as text. null (no price) → "Free", 15 → "15 KM".
 // My posts, All posts and the post detail page all use this, so the text is the same everywhere.
@@ -13,4 +13,13 @@ export function formatRating(rating: InstructorRating | null): string {
     return 'No ratings yet'
   }
   return `${rating.average.toFixed(1)} (${rating.count})`
+}
+
+// INS-05: a post's weekly availability as one line, in the order the server sends it
+// (Monday first, earliest first): "Mon 20:00–21:00 · Thu 18:15–20:15".
+// WEEKDAYS_SHORT[weekday - 1]: the list starts at 0, our weekdays at 1 (1 = Monday → "Mon").
+export function formatAvailability(slots: AvailabilitySlot[]): string {
+  return slots
+    .map((slot) => `${WEEKDAYS_SHORT[slot.weekday - 1]} ${slot.start}–${slot.end}`)
+    .join(' · ')
 }
