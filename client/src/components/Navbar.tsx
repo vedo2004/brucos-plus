@@ -72,10 +72,10 @@ export default function Navbar(){
             ) : (
               <>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/login">Log in</NavLink>
+                  <NavLink className="nav-link" to="/login" onClick={closeMenu}>Log in</NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/register">Register</NavLink>
+                  <NavLink className="nav-link" to="/register" onClick={closeMenu}>Register</NavLink>
                 </li>
               </>
             )}
