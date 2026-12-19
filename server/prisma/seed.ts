@@ -472,7 +472,65 @@ const guides: SeedGuide[] = [
     imageUrl: '/images/guides/bhtelecom.png',
   },
 ]
-
+// LIFE-06: places on each guide's map, linked to the guide by its title.
+// Coordinates copied from Google Maps (Dec 2026).
+type SeedLocation = {
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+}
+const guideLocations: Record<string, SeedLocation[]> = {
+  'GRAS Student Transport Card': [
+    { name: 'GRAS card office Ćumurija', address: 'Ćumurija 4, Sarajevo', latitude: 43.857395, longitude: 18.42641 },
+    { name: 'GRAS card office Ilidža', address: 'Ilidža', latitude: 43.830424, longitude: 18.309244 },
+    { name: 'GRAS card office Otoka', address: 'Otoka, Sarajevo', latitude: 43.847764, longitude: 18.367421 },
+  ],
+  'Centrotrans Student Monthly Card': [
+    { name: 'Centroshop Ćumurija', address: 'Ćumurija, Sarajevo', latitude: 43.857333, longitude: 18.426522 },
+    { name: 'Sarajevo bus station', address: 'Put života 8, Sarajevo', latitude: 43.858826, longitude: 18.397002 },
+    { name: 'Centroshop Ilidža', address: 'Ilidža', latitude: 43.831255, longitude: 18.308658 },
+    { name: 'Centroshop Stup', address: 'Stup, Sarajevo', latitude: 43.843277, longitude: 18.328017 },
+    { name: 'Centrotrans kiosk', address: 'Sarajevo', latitude: 43.845024, longitude: 18.340835 },
+  ],
+  'UniCredit Student Package': [
+    { name: 'UniCredit Ilidža', address: 'Ilidža', latitude: 43.830371, longitude: 18.306438 },
+    { name: 'UniCredit Otoka', address: 'Otoka, Sarajevo', latitude: 43.849367, longitude: 18.365517 },
+    { name: 'UniCredit Maršala Tita', address: 'Maršala Tita, Sarajevo', latitude: 43.85885, longitude: 18.419653 },
+  ],
+  'Raiffeisen CLUB Package': [
+    { name: 'Raiffeisen Baščaršija', address: 'Baščaršija, Sarajevo', latitude: 43.859333, longitude: 18.430624 },
+    { name: 'Raiffeisen Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.854831, longitude: 18.398141 },
+    { name: 'Raiffeisen Ilidža', address: 'Ilidža', latitude: 43.830382, longitude: 18.305617 },
+  ],
+  'Sparkasse Full Cool Package': [
+    { name: 'Sparkasse Ilidža', address: 'Ilidža', latitude: 43.829861, longitude: 18.303922 },
+    { name: 'Sparkasse Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.855157, longitude: 18.399615 },
+    { name: 'Sparkasse Zelenih beretki', address: 'Zelenih beretki, Sarajevo', latitude: 43.858398, longitude: 18.42853 },
+  ],
+  'ASA Banka Youth Package': [
+    { name: 'ASA Banka Strossmayerova', address: 'Strossmayerova 3, Sarajevo', latitude: 43.858952, longitude: 18.425451 },
+    { name: 'ASA Banka Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.854255, longitude: 18.389257 },
+    { name: 'ASA Banka Ilidža', address: 'Ilidža', latitude: 43.8299, longitude: 18.310072 },
+  ],
+  'Ziraat Bank Gen-Z Package': [
+    { name: 'Ziraat Bank Ilidža', address: 'Ilidža', latitude: 43.829497, longitude: 18.308853 },
+    { name: 'Ziraat Bank Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.852933, longitude: 18.389136 },
+    { name: 'Ziraat Bank Ferhadija', address: 'Ferhadija, Sarajevo', latitude: 43.859303, longitude: 18.42704 },
+  ],
+  'BBI Aktiv Package': [
+    { name: 'BBI Ferhadija', address: 'Ferhadija, Sarajevo', latitude: 43.859057, longitude: 18.425222 },
+    { name: 'BBI Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.852681, longitude: 18.383775 },
+    { name: 'BBI Ilidža', address: 'Ilidža', latitude: 43.82959, longitude: 18.310103 },
+  ],
+  'BH Telecom Student NET': [
+    { name: 'BH Telecom shop Zmaja od Bosne', address: 'Zmaja od Bosne, Sarajevo', latitude: 43.852507, longitude: 18.381531 },
+    { name: 'BH Telecom shop Ilidža', address: 'Ilidža', latitude: 43.829579, longitude: 18.307201 },
+  ],
+  'Student Health Clinic': [
+    { name: 'Student Health Clinic', address: 'Patriotske lige 36, Sarajevo', latitude: 43.869681, longitude: 18.41235 },
+  ],
+}
 // Which study programs a scholarship is for.
 // domain = the university's emailDomain; names = program names at that university.
 // No names = every program of that university.
@@ -1072,7 +1130,22 @@ async function main() {
   })
 
   // 4. Student life guides (LIFE-01, LIFE-02)
-  await prisma.studentGuide.createMany({ data: guides })
+  // Every key in guideLocations must be a real guide title (catches typos)
+  for (const title of Object.keys(guideLocations)) {
+    if (!guides.some((guide) => guide.title === title)) {
+      throw new Error(`Seed error: guideLocations has places for "${title}", but no guide has that title`)
+    }
+  }
+
+  // One guide at a time, so each can be created together with its places (LIFE-06)
+  for (const guide of guides) {
+    await prisma.studentGuide.create({
+      data: {
+        ...guide,
+        locations: { create: guideLocations[guide.title] ?? [] },
+      },
+    })
+  }
 
   // 5. Scholarships with the study programs each one is for (SCH-01–04)
   for (const scholarship of scholarships) {
@@ -1178,6 +1251,7 @@ async function main() {
     programs: await prisma.studyProgram.count(),
     users: await prisma.user.count(),
     guides: await prisma.studentGuide.count(),
+     guideLocations: await prisma.guideLocation.count(),
     scholarships: await prisma.scholarship.count(),
     lecturePosts: await prisma.lecturePost.count(),
     availabilitySlots: await prisma.availabilitySlot.count(),
