@@ -431,3 +431,41 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "availability": [{ "weekday": 6, "start": "10:00", "end": "11:30" }] }
+
+### 64. Amina creates a post WITH "Also open to other times by email" (send 24 first) → 201, contactByEmail: true
+# @name aminaEmailPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "title": "Email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": true }
+
+### 65. Amina creates a post WITHOUT it (send 24 first) → 201, contactByEmail: false
+# @name aminaNoEmailPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "title": "No email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": false }
+
+### 66. Kenan reads the post WITH email (send 0 and 64 first) → 200, "ownerEmail": "amina.demo@unsa.ba";
+###     owner has only id, firstName, lastName, avatarUrl (no email)
+GET {{baseUrl}}/posts/{{aminaEmailPost.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 67. Kenan reads the post WITHOUT email (send 0 and 65 first) → 200, "ownerEmail": null; still no email in owner
+GET {{baseUrl}}/posts/{{aminaNoEmailPost.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 68. Amina reads her own post WITH email (send 24 and 64 first) → 200, ownerEmail is her own address
+###     (the server sends it; the page hides the "Email" link on your own post, step 5)
+GET {{baseUrl}}/posts/{{aminaEmailPost.response.body.id}}
+Authorization: Bearer {{aminaToken}}
+
+### 69. Clean-up: Amina deletes the post WITH email (send 24 and 64 first) → 204
+DELETE {{baseUrl}}/posts/{{aminaEmailPost.response.body.id}}
+Authorization: Bearer {{aminaToken}}
+
+### 70. Clean-up: Amina deletes the post WITHOUT email (send 24 and 65 first) → 204
+DELETE {{baseUrl}}/posts/{{aminaNoEmailPost.response.body.id}}
+Authorization: Bearer {{aminaToken}}

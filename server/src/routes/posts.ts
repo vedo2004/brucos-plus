@@ -216,6 +216,7 @@ router.get('/:id', requireAuth, async (req, res) => {
   //    "Also open to other times by email" (INS-05); otherwise ownerEmail is null.
   const { email, ...owner } = post.owner
   const ownerEmail = post.contactByEmail ? email : null
+
   // 4. Send the post with the public owner (no email), its slots, the rating and ownerEmail.
   //    Not in the Map = no ratings → null ("No ratings yet")
   res.json({
