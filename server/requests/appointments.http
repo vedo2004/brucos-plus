@@ -1,0 +1,103 @@
+@baseUrl = http://localhost:3000/api
+@kenanToken = {{loginKenan.response.body.token}}
+@aminaToken = {{loginAmina.response.body.token}}
+@testPostId = {{testPost.response.body.id}}
+@pausedPostId = {{aminaPosts.response.body.$[?(@.isActive==false)].id}}
+@today = {{$datetime "YYYY-MM-DD"}}
+@tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+
+### Before testing: run `npx prisma db seed` today, so the demo appointments are relative to today
+### (Kenan's APPROVED lesson with Amina is TOMORROW 09:00–10:00).
+
+### 0. Log in as Kenan (send first)
+# @name loginKenan
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "kenan.demo@unsa.ba", "password": "Student12345" }
+
+### 1. Log in as Amina (send first)
+# @name loginAmina
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{ "email": "amina.demo@unsa.ba", "password": "Student12345" }
+
+### 2. Amina creates a test post: 60 min, every day 08:30–11:45 → 201 (send 1 first)
+# @name testPost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{
+  "title": "Booking test (delete me)",
+  "course": "Testing",
+  "description": "Only for testing the booking routes.",
+  "experience": "X",
+  "skills": "X",
+  "sessionLength": 60,
+  "studyProgramId": {{loginAmina.response.body.user.studyProgramId}},
+  "availability": [
+    { "weekday": 1, "start": "08:30", "end": "11:45" },
+    { "weekday": 2, "start": "08:30", "end": "11:45" },
+    { "weekday": 3, "start": "08:30", "end": "11:45" },
+    { "weekday": 4, "start": "08:30", "end": "11:45" },
+    { "weekday": 5, "start": "08:30", "end": "11:45" },
+    { "weekday": 6, "start": "08:30", "end": "11:45" },
+    { "weekday": 7, "start": "08:30", "end": "11:45" }
+  ]
+}
+
+### 3. Amina's own posts, to find her paused one (send 1 first)
+# @name aminaPosts
+GET {{baseUrl}}/posts/mine
+Authorization: Bearer {{aminaToken}}
+
+### 4. Kenan, tomorrow (send 0 and 2 first) → 200, one slot 08:30–11:45 with
+###    08:30 taken, 09:30 taken (they overlap Amina's 09:00–10:00 lesson on ANOTHER post), 10:30 free.
+###    No 11:30: it would end at 12:30, after 11:45.
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 5. Kenan, today (send 0 and 2 first) → 200; every time that has already started is "past"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{today}}
+Authorization: Bearer {{kenanToken}}
+
+### 6. Kenan, 30 days ahead → 200 (the last day you can book)
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 30 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 7. Kenan, 31 days ahead → 400 "Pick a day from today to 30 days ahead"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 31 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 8. Kenan, yesterday → 400 "Pick a day from today to 30 days ahead"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" -1 d}}
+Authorization: Bearer {{kenanToken}}
+
+### 9. Wrong date format → 400 "Date must look like 2026-12-24"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=24.12.2026
+Authorization: Bearer {{kenanToken}}
+
+### 10. A date that doesn't exist → 400 "That date does not exist"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=2027-02-30
+Authorization: Bearer {{kenanToken}}
+
+### 11. No date at all → 400 "Date must look like 2026-12-24"
+GET {{baseUrl}}/posts/{{testPostId}}/slots
+Authorization: Bearer {{kenanToken}}
+
+### 12. Amina asks for her own post → 403 "You can't book your own post"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{aminaToken}}
+
+### 13. Kenan, Amina's paused post (send 3 first) → 409 "This post is paused and cannot be booked"
+GET {{baseUrl}}/posts/{{pausedPostId}}/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 14. A post that doesn't exist → 404 "Post not found"
+GET {{baseUrl}}/posts/99999/slots?date={{tomorrow}}
+Authorization: Bearer {{kenanToken}}
+
+### 15. Not logged in → 401
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
