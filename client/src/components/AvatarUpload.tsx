@@ -10,8 +10,12 @@ import ErrorMessage from './ErrorMessage'
 const MAX_BYTES = 2 * 1024 * 1024
 const ALLOWED_TYPES = ['image/jpeg', 'image/png']
 
+type Props = {
+  centered?: boolean // UI-03: picture above the buttons, all centered (welcome page); default: side by side (profile)
+}
+
 // AUTH-04 / AUTH-08: my picture with Upload (or Replace) and Remove
-export default function AvatarUpload() {
+export default function AvatarUpload({ centered = false }: Props) {
   const { user, updateUser } = useAuth()
   // A handle on the hidden <input type="file">, so our own button can open it
   const fileInput = useRef<HTMLInputElement>(null)
@@ -62,13 +66,18 @@ export default function AvatarUpload() {
       setBusy(false)
     }
   }
+// UI-03: the two layouts differ only in these classes
+const layoutClass = centered
+  ? 'd-flex flex-column align-items-center text-center gap-3'
+  : 'd-flex flex-wrap align-items-center gap-3'
+const buttonsClass = centered ? 'd-flex flex-wrap justify-content-center gap-2' : 'd-flex flex-wrap gap-2'
 
-  return (
-    <div>
-      <div className="d-flex flex-wrap align-items-center gap-3">
-        <Avatar user={user} size={96} />
-        <div>
-          <div className="d-flex flex-wrap gap-2">
+return (
+  <div>
+    <div className={layoutClass}>
+      <Avatar user={user} size={96} />
+      <div>
+        <div className={buttonsClass}>
             <button
               type="button"
               className="btn btn-primary btn-sm"
