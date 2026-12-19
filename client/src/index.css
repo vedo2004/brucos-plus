@@ -168,6 +168,28 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 4px 24px var(--brucos-shadow);
 }
 
+
+/* UI-02: the footer is glass too, with its line on top instead of the bottom */
+.footer.glass {
+  border-width: 1px 0 0 0;
+  box-shadow: 0 -4px 24px var(--brucos-shadow);
+}
+
+/* Same font as the navbar logo, a bit bigger than the footer text */
+.footer-brand {
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 1.25rem;
+}
+
+/* Footer links: quiet grey, brand color on hover */
+.footer ul a {
+  color: var(--brucos-muted);
+  text-decoration: none;
+}
+.footer ul a:hover {
+  color: var(--brucos-primary);
+}
+
 /* ---------- Buttons ---------- */
 .btn-primary {
   --bs-btn-bg: var(--brucos-primary);
