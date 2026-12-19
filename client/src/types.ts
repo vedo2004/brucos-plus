@@ -136,10 +136,13 @@ export type PublicPost = LecturePost & {
   rating: InstructorRating | null
 }
 
-// INS-01, INS-05: one post as GET /api/posts/:id sends it: a PublicPost plus its weekly slots.
-// Only the detail answer has the slots (the All posts and My posts lists don't need them).
+// INS-01, INS-05: one post as GET /api/posts/:id sends it: a PublicPost plus its weekly slots
+// and ownerEmail. Only the detail answer has these (the All posts and My posts lists don't).
 export type PostDetail = PublicPost & {
   availability: AvailabilitySlot[]
+  // INS-05: the owner's email, only when the post has contactByEmail (the "Email <first name>"
+  // link); otherwise null. Never inside owner: owner stays public (id, name, picture).
+  ownerEmail: string | null
 }
 
 // INS-01, INS-02: what the post form sends to POST /api/posts and PUT /api/posts/:id
