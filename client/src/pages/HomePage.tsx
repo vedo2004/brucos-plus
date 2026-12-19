@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import SarajevoSkyline from '../components/SarajevoSkyline'
 
 // UI-01: the three steps from visitor to logged-in student, shown under the buttons
 const STEPS = [
@@ -10,8 +11,9 @@ const STEPS = [
 // UI-01: the home page. The top part (hero): what Brucoš+ is, Register / Log in, how it works.
 export default function HomePage() {
   return (
-    <section>
-      <div className="container py-5">
+    <section className='hero'>
+      <SarajevoSkyline />
+      <div className="container py-5 position-relative">
         <div className="row">
           <div className="col-lg-8 col-xl-7">
             <p className="eyebrow mb-2">Feeling lost? Don't worry, Brucoš+ is here to help you</p>
@@ -34,7 +36,7 @@ export default function HomePage() {
               </Link>
             </div>
 
-            <p className="eyebrow mb-3">How to become Brucoš+ member</p>
+            <p className="eyebrow mb-3">How to become a Brucoš+ member</p>
             <div className="border-top pt-3">
               <ol className="row row-cols-1 row-cols-sm-3 g-3 list-unstyled mb-0">
                 {STEPS.map((step, index) => (

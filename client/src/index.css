@@ -18,6 +18,7 @@
   --brucos-glow-blue: rgba(30, 58, 138, 0.32);
   --brucos-glow-sky: rgba(59, 130, 246, 0.22);
   --brucos-glow-gold: rgba(245, 158, 11, 0.3);
+  --brucos-skyline: rgba(30, 58, 138, 0.12);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -49,6 +50,7 @@
   --brucos-glow-blue: rgba(59, 130, 246, 0.3);
   --brucos-glow-sky: rgba(99, 102, 241, 0.22);
   --brucos-glow-gold: rgba(251, 191, 36, 0.16);
+  --brucos-skyline: rgba(59, 130, 246, 0.2);
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -350,4 +352,84 @@ h1, h2, h3, h4, h5, h6,
   font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
   font-size: 0.875rem;
   font-weight: 700;
+}
+
+/* The top part of the home page. overflow: hidden keeps the wide skyline drawing from
+   making the page scroll sideways on phones. */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+/* The Sarajevo skyline behind the hero text: at the bottom, as wide as the page */
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 27.5rem;
+  pointer-events: none;
+}
+
+/* The line that stays. pathLength={1} makes the whole line 1 long: a dash of 1 and a gap
+   of 1, moved by 1, hides it; moving it back to 0 draws it from left to right. */
+.skyline-line {
+  fill: none;
+  stroke: var(--brucos-skyline);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: skyline-draw 12s ease-in-out forwards;
+}
+
+/* The glowing tip: a short dash (0.02 of the line) that runs just ahead of the drawn part */
+.skyline-glow {
+  fill: none;
+  stroke: var(--brucos-accent);
+  stroke-width: 3;
+  opacity: 0.7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.02 2;
+  stroke-dashoffset: 0.02;
+  filter: drop-shadow(0 0 3px var(--brucos-accent)) drop-shadow(0 0 10px var(--brucos-accent));
+  animation: skyline-glow 12s ease-in-out forwards;
+}
+
+/* Only the end is given: the animation starts from the offset above. forwards = stay at the end. */
+@keyframes skyline-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes skyline-glow {
+  to { stroke-dashoffset: -1.02; }
+}
+
+/* Phones: show the Sebilj part (x 880-1500 of the 1600-wide drawing) across the screen,
+   and start the line already drawn up to just before Sebilj (52% of the way) */
+@media (max-width: 575.98px) {
+  .skyline {
+    left: -142vw;
+    width: 258vw;
+    height: auto;
+  }
+  .skyline-line {
+    stroke-dashoffset: 0.48;
+    animation-duration: 7s;
+  }
+  .skyline-glow {
+    stroke-dashoffset: -0.5;
+    animation-duration: 7s;
+  }
+}
+
+/* "Reduce motion": the finished drawing, no moving light */
+@media (prefers-reduced-motion: reduce) {
+  .skyline-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .skyline-glow {
+    display: none;
+  }
 }
