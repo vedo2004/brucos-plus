@@ -472,6 +472,94 @@ h1, h2, h3, h4, h5, h6,
   flex-shrink: 0;
 }
 
+/* ---------- UI-03: animated status icons ---------- */
+/* The round icon above a message card's title (StatusIcon.tsx), e.g. the envelope on "Check your inbox".
+   The finished icon is the normal look; the animation only says where it starts (from). */
+.status-icon {
+  display: block;
+  width: 3.5rem;
+  height: 3.5rem;
+  margin: 0 auto 1rem;
+  color: var(--brucos-primary);
+}
+
+/* Every line: no fill, drawn in the text color above (currentColor), round ends.
+   pathLength={1} in the SVG makes each line 1 long, so a dash of 1 and a gap of 1 covers it. */
+.status-icon .icon-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  animation: icon-draw 0.6s ease-out both;
+}
+
+/* The inside starts once the ring is almost done; a second part a bit later */
+.status-icon .icon-mark {
+  animation-delay: 0.45s;
+}
+.status-icon .icon-mark-2 {
+  animation-delay: 0.7s;
+}
+
+/* From hidden (moved by the whole length) to drawn. "both" = hidden while waiting for the delay,
+   drawn after the end. */
+@keyframes icon-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* The dot of the "!" (a small filled circle): pops in after its line, from nothing to full size.
+   transform-box + transform-origin: it grows from its own middle, not from the corner of the drawing. */
+.status-icon .icon-dot {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: icon-pop 0.25s 0.9s ease-out both;
+}
+
+@keyframes icon-pop {
+  from { opacity: 0; transform: scale(0); }
+}
+
+/* "Couldn't verify": the whole icon shakes once, after it is drawn */
+.status-icon-alert {
+  animation: icon-shake 0.4s 1.1s ease-in-out;
+}
+
+@keyframes icon-shake {
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+/* "Coming soon": three dots that keep pulsing softly, one after the other, for as long as the page is open */
+.status-icon .icon-wait {
+  fill: currentColor;
+  animation: icon-wait 1.4s ease-in-out infinite both;
+}
+.status-icon .icon-wait-2 {
+  animation-delay: 0.2s;
+}
+.status-icon .icon-wait-3 {
+  animation-delay: 0.4s;
+}
+
+@keyframes icon-wait {
+  0%, 60%, 100% { opacity: 0.25; }
+  30% { opacity: 1; }
+}
+
+/* "Reduce motion": no animation, so the icon simply shows finished.
+   Same selector as the rule above: a weaker one (.status-icon *) would lose against it. */
+@media (prefers-reduced-motion: reduce) {
+  .status-icon .icon-line,
+  .status-icon .icon-dot,
+  .status-icon .icon-wait,
+  .status-icon-alert {
+    animation: none;
+  }
+}
 /* ---------- Booking (INS-06) ---------- */
 
 /* Step bar: 1 Day — 2 Time — 3 Confirm */
