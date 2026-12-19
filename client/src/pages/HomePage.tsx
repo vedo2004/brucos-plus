@@ -1,10 +1,12 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import type { User } from '../types'
 import Loading from '../components/Loading'
 import SarajevoSkyline from '../components/SarajevoSkyline'
 import SectionBand from '../components/SectionBand'
-import { SECTION_INFO } from '../sections'
+import ClosestDorms from '../components/ClosestDorms'
+import { SECTION_INFO, type SectionKey } from '../sections'
 
 // UI-01: the three steps from visitor to logged-in student, shown under the buttons
 const STEPS = [
@@ -86,6 +88,33 @@ function StudentHero({ user }: StudentHeroProps) {
   )
 }
 
+type SectionPointsProps = {
+  points: string[]
+}
+
+// UI-01: a section's points with a ✓ each (sections.ts), next to the section in its band
+function SectionPoints({ points }: SectionPointsProps) {
+  return (
+    <ul className="row row-cols-1 row-cols-md-2 g-4 list-unstyled mb-0">
+      {points.map((point) => (
+        <li className="col d-flex gap-3" key={point}>
+          <span className="check-circle" aria-hidden="true">
+            ✓
+          </span>
+          <span>{point}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+// UI-01: what goes next to a section in its band. A logged-in student gets the section's
+// highlights; a visitor (and, until its highlights are built, a student) gets the points.
+function bandContent(key: SectionKey, loggedIn: boolean): ReactNode {
+  if (loggedIn && key === 'dormitories') return <ClosestDorms />
+  return <SectionPoints points={SECTION_INFO[key].points} />
+}
+
 // UI-01: the home page: the hero (one for visitors, one for logged-in students), one band per
 // section, and for visitors a last call to register
 export default function HomePage() {
@@ -108,18 +137,9 @@ export default function HomePage() {
       </section>
 
       {/* One band per section, in the order of sections.ts (like the footer) */}
-      {Object.values(SECTION_INFO).map((section, index) => (
-        <SectionBand key={section.path} number={index + 1} section={section}>
-          <ul className="row row-cols-1 row-cols-md-2 g-4 list-unstyled mb-0">
-            {section.points.map((point) => (
-              <li className="col d-flex gap-3" key={point}>
-                <span className="check-circle" aria-hidden="true">
-                  ✓
-                </span>
-                <span>{point}</span>
-              </li>
-            ))}
-          </ul>
+      {(Object.keys(SECTION_INFO) as SectionKey[]).map((key, index) => (
+        <SectionBand key={key} number={index + 1} section={SECTION_INFO[key]}>
+          {bandContent(key, user !== null)}
         </SectionBand>
       ))}
 
