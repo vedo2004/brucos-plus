@@ -30,36 +30,40 @@ export default function App() {
   return (
     <>
       <AnimatedBackground />
-      <Navbar />
-      <main>
-        <Routes>
-          {/* Public */}
-          <Route path="/" element={<HomePage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/check-email" element={<CheckEmailPage />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
+      {/* UI-02: a column at least as tall as the window. main grows to fill it, so the footer
+          sits at the bottom of the window even on a short page. */}
+      <div className="d-flex flex-column min-vh-100">
+        <Navbar />
+        <main className="flex-grow-1">
+          <Routes>
+            {/* Public */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/check-email" element={<CheckEmailPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-          {/* Sections: one line each; "/*" sends every address of the section to its routes file.
-              Logged out, section="…" shows that section's intro page instead (AUTH-07) */}
-          <Route path="/dormitories/*" element={<ProtectedRoute section="dormitories"><DormitoryRoutes /></ProtectedRoute>} />
-          <Route path="/student-life/*" element={<ProtectedRoute section="student-life"><StudentLifeRoutes /></ProtectedRoute>} />
-          <Route path="/scholarships/*" element={<ProtectedRoute section="scholarships"><ScholarshipRoutes /></ProtectedRoute>} />
-          <Route path="/instructions/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
-          <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
+            {/* Sections: one line each; "/*" sends every address of the section to its routes file.
+                Logged out, section="…" shows that section's intro page instead (AUTH-07) */}
+            <Route path="/dormitories/*" element={<ProtectedRoute section="dormitories"><DormitoryRoutes /></ProtectedRoute>} />
+            <Route path="/student-life/*" element={<ProtectedRoute section="student-life"><StudentLifeRoutes /></ProtectedRoute>} />
+            <Route path="/scholarships/*" element={<ProtectedRoute section="scholarships"><ScholarshipRoutes /></ProtectedRoute>} />
+            <Route path="/instructions/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
+            <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
 
-          {/* Appointments and profile */}
-          <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
-          <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
-          <Route path="/welcome/photo" element={<ProtectedRoute><WelcomePhotoPage /></ProtectedRoute>} />
+            {/* Appointments and profile */}
+            <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
+            <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
+            <Route path="/welcome/photo" element={<ProtectedRoute><WelcomePhotoPage /></ProtectedRoute>} />
 
-          {/* Anything else */}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </main>
-      <Footer />
+            {/* Anything else */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
     </>
   )
 }
