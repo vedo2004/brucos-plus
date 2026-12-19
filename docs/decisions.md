@@ -737,7 +737,7 @@ decision written here won't be "forgotten" in a teammate's session.
   (6 dorms; no new endpoint). Filters in the URL (`?search=`, `?maxPrice=`) like Student life's
   `?tab=`. Search is case-insensitive and matches anywhere in the name; an empty or invalid price
   means no limit. Layout: filter card left, map right (equal height), stacked on phones; the map
-  shows the same filtered dorms as the cards, or "no match" in its place.
+  shows the same filtered dorms as the cards, or "no match" in its place. Filters apply on Search or Enter, not on every key press; the map gets a new key per search so it re-fits (one map load per search).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
