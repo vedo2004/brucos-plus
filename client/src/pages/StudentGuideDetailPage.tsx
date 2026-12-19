@@ -4,6 +4,7 @@ import { api } from '../api'
 import type { StudentGuide } from '../types'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
+import PlacesMap from '../components/PlacesMap'
 
 
 // LIFE-02: guide content is plain text. Blocks are separated by an empty line;
@@ -34,6 +35,27 @@ export default function StudentGuideDetailPage() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
   }, [id])
+
+  // LIFE-06: the guide's places as map markers; clicking one shows its name, address and directions
+  const mapPlaces = (guide?.locations ?? []).map((place) => ({
+    id: place.id,
+    name: place.name,
+    latitude: place.latitude,
+    longitude: place.longitude,
+    popup: (
+      <div className="text-dark">
+        <strong>{place.name}</strong>
+        <div>{place.address}</div>
+        <a
+          href={`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Directions ↗
+        </a>
+      </div>
+    ),
+  }))
 
   return (
     <div className="container py-5">
@@ -74,7 +96,14 @@ export default function StudentGuideDetailPage() {
                 </section>
               )
             })}
-
+            {/* LIFE-06: where to go, on a map (only for guides that have places) */}
+            {mapPlaces.length > 0 && (
+              <section className="mb-4">
+                <h2 className="h5 fw-bold text-brand text-decoration-underline">On the map</h2>
+                <PlacesMap places={mapPlaces} />
+                <p className="small text-body-secondary mt-2 mb-0">Click a pin for the address and directions.</p>
+              </section>
+            )}
             <a href={guide.officialUrl} target="_blank" rel="noreferrer" className="btn btn-primary mt-3">
               Official website ↗
             </a>
