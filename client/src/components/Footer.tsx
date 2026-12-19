@@ -39,7 +39,7 @@ export default function Footer() {
           <div className="col-6 col-md-4">
             <h2 className="h6 fw-bold mb-3">About</h2>
             <p className="small text-body-secondary mb-2">A course project for CS412 Web Application Development.</p>
-            <p className="small text-body-secondary mb-2">Made by Vedad, Husein and Ahmed.</p>
+            <p className="small text-body-secondary mb-2">Made by Vedad, Husein and Ahmed Behaudin.</p>
             <p className='small text-body-secondary mb-0'>Map style: "Muted Blue" by Anonymous,{' '}
             <a href="https://snazzymaps.com/style/83/muted-blue" target="_blank" rel="noreferrer">
              Snazzy Maps
