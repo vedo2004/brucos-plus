@@ -4,6 +4,7 @@ import { api } from '../../api'
 import type { University } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
+import CenteredCard from '../../components/CenteredCard'
 
 type RegisterForm = {
   email: string
@@ -114,186 +115,183 @@ const programs = selectedFaculty?.programs ?? []
 if (loadingUniversities) return <Loading />
 
   return (
-    <div className="container py-5">
-      <div className="row justify-content-center">
-        <div className="col-md-8 col-lg-6">
-          <div className="card">
-            <div className="card-body p-4">
-              <h1 className="h3 mb-4">Create your account</h1>
+    <CenteredCard
+      title="Create your account"
+      subtitle="For students of IUS, UNSA, SSST and IBU."
+      footer={
+        <>
+          Already have an account? <Link to="/login">Log in</Link>
+        </>
+      }
+    >
+      <ErrorMessage message={error} />
 
-              <ErrorMessage message={error} />
+      <form onSubmit={handleSubmit}>
+        {/* 1. Where you study: university → faculty → study program */}
+        <fieldset className="mb-4">
+          <legend className="eyebrow mb-2">1 · Where you study</legend>
 
-              <form onSubmit={handleSubmit}>
+          <div className="mb-3">
+            <label htmlFor="universityId" className="form-label">University</label>
+            <select
+              id="universityId"
+              name="universityId"
+              className="form-select"
+              value={form.universityId}
+              onChange={handleChange}
+              required
+            >
+              <option value="">Choose your university</option>
+              {universities.map((university) => (
+                <option key={university.id} value={university.id}>
+                  {university.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {/* University dropdown */}
-                <div className="mb-3">
-                  <label htmlFor="universityId" className="form-label">University</label>
-                  <select
-                    id="universityId"
-                    name="universityId"
-                    className="form-select"
-                    value={form.universityId}
-                    onChange={handleChange}
-                    required
-                  >
-                    <option value="">Choose your university</option>
-                    {universities.map((university) => (
-                      <option key={university.id} value={university.id}>
-                        {university.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-            
-            {/* Faculty dropdown */}
-            <div className="mb-3">
-                  <label htmlFor="facultyId" className="form-label">Faculty</label>
-                  <select
-                    id="facultyId"
-                    name="facultyId"
-                    className="form-select"
-                    value={form.facultyId}
-                    onChange={handleChange}
-                    disabled = {!selectedUniversity}
-                    required
-                  >
-                    <option value="">Choose your faculty</option>
-                    {faculties.map((faculty) => (
-                      <option key={faculty.id} value={faculty.id}>
-                        {faculty.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+          <div className="mb-3">
+            <label htmlFor="facultyId" className="form-label">Faculty</label>
+            <select
+              id="facultyId"
+              name="facultyId"
+              className="form-select"
+              value={form.facultyId}
+              onChange={handleChange}
+              disabled={!selectedUniversity}
+              required
+            >
+              <option value="">Choose your faculty</option>
+              {faculties.map((faculty) => (
+                <option key={faculty.id} value={faculty.id}>
+                  {faculty.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
-            {/* Program dropdown */}
-            <div className="mb-3">
-                  <label htmlFor="studyProgramId" className="form-label">Study program</label>
-                  <select
-                    id="studyProgramId"
-                    name="studyProgramId"
-                    className="form-select"
-                    value={form.studyProgramId}
-                    onChange={handleChange}
-                    disabled = {!selectedFaculty}
-                    required
-                  >
-                    <option value="">Choose your study program</option>
-                    {programs.map((program) => (
-                      <option key={program.id} value={program.id}>
-                        {program.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+          <div className="mb-3">
+            <label htmlFor="studyProgramId" className="form-label">Study program</label>
+            <select
+              id="studyProgramId"
+              name="studyProgramId"
+              className="form-select"
+              value={form.studyProgramId}
+              onChange={handleChange}
+              disabled={!selectedFaculty}
+              required
+            >
+              <option value="">Choose your study program</option>
+              {programs.map((program) => (
+                <option key={program.id} value={program.id}>
+                  {program.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </fieldset>
 
+        {/* 2. About you: names and the optional place of birth */}
+        <fieldset className="mb-4">
+          <legend className="eyebrow mb-2">2 · About you</legend>
 
-                {/* Text input for email */}
-                <div className="mb-3">
-                  <label htmlFor="email" className="form-label">University email</label>
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    className="form-control"
-                    value={form.email}
-                    onChange={handleChange}
-                    placeholder={selectedUniversity ? `name@${selectedUniversity.emailDomain}` : ''}
-                    required
-                  />
-                  {selectedUniversity && (
-                    <div className="form-text">Must end with @{selectedUniversity.emailDomain}</div>
-                  )}
-                </div>
-
-
-                {/* First and last name inputs */}
-                <div className="row g-3 mb-3">
-                  <div className="col-sm-6">
-                    <label htmlFor="firstName" className="form-label">First name</label>
-                    <input id="firstName" name="firstName" className="form-control"
-                      value={form.firstName} onChange={handleChange} required />
-                  </div>
-                  <div className="col-sm-6">
-                    <label htmlFor="lastName" className="form-label">Last name</label>
-                    <input id="lastName" name="lastName" className="form-control"
-                      value={form.lastName} onChange={handleChange} required />
-                  </div>
-                </div>
-
-                {/* Place of birth */}
-                <div className="mb-3">
-                  <label htmlFor="placeOfBirth" className="form-label">Place of birth <span className="text-muted">(optional)</span></label>
-                  <input
-                    id="placeOfBirth"
-                    name="placeOfBirth"
-                    className="form-control"
-                    value={form.placeOfBirth}
-                    onChange={handleChange}
-                    placeholder={'Place of birth'}
-                  />
-                </div>
-
-                {/* Password */}
-                <div className="mb-3">
-                  <label htmlFor="password" className="form-label">Password</label>
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    className="form-control"
-                    value={form.password}
-                    onChange={handleChange}
-                    placeholder={'Password'}
-                    minLength={8}
-                    required
-                  />
-                  
-                <div className="form-text">At least 8 characters, including a letter and a digit.</div>
-                  
-                </div>
-
-                {/* Confirm password */}
-                <div className="mb-3">
-                  <label htmlFor="confirmPassword" className="form-label">Confirm password</label>
-                  <input
-                    id="confirmPassword"
-                    name="confirmPassword"
-                    type={showPassword ? 'text' : 'password'}
-                    className="form-control"
-                    value={form.confirmPassword}
-                    onChange={handleChange}
-                    placeholder={'Confirm password'}
-                    required
-                  /> 
-                </div>
-
-                {/* Show password checkbox */}
-                <div className="form-check mb-4">
-                <input
-                    id="showPassword"
-                    type="checkbox"
-                    className="form-check-input"
-                    checked={showPassword}
-                    onChange={(event) => setShowPassword(event.target.checked)}
-                />
-                <label htmlFor="showPassword" className="form-check-label">
-                    Show password
-                </label>
-                </div>
-
-                <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
-                  {submitting ? 'Creating account…' : 'Create account'}
-                </button>
-              </form>
-
-              <p className="text-center mt-3 mb-0">
-                Already have an account? <Link to="/login">Log in</Link>
-              </p>
+          <div className="row g-3 mb-3">
+            <div className="col-sm-6">
+              <label htmlFor="firstName" className="form-label">First name</label>
+              <input id="firstName" name="firstName" className="form-control"
+                value={form.firstName} onChange={handleChange} required />
+            </div>
+            <div className="col-sm-6">
+              <label htmlFor="lastName" className="form-label">Last name</label>
+              <input id="lastName" name="lastName" className="form-control"
+                value={form.lastName} onChange={handleChange} required />
             </div>
           </div>
+
+          <div className="mb-3">
+            <label htmlFor="placeOfBirth" className="form-label">
+              Place of birth <span className="text-body-secondary">(optional)</span>
+            </label>
+            <input
+              id="placeOfBirth"
+              name="placeOfBirth"
+              className="form-control"
+              value={form.placeOfBirth}
+              onChange={handleChange}
+            />
+          </div>
+        </fieldset>
+
+        {/* 3. Your login: university email and password */}
+        <fieldset className="mb-3">
+          <legend className="eyebrow mb-2">3 · Your login</legend>
+
+          <div className="mb-3">
+            <label htmlFor="email" className="form-label">University email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              className="form-control"
+              value={form.email}
+              onChange={handleChange}
+              placeholder={selectedUniversity ? `name@${selectedUniversity.emailDomain}` : ''}
+              autoComplete="email"
+              required
+            />
+            {selectedUniversity && (
+              <div className="form-text">Must end with @{selectedUniversity.emailDomain}</div>
+            )}
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="password" className="form-label">Password</label>
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              className="form-control"
+              value={form.password}
+              onChange={handleChange}
+              autoComplete="new-password"
+              minLength={8}
+              required
+            />
+            <div className="form-text">At least 8 characters, including a letter and a digit.</div>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="confirmPassword" className="form-label">Confirm password</label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type={showPassword ? 'text' : 'password'}
+              className="form-control"
+              value={form.confirmPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+        </fieldset>
+
+        <div className="form-check mb-4">
+          <input
+            id="showPassword"
+            type="checkbox"
+            className="form-check-input"
+            checked={showPassword}
+            onChange={(event) => setShowPassword(event.target.checked)}
+          />
+          <label htmlFor="showPassword" className="form-check-label">
+            Show password
+          </label>
         </div>
-      </div>
-    </div>
+
+        <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
+          {submitting ? 'Creating account…' : 'Create account'}
+        </button>
+      </form>
+    </CenteredCard>
   )
 }
