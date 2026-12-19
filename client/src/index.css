@@ -285,6 +285,15 @@ h1, h2, h3, h4, h5, h6,
   height: 220px;
 }
 
+/* UI-01: a small square logo next to a guide on the home page */
+.guide-logo-sm {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+}
+
 
 /* ---------- AUTH-04: profile picture ---------- */
 /* A round picture. Without a picture: the initials on our primary color. */

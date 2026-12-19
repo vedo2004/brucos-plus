@@ -6,6 +6,7 @@ import Loading from '../components/Loading'
 import SarajevoSkyline from '../components/SarajevoSkyline'
 import SectionBand from '../components/SectionBand'
 import ClosestDorms from '../components/ClosestDorms'
+import GuideHighlights from '../components/GuideHighlights'
 import { SECTION_INFO, type SectionKey } from '../sections'
 
 // UI-01: the three steps from visitor to logged-in student, shown under the buttons
@@ -112,6 +113,7 @@ function SectionPoints({ points }: SectionPointsProps) {
 // highlights; a visitor (and, until its highlights are built, a student) gets the points.
 function bandContent(key: SectionKey, loggedIn: boolean): ReactNode {
   if (loggedIn && key === 'dormitories') return <ClosestDorms />
+  if (loggedIn && key === 'student-life') return <GuideHighlights />
   return <SectionPoints points={SECTION_INFO[key].points} />
 }
 
