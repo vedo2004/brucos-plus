@@ -24,6 +24,7 @@ export default function DayPicker({ days, availability, selected, onPick, ownerN
   // Laptop calendar: empty cells before today, so today sits under its weekday (Mon = 0 empty cells)
   const blanks = days.length > 0 ? days[0].weekday - 1 : 0
   const selectedDay = days.find((day) => day.date === selected) ?? null
+
   return (
     <div className="row g-4">
       <div className="col-12 col-lg-8">

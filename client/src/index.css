@@ -601,3 +601,55 @@ h1, h2, h3, h4, h5, h6,
     display: none;
   }
 }
+
+/* Times: Morning / Afternoon / Evening side by side on a laptop, one under the other on a phone */
+.booking-time-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+.booking-time-group {
+  flex: 1 1 15rem;
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1.1rem;
+  border: 1px solid var(--brucos-glass-border);
+}
+.booking-times {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+@media (min-width: 992px) {
+  .booking-times {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.booking-time {
+  height: 3rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(var(--brucos-primary-rgb), 0.45);
+  background: var(--brucos-glass);
+  color: var(--brucos-text);
+  font-weight: 700;
+}
+.booking-time:hover:not(:disabled) {
+  background: rgba(var(--brucos-primary-rgb), 0.15);
+}
+.booking-time.selected {
+  background: var(--brucos-primary);
+  border-color: var(--brucos-primary);
+  color: var(--brucos-on-primary);
+  box-shadow: 0 6px 18px rgba(var(--brucos-primary-rgb), 0.4);
+}
+.booking-time.addable {
+  border-style: dashed;
+  border-color: var(--brucos-primary);
+}
+.booking-time.taken {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brucos-muted);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
