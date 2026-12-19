@@ -465,3 +465,9 @@ h1, h2, h3, h4, h5, h6,
   font-size: 0.875rem;
   font-weight: 700;
 }
+
+/* UI-01: the calendar-style date in front of each scholarship deadline on the home page */
+.deadline-date {
+  width: 5rem;
+  flex-shrink: 0;
+}
