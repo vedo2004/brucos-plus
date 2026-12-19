@@ -180,7 +180,7 @@ client/                      React app, dev server http://localhost:5173
                              WelcomePhotoPage (AUTH-04: AvatarUpload + Skip for now /
                              Continue, which go to `state.from` from LoginPage or /)
 server/                      Express API, http://localhost:3000
-  prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
+  prisma/schema.prisma       all 12 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables,
                              20261212..._user_last_login_at (AUTH-04),
                              20261212..._ins_requirements_update (INS-08 removed, ratings
@@ -381,8 +381,10 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   student is logged in, the form input is wrong). The current session stays logged in.
 - Appointment statuses stored: `PENDING`, `APPROVED`, `DECLINED`, `CANCELLED` (no rescheduling —
   INS-08 removed 12 Dec). "Completed" is **calculated** (APPROVED and endTime passed), never stored.
-- Slots: start at 07:00, step = session length, last session must end by 22:00 (ending exactly
-  at 22:00 is allowed); booking window today → +30 days. Server rejects overlaps with the
+- Slots (INS-06): only inside the post's weekly availability (`AvailabilitySlot`: weekday
+  1 = Mon … 7 = Sun, start/end in minutes after midnight, multiples of 15). In each slot: start
+  at the slot's start, step = session length, last session ends by the slot's end (ending
+  exactly then is allowed); booking window today → +30 days. Server rejects overlaps with the
   instructor's PENDING/APPROVED appointments on any of their posts (overlap = each starts before
   the other ends) → 409. Check + insert run in one `prisma.$transaction` that first locks the
   instructor's `User` row (`SELECT … FOR UPDATE`), so two students can't get the same slot.

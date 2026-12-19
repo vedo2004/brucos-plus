@@ -101,16 +101,16 @@ UniCredit student card, student healthcare.
 | SCH-07 | Every scholarship card shows the provider's logo at the top, the same way guide cards do (LIFE-01). Images in `client/public/images/scholarships/`. | Should |
 
 ## 8. Instructions/lectures (INS)
-*Updated 12 Dec 2026 — see `docs/decisions.md`.*
+*Updated 12 and 19 Dec 2026 — see `docs/decisions.md`.*
 
 | ID | Requirement | Pri |
 |---|---|---|
-| INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"). | Must |
+| INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"), **weekly availability**: 1–10 time slots, each a weekday + from/until time between 07:00 and 22:00 with minutes 00, 15, 30 or 45, at least one session long and not overlapping another slot on the same day (e.g. Mon 20:00–21:00, Thu 18:15–20:15), and an optional **"Also open to other times by email"** checkbox. | Must |
 | INS-02 | `/instructions` has two tabs, **All posts** and **My posts**. My posts lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
 | INS-03 | All posts tab: cards — title, course, session length, price, owner name + picture, owner's average rating. The user's own posts and paused posts are not shown here. | Must |
 | INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
-| INS-05 | `/instructions/:id`: full post + "Book appointment" (hidden on own post). | Must |
-| INS-06 | Booking: date today → +30 days; start times from 07:00 step = session length, last must end by 22:00 (ending exactly at 22:00 is allowed; 60 min: 07:00…21:00; 90 min: 07:00, 08:30…20:30). Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
+| INS-05 | `/instructions/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
+| INS-06 | Booking: date today → +30 days; only days whose weekday has an availability slot can be picked (others greyed, like holidays). In each slot, start times begin at the slot's start, step = session length, and the last session must end by the slot's end (ending exactly then is allowed; Thu 18:00–20:00 at 60 min: 18:00, 19:00; at 45 min: 18:00, 18:45). Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
 | INS-07 | Owner's "Requests received" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
 | INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
 | INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
@@ -124,7 +124,8 @@ UniCredit student card, student healthcare.
 | INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Both combine with the program filter (INS-04). | Should |
 
 **Server-side rules:** can't book own post or a paused post; max one PENDING request per
-student per post; session within 07:00–22:00 and no overlap with the instructor's
+student per post; the start time must be one of the post's start times for that day (inside
+an availability slot) and must not overlap the instructor's
 PENDING/APPROVED appointments on any of their posts (overlap = each starts before the other
 ends). The overlap check and the insert run in one transaction that first locks the
 instructor's `User` row (`SELECT … FOR UPDATE`), so two simultaneous requests can't both get
@@ -135,6 +136,7 @@ cancels; only a student with a completed lesson with that instructor can rate th
 **Status flow (4 stored):** PENDING → APPROVED (owner approves) | DECLINED (owner declines,
 optional reason) | CANCELLED (student cancels).
 APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated; student can rate the instructor).
+Editing a post's availability never changes existing appointments.
 
 ## 8a. Site-wide pages (UI)
 *Added 18 Dec 2026 at the professor's request — see `docs/decisions.md`.*
@@ -144,7 +146,7 @@ APPROVED → CANCELLED (student cancels before start) | *Completed* (calculated;
 | UI-01 | Home page `/` presents Brucoš+ and its four sections (texts from `client/src/sections.ts`) with links; visitors get Register / Log in, logged-in students quick links into the sections. No server status box. Design agreed from a mockup before code. | Should |
 | UI-02 | Footer on every page: logo + one sentence, links to the four sections, About (CS412 course, team), the Snazzy Maps credit (§2), © year. On short pages it sits at the bottom of the window. | Should |
 
-## 9. Data model (11 tables)
+## 9. Data model (12 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
 
 | Table | Fields |
@@ -156,7 +158,8 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | Dormitory | name, shortDescription, description, pricePerMonth (KM), address, latitude, longitude, roomTypes, amenities, contact, imageUrl, applicationUrl |
 | StudentGuide | title, category, summary, content, officialUrl, imageUrl |
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
-| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), ownerId, studyProgramId |
+| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), contactByEmail (default false, INS-01/05), ownerId, studyProgramId |
+| AvailabilitySlot | postId, weekday (1 = Monday … 7 = Sunday), startMinute, endMinute (minutes after midnight, multiples of 15: 1095 = 18:15); deleted with its post (INS-01, 06) |
 | Appointment | postId, studentId, startTime, endTime (= start + sessionLength), status, studentNote?, ownerMessage? (decline reason) |
 | Rating | studentId, instructorId, score 1–5; unique (studentId, instructorId) |
 | EmailToken | token (unique), type (VERIFY/RESET), expiresAt, userId — deleted once used |
@@ -205,9 +208,9 @@ intro page (AUTH-07).
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
 | GET | /posts?programId=&q=&free=true | Login | All posts without own and paused; with average rating (INS-03, 04, 17) |
 | GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
-| GET | /posts/:id | Login | INS-05: post detail with owner and average rating (paused posts too) |
-| POST | /posts | Login | INS-01 |
-| PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07 |
+| GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail` |
+| POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |
+| PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07; PUT replaces the whole availability list |
 | PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06 |
 | POST | /appointments | Login | INS-06; 409 if slot taken, post paused or already pending |

@@ -12,7 +12,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - No automated tests required; a teammate clicks through every feature before merge.
 - External APIs: Google Maps JS API + Snazzy Maps style (free Maps Demo Key, no billing),
   Google Calendar event links, Calendarific holidays if time allows.
-- Appointment times 07:00–22:00; each post sets its own session length.
+- Appointment times 07:00–22:00; each post sets its own session length (*17 Dec: and its own
+  weekly availability inside those hours — see the log*).
 - Dorm and scholarship applications are external links, not forms.
 - Verification and reset emails go through Nodemailer from a team Gmail; links point to localhost.
 - Ratings belong to the instructor; same average on all their posts.
@@ -593,6 +594,26 @@ decision written here won't be "forgotten" in a teammate's session.
   found"). `const YEAR = new Date().getFullYear()` sits **above** the component: oxlint's
   `react/purity` flags `new Date()` during render (a component must draw the same for the same
   props and state). First names only in About (no surname guessed).
+- 2026-12-19 — INS-01/05/06 **availability** (decided 17 Dec): instead of assuming every
+  instructor is free 07:00–22:00 every day, each post has weekly availability slots (weekday +
+  from/until, 1–10 per post) and an optional "Also open to other times by email" checkbox.
+  Booking only offers times inside the slots; the step stays = session length. Reason: realistic
+  times, and students who need another time email the instructor, so the time grid stays simple.
+  Rejected: email-only posts (no in-app booking means no Requests received, Google Calendar or
+  ratings; INS-10 needs a completed lesson) and start times every 15 minutes (messy grid, gaps
+  between bookings). Slots belong to the post, not the user: a simpler form, and the overlap
+  check already covers all the instructor's posts. Editing slots keeps existing appointments.
+  New table `AvailabilitySlot` (12 tables), new field `LecturePost.contactByEmail`.
+- 2026-12-19 — INS-01 time picker: From and Until are picked like a phone alarm, with an hour
+  column (07–22) and a minute column showing only 00, 15, 30 and 45, not a long dropdown of
+  times. Hour 22 allows only :00, and Until must be later than From. The server checks again
+  that minutes are 0/15/30/45 (`startMinute` and `endMinute` divisible by 15). Reason: quicker
+  to pick on a phone, and quarter hours are enough for tutoring.
+- 2026-12-19 — Booking page design (agreed 14 Dec from a mockup): three steps, Day → Time →
+  Confirm, on phone and desktop. Day: a strip of the next 30 days; days without a slot and
+  holidays are greyed out. Time: start times grouped into Morning / Afternoon / Evening grids
+  (side by side on desktop, stacked on a phone); booked times crossed out, passed times hidden.
+  Confirm: day, time, price and the optional note, then Send request → Pending.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
