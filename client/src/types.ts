@@ -131,3 +131,28 @@ export type PostInput = {
   pricePerSession: number | null
   studyProgramId: number
 }
+// DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)
+export type Dormitory = {
+  id: number
+  name: string
+  shortDescription: string
+  description: string
+  pricePerMonth: number
+  address: string
+  latitude: number
+  longitude: number
+  roomTypes: string
+  amenities: string
+  contact: string
+  imageUrl: string
+  applicationUrl: string
+  createdAt: string
+  distanceKm: number // DORM-06: from the logged-in user's faculty, calculated on the server
+}
+
+// DORM-03, DORM-07: what GET /api/dormitories/faculty sends (the faculty marker)
+export type FacultyLocation = {
+  name: string
+  latitude: number
+  longitude: number
+}

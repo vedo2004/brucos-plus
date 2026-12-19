@@ -52,9 +52,15 @@ Check: http://localhost:3000/api/universities shows JSON.
 ## 4. Frontend (new terminal tab)
 ```bash
 cd client
+cp .env.example .env      # Windows PowerShell: copy .env.example .env
 npm install
 npm run dev
 ```
+Open `client/.env` and set `VITE_GOOGLE_MAPS_KEY` to your own free **Maps Demo Key** (link in
+`client/.env.example`; personal Gmail account, no billing; 100 map loads per day). Without it the
+dorm pages show a yellow "The map is not available" box instead of the map — everything else works.
+Restart `npm run dev` after editing `.env`: Vite reads it only when it starts. Never commit `.env`
+(the root `.gitignore` already ignores it).
 Open http://localhost:5173. You should see a green **"Server and database are connected."**
 and four university cards.
 
@@ -90,5 +96,11 @@ cd ../client && npm install
 | Page shows only the background, no navbar | A React component crashed: open the browser console (Chrome on Mac ⌥⌘J) and read the red error |
 | Logged out after editing `JWT_SECRET` | Expected: old tokens were signed with the old secret. Log in again |
 | `Cannot find module 'multer'` (server won't start after a pull) | `cd server && npm install` (multer came with AUTH-04) |
+| `npm install` in `server/` says "3 high severity vulnerabilities" | Known and accepted: all inside the Prisma CLI, not reachable from the app (decisions.md, 17 Dec). **Don't** run `npm audit fix --force` — it installs Prisma 7, which breaks the project |
+| `npm run lint` (client) shows 2 warnings | Known: `AuthContext.tsx` (accepted) and `AllPostsList.tsx` (set-state-in-effect, not fixed yet). New warnings beyond these two are yours |
 | Login answers 500, server terminal says column `lastLoginAt` does not exist | You pulled a migration but didn't apply it: `cd server && npx prisma migrate dev` |
 | Picture upload answers 500 with `ENOENT … uploads` | The `server/uploads/` folder is missing (it comes with `.gitkeep` from git): pull again, or `mkdir server/uploads` |
+| `npm run build` (client): `Cannot find type definition file for 'google.maps'`, or `npm run dev`: `Failed to resolve import "@vis.gl/react-google-maps"` | The maps package (PR #49) isn't installed yet: `cd client && npm install` |
+| Dorm pages: yellow "The map is not available: VITE_GOOGLE_MAPS_KEY is missing in client/.env" | Create `client/.env` with your key (step 4), then **restart** `npm run dev` in `client/` |
+| After `npm install`, `git status` shows `package-lock.json` modified | If `git diff` shows only `"peer": true` lines: `git restore client/package-lock.json` (see `docs/team-workflow.md` → "Common Git fixes") |
+| Logged out, a section shows a short intro page instead of the login form | Expected since 18 Dec (AUTH-07). Log in there and you come back to the same address |

@@ -16,7 +16,8 @@ laptops for the demo; it is **not** production software.
 - Setup on a new laptop: `docs/setup-guide.md`
 - How the three of us work together: `docs/team-workflow.md`
 
-**Deadlines:** feature freeze **18 Dec 2026** · submission and defense **24 Dec 2026**.
+**Deadlines:** submission and defense **24 Dec 2026**. The 18 Dec feature freeze was **dropped**
+(team decision, 18 Dec): new features are allowed until the submission.
 
 ## Team
 
@@ -50,10 +51,10 @@ laptops for the demo; it is **not** production software.
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
-- **Planned, not installed yet:** Google Maps JS API via
-  `@vis.gl/react-google-maps` + one Snazzy Maps style, `react-calendar`, Google Calendar
-  event links, Calendarific (Should, server only). Distance = Haversine in
-  `server/src/utils/distance.ts`.
+- **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
+  personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
+- **Planned, not installed yet:** `react-calendar`, Google Calendar event links, Calendarific
+  (Should, server only). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
 
 ## Repository layout (what exists now)
 
@@ -68,14 +69,30 @@ client/                      React app, dev server http://localhost:5173
                              animated .cloud background (stills for reduced motion)
   src/theme/theme.ts         getInitialTheme() (saved choice or OS setting), applyTheme()
                              (sets <html data-bs-theme>, saves to localStorage brucos_theme)
-  src/App.tsx                AnimatedBackground + Navbar + all routes from requirements §10;
-                             unbuilt pages are <ComingSoonPage title reqIds>; /admin is a
-                             layout route (AdminLayout) with one child route per admin tab
+  src/App.tsx                AnimatedBackground, then a `d-flex flex-column min-vh-100` column:
+                             Navbar, <main className="flex-grow-1"> with the routes, Footer
+                             (UI-02: footer at the window's bottom on short pages). Routes:
+                             public pages one by one; **one line per section** (NFR-07),
+                             e.g. `/dormitories/*` → <ProtectedRoute section="dormitories">
+                             <DormitoryRoutes/>; `/admin/*` → <ProtectedRoute adminOnly>
+                             <AdminRoutes/>; single pages (/appointments as ComingSoonPage,
+                             /profile, /welcome/photo); `*` → NotFoundPage
+  src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
+                             to the section and its own `path="*"` → NotFoundPage:
+                             DormitoryRoutes, StudentLifeRoutes, ScholarshipRoutes,
+                             InstructionRoutes (/:id/book = ComingSoonPage until INS-06),
+                             AdminRoutes (pathless <Route element={<AdminLayout/>}> around the
+                             tabs, `*` outside it). **New pages go here, not in App.tsx.**
+  src/sections.ts            AUTH-07: SectionKey ('dormitories' | 'student-life' | 'scholarships'
+                             | 'instructions', same as the URLs), SECTION_INFO: Record<SectionKey,
+                             Section> with path, title, description, points — read by
+                             SectionIntroPage and Footer (home page later)
   src/api.ts                 ONLY place that calls fetch: api.get<T>(path), post, put,
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser
+                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser,
+                             Dormitory (one row of the table, used by DORM-01/02 and ADM-03)
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
                              PublicPost (card and detail), PostInput (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
@@ -86,7 +103,9 @@ client/                      React app, dev server http://localhost:5173
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
   src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
-                             ThemeToggle), ProtectedRoute (adminOnly prop), Loading,
+                             ThemeToggle), ProtectedRoute (adminOnly prop; section prop →
+                             logged out shows that section's SectionIntroPage instead of
+                             redirecting to /login, AUTH-07), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
                              optional subtitle and actions), ThemeToggle (🌙/☀️),
                              AnimatedBackground (3 drifting color clouds),
@@ -97,9 +116,21 @@ client/                      React app, dev server http://localhost:5173
                              DeadlineBadge (SCH-06: Active / Closes soon / Closed after a deadline),
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
-                             and faculty; used by the post form and the All posts filter)
-  src/pages/                 HomePage (health check + university cards),
+                             and faculty; used by the post form and the All posts filter),
+                             PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers
+                             with popups, faculty marker, zoom to fit), Footer (UI-02: glass,
+                             logo + one sentence, Sections links from SECTION_INFO, About with
+                             CS412, team and the Snazzy Maps credit, © YEAR — worked out above
+                             the component, oxlint react/purity)
+  src/pages/                 HomePage (health check + university cards; redesign = UI-01),
                              ComingSoonPage (uses PageHeader), NotFoundPage,
+                             SectionIntroPage (AUTH-07: a section's title, description and
+                             points from sections.ts + Log in (passes state.from = path +
+                             search) / Register),
+                             DormitoriesPage (DORM-01/06/07: map above the cards, cards with
+                             photo, address, distance, "from … KM / month"), DormitoryDetailPage
+                             (DORM-02/03/04: rooms and amenities as lists, map + Show route,
+                             Apply opens the official page in a new tab),
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
                              ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
@@ -115,7 +146,15 @@ client/                      React app, dev server http://localhost:5173
                              /admin/guides/new work too; <Outlet /> for the open tab;
                              /admin → /admin/users),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
-                             Delete with "Are you sure?" in the card),
+                             Delete with "Are you sure?" and its error in the card),
+                             AdminDormitoriesPage (ADM-03: dorm cards with photo, sorted by
+                             name in the browser — the API sends them closest first (DORM-08) —,
+                             New dormitory, View / Edit / Delete with the question and its error
+                             in the card, "… was saved" from navigate state),
+                             AdminDormitoryFormPage (ADM-03: one form for
+                             /admin/dormitories/new and /admin/dormitories/:id/edit, photo
+                             preview, "Check on Google Maps" link, a pasted coordinate pair
+                             fills both fields),
                              AdminGuidesPage (ADM-04: guide cards sorted by category,
                              filter ?category=, New guide, View / Edit / Delete with the
                              question and its error in the card, "… was saved" from navigate
@@ -130,14 +169,16 @@ client/                      React app, dev server http://localhost:5173
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
-                             logged in" guard sends to / — or to /welcome/photo after the
-                             first login (AUTH-04) — the only redirect; on 403 shows
-                             "Resend verification link"; "Forgot password?" link),
+                             logged in" guard is the only redirect: to `state.from` if an intro
+                             page sent one (AUTH-07; only addresses starting with a single "/"),
+                             otherwise / — and after the first login first /welcome/photo
+                             (AUTH-04), passing `from` along; on 403 shows "Resend verification
+                             link"; "Forgot password?" link),
                              VerifyEmailPage (reads ?token=, POSTs it once — useRef guard
                              for StrictMode), ForgotPasswordPage (email → neutral message),
                              ResetPasswordPage (?token= + new/confirm password),
                              WelcomePhotoPage (AUTH-04: AvatarUpload + Skip for now /
-                             Continue)
+                             Continue, which go to `state.from` from LoginPage or /)
 server/                      Express API, http://localhost:3000
   prisma/schema.prisma       all 11 tables + 3 enums (single source of truth)
   prisma/migrations/         20261205..._universities, 20261205..._all_tables,
@@ -147,7 +188,8 @@ server/                      Express API, http://localhost:3000
   prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
                              "Brucoš"), 10 student guides (logos in client/public/images/guides/),
-                             5 demo scholarships (programs linked by university domain + name)
+                             5 demo scholarships (programs linked by university domain + name),
+                             6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
                              SEED_DEMO_PASSWORD), 6 posts (1 paused), 5 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
@@ -171,7 +213,9 @@ server/                      Express API, http://localhost:3000
                              isStrongPassword (AUTH-03), emailMatchesDomain (AUTH-02),
                              parseId (route :id → number or 400), isWebUrl (ADM-04: only
                              http:// or https://, so no javascript: links); INS: optionalId
-                             (?programId=), SESSION_LENGTHS, requireSessionLength, optionalPrice
+                             (?programId=), SESSION_LENGTHS, requireSessionLength, optionalPrice;
+                             requireNumber (ADM-03: 154 or "154"; empty/missing → 400 "… is
+                             required", because Number('') would be 0)
   src/utils/users.ts         publicUserFields — Prisma select for user data that is safe
                              to send (never passwordHash); matches client User type
   src/utils/avatars.ts       pictureExtension(buffer) → 'png' | 'jpg' | null (checks the first
@@ -193,6 +237,12 @@ server/                      Express API, http://localhost:3000
                              POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per
                              route); readGuideInput checks the six fields for POST and PUT;
                              GUIDE_CATEGORIES (same list as client/src/types.ts)
+  src/routes/dormitories.ts  GET /api/dormitories (with distanceKm, closest first — DORM-06/08),
+                             GET /faculty (the user's faculty for the map marker; must stay
+                             above /:id), GET /:id (requireAuth; DORM-01/02/03/07, Husein);
+                             ADM-03 at the bottom of the file:
+                             POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per route);
+                             readDormInput checks the 12 fields for POST and PUT
   src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
                              last), GET /api/scholarships/:id (requireAuth)
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
@@ -242,6 +292,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
     code over clever code; no new dependencies without recording why in `docs/decisions.md`.
 12. **Record decisions** in `docs/decisions.md` (date, decision, reason).
 13. **Follow the design rules** below.
+14. **Client routes live per section** (NFR-07, professor's request). A new page in a section goes
+    into that section's file in `client/src/routes/` with a path relative to the section — **not**
+    into `App.tsx`. `App.tsx` keeps one line per section; it only changes for a new section (one
+    line with `/x/*` and `ProtectedRoute section="x"`, plus an entry in `sections.ts`) or a new
+    single page. Recipe: `docs/how-it-works.md` → "Routes: one file per section".
 
 ## Design rules
 
@@ -253,8 +308,8 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   variable to **both** mode blocks in `index.css`.
 - **Every page starts with `<PageHeader title subtitle? actions? />`** inside a
   `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid. Exceptions: the
-  small one-card pages of the login flow (login, verify, welcome photo) use an `h1` inside the
-  card, and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
+  small one-card pages of the login flow (login, verify, welcome photo) and the section intro
+  page (`SectionIntroPage`) use an `h1` inside the card, and **admin tab pages** (shown inside `AdminLayout`) have **no** container and no
   PageHeader — the layout has them; start directly with the content (see `AdminUsersPage`).
   Admin sub-pages (a New/Edit form) are child routes of `/admin` too: a "← Back" link, then a
   card with an `h2` title (see `AdminGuideFormPage`).
@@ -268,8 +323,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
   `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
   database name.
-- Polish (images, icons, landing page) is planned for **15–17 Dec**; until then, functionality
-  first with these shared pieces.
+- **Polish now (19–23 Dec):** the footer is done (UI-02); next the home page (UI-01, agreed from a
+  mockup before code) and smaller visual fixes. The intro pages and the footer read the section
+  texts from `client/src/sections.ts` — change a section's title or text there, once.
 
 ## Key domain rules (easy to get wrong)
 
@@ -286,9 +342,15 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   has an account or not (no account enumeration).
 - A password reset also **verifies** the account (opening the link proves inbox ownership) and
   deletes all of the user's email tokens.
-- After login the app goes to the home page `/` (LoginPage's guard is the only redirect) —
-  except the **first** login (`firstLogin: true` from the server, based on `User.lastLoginAt`
-  being null) of a user without a picture: then `/welcome/photo` (AUTH-04). It doesn't come back.
+- Logged out (AUTH-07, changed 18 Dec): any address inside a **section** (Dormitories, Student
+  life, Scholarships, Instructions) shows that section's **intro page** with Log in / Register;
+  Profile, Appointments, the welcome page and Admin still redirect to `/login`.
+- After login (LoginPage's guard is the only redirect) the app goes back to `state.from` — the
+  address an intro page's Log in sent, e.g. `/scholarships?all=true` — or to `/` without one. Only
+  an address starting with a single `/` is followed (no open redirect: `//evil.com` and
+  `https://…` go to `/`). The **first** login (`firstLogin: true` from the server, based on
+  `User.lastLoginAt` being null) of a user without a picture goes to `/welcome/photo` first
+  (AUTH-04), which then continues to `from`. It doesn't come back. Register doesn't carry `from`.
 - Profile picture (AUTH-04): JPG or PNG decided by the file's **first bytes** (never the name or
   the browser's type), max 2 MB. Every upload gets a **new file name**
   (`avatar-<userId>-<timestamp>.jpg|png`) and the old file is deleted — required, because
@@ -298,6 +360,14 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   Deleting a user deletes their posts, appointments (also others' bookings on their posts),
   ratings and email tokens (`onDelete: Cascade`), then their picture file
   (`deleteAvatarFile`, after the database delete).
+- Dormitories (ADM-03): all 12 fields required. `pricePerMonth` = the **cheapest** room, whole KM
+  0–2000 (0 is allowed, NFR-02), shown as "from … KM / month". Latitude 42.5–45.3 and longitude
+  15.7–19.7 (roughly Bosnia and Herzegovina; also catches the two swapped — Sarajevo is 43.8,
+  18.4). Photo is a path under `/images/` (files in `client/public/images/dorms/`) or an http(s)
+  address; application link must be http(s) (`isWebUrl`). Numbers may arrive as text: read them with
+  `requireNumber`, never plain `Number()` (`Number('')` is 0). Nothing in the schema points to
+  `Dormitory`, so deleting one deletes nothing else; its photo file stays. Husein's maps
+  (DORM-03/06/07) read `latitude`/`longitude` from this table, so admin edits show up there.
 - Guides (ADM-04): category must be exactly one of the 5 tabs (`GUIDE_CATEGORIES` exists in
   `client/src/types.ts` **and** `server/src/routes/guides.ts` — change both). `content` is plain
   text: sections separated by one empty line, first line = heading, `- ` lines = list; the server
@@ -343,7 +413,8 @@ npm run typecheck           # tsc, no output = OK
 npm install
 npm run dev                 # http://localhost:5173
 npm run build               # type check + production build
-npm run lint                # oxlint (1 known harmless warning in AuthContext.tsx)
+npm run lint                # oxlint: 2 known warnings — AuthContext.tsx (accepted) and
+                            # AllPostsList.tsx set-state-in-effect (INS, not fixed yet)
 
 # useful (server/)
 npx prisma studio           # browse the database at http://localhost:5555
@@ -434,19 +505,63 @@ _Keep this short. Update it when merging._
   (Book or Edit, "Paused" note). Seed: demo students amina / kenan / lejla `.demo@unsa.ba`
   (`SEED_DEMO_PASSWORD`), 6 posts (1 paused), 5 appointments, 2 ratings. REST Client tests:
   `server/requests/posts.http`.
+- DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
+  reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
+  DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
+  page in a new tab). Seed: 6 dorms with coordinates and photos in `client/public/images/dorms/`.
+  No distance or maps yet.
+- ADM-06 fix (PR #41): in the Users tab a failed delete shows its error **inside the card** that
+  asked (like guides); `askToDelete(id)` opens/closes the question and clears an old error.
+- ADM-03 dormitories admin (Vedad, PRs #42 + #43): `POST /api/dormitories`, `PUT`/`DELETE
+  /api/dormitories/:id` (admin only, per route, at the bottom of `routes/dormitories.ts`),
+  `readDormInput` + new `requireNumber` helper. Admin tab **Dormitories** (cards with photo, View /
+  Edit / Delete, New dormitory) and one New/Edit form at `/admin/dormitories/new` and
+  `/admin/dormitories/:id/edit`. PR #43 also brought back `/admin/guides/new` (overwritten by
+  mistake in #42). No schema change.
+- Server dependency (commit `46caf41`, pushed straight to `main`): `"overrides": { "effect":
+  "^3.22.6" }` in `server/package.json` — patched `effect` inside the Prisma CLI. Run
+  `cd server && npm install` after pulling. `npm audit` still shows 3 high warnings, all inside the
+  Prisma CLI and not reachable from the app (decisions.md, 17 Dec). Don't run `npm audit fix --force`.
+- NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
+  students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). Husein's branch
+  `DORM-06-distance` (merged) adds every bachelor programme of IUS, SSST and IBU.
+- DORM-06, DORM-08: `distanceKm` on both dorm endpoints, calculated on the server with
+  `haversineKm` (`utils/distance.ts`) from the user's faculty (user → study program →
+  faculty, `getUserFaculty` in `routes/dormitories.ts`). Shown on cards and detail page. The
+  list is sorted closest first. Seed: campus constants with checked coordinates; all bachelor
+  programmes of IUS, SSST, IBU.
+- ADM-03 fix (PR #46): the admin Dormitories tab sorts by name again (`[...dorms].sort((a, b) =>
+  a.name.localeCompare(b.name))` during render) — since DORM-08 the shared GET sends them closest
+  to the admin's own faculty. Client only; Husein's route unchanged.
+- NFR-07 routes (PR #47, professor's request): `client/src/routes/` with one file per section;
+  `App.tsx` has one line per section (`/dormitories/*` …) and grouped imports (95 → 62 lines).
+  URLs unchanged. **Ahmed:** new Instructions pages (e.g. the real booking page replacing the
+  `:id/book` ComingSoonPage) go into `InstructionRoutes.tsx`.
+- AUTH-07 intro pages (PR #48, professor's request): `sections.ts`, `SectionIntroPage`,
+  `ProtectedRoute section`, LoginPage goes back to `state.from`, WelcomePhotoPage continues there.
+- DORM-03, DORM-07 maps (PR #49): `PlacesMap` component (APIProvider + Map + classic Markers, zoom
+  to fit all points, info window per place); `GET /api/dormitories/faculty` for the faculty marker
+  (above `/:id`). Detail page: map under the price box + "Show route" (Google Maps walking link, no
+  API). List page: map above the cards, popup with name, price, distance, Details link. Needs
+  `npm install` in `client/` and a key in `client/.env` (see `docs/setup-guide.md`).
+- UI-02 footer (PR #50): `Footer` replaces the one-line footer from PR #49 (the map credit moved
+  into its About column); `App.tsx` column layout keeps it at the window's bottom on short pages.
 
-**Not done yet:** ADM-03 (dormitories — Husein's module), ADM-05 (scholarships — Ahmed's module;
-**on hold** until the professor answers whether scholarships may come from an RSS feed). Who
-builds ADM-03/05/07 is still to agree in the team. Also open: ADM-07–08, DORM-*, INS-06–17 (code: appointments, ratings, pause, search),
-SCH-05 and SCH-07 (Should), NFR-06 (seed: 3 students, dorms, posts, ratings), NFR-07 (README).
+**Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
+whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
+the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
+Ahmed finishes the Instructions pages. Also open: UI-01 home page (Vedad, next), ADM-08, DORM-05
+(search/filter; Husein), INS-06–17 (code: appointments, ratings, pause, search), SCH-05 and SCH-07
+(Should), NFR-07 README (still says demo students come later; add them).
+**Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
+a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
 their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`);
-the "… was saved" message in the guides tab stays after a page refresh (the browser keeps
-navigate state).
-Small open item: in the **Users** tab (ADM-06) a failed delete shows its error at the top of the
-page, off-screen when the admin has scrolled down — show it inside the card, like the guides tab.
+the "… was saved" message in the guides and dormitories tabs stays after a page refresh (the
+browser keeps navigate state); on a phone the navbar menu stays open after tapping a link (polish
+list).
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -454,9 +569,10 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** all auth requirements are done. ADM-03 / ADM-05: copy ADM-04 (routes with
-`requireAuth, requireAdmin` in the module file, a list tab, one New/Edit form) — recipe in
-`docs/how-it-works.md`. Husein's map on guides ("Where to go"): locations go in the **database**
-(probably their own table, one guide → many places) with `onDelete: Cascade` to the guide;
-then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
+**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06
+are done. Vedad: UI-01 home page (mockup first), visual polish, ADM-07 after Ahmed's Instructions
+work, NFR-07 README. ADM-05 (once the professor answers): copy ADM-03 — it has numbers and a fuller
+form than guides; recipe in `docs/how-it-works.md`. Husein's map on guides ("Where to go"):
+locations go in the **database** (probably their own table, one guide → many places) with
+`onDelete: Cascade` to the guide; then the ADM-04 form gets fields for them. Show a person's picture with `<Avatar user={...} />`
 (e.g. post owners in Instructions: select `firstName`, `lastName`, `avatarUrl`).

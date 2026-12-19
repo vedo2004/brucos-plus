@@ -63,6 +63,13 @@ export default function AdminUsersPage() {
   const [deleteMessage, setDeleteMessage] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
 
+  // Open the "Are you sure?" question on one card (or close it with null).
+  // An error from an earlier try belongs to the old question, so it goes too.
+  function askToDelete(id: number | null) {
+    setConfirmingId(id)
+    setDeleteError(null)
+  }
+
   // A new search starts fresh: no open question, no old message
   function clearDeleteState() {
     setConfirmingId(null)
@@ -84,7 +91,7 @@ export default function AdminUsersPage() {
       setDeleteMessage(`${user.firstName} ${user.lastName} was deleted.`)
     } catch (err) {
       const reason = err instanceof Error ? err.message : 'Something went wrong'
-      setDeleteError(`Could not delete ${user.firstName} ${user.lastName}: ${reason}`)
+      setDeleteError(`Could not delete: ${reason}`)
     } finally {
       setDeleting(false)
     }
@@ -118,7 +125,6 @@ export default function AdminUsersPage() {
       </form>
 
       {deleteMessage && <div className="alert alert-success">{deleteMessage}</div>}
-      <ErrorMessage message={deleteError} />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
@@ -161,6 +167,8 @@ export default function AdminUsersPage() {
                               Delete this user? Their posts, appointments and ratings are deleted too. This
                               can't be undone.
                             </p>
+                            {/* Shown here, in the card, so the admin sees it without scrolling up */}
+                            <ErrorMessage message={deleteError} />
                             <div className="d-flex flex-wrap gap-2">
                               <button
                                 type="button"
@@ -174,7 +182,7 @@ export default function AdminUsersPage() {
                                 type="button"
                                 className="btn btn-outline-primary btn-sm"
                                 disabled={deleting}
-                                onClick={() => setConfirmingId(null)}
+                                onClick={() => askToDelete(null)}
                               >
                                 Cancel
                               </button>
@@ -185,7 +193,7 @@ export default function AdminUsersPage() {
                             type="button"
                             className="btn btn-outline-primary btn-sm"
                             disabled={deleting}
-                            onClick={() => setConfirmingId(user.id)}
+                            onClick={() => askToDelete(user.id)}
                           >
                             Delete
                           </button>

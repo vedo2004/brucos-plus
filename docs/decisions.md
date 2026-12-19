@@ -4,7 +4,8 @@ Append new entries at the bottom: date, decision, reason. Claude reads this file
 decision written here won't be "forgotten" in a teammate's session.
 
 ## Confirmed 3 Dec 2026 (from requirements)
-- Submission and defense: Thursday 24 Dec 2026. Feature freeze: 18 Dec 2026.
+- Submission and defense: Thursday 24 Dec 2026. Feature freeze: 18 Dec 2026 (*dropped 18 Dec —
+  see the log*).
 - Interface language: English.
 - Allowed universities: UNSA, IUS, SSST, IBU.
 - Styling: Bootstrap 5.
@@ -23,8 +24,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
       → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
       phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
-- [ ] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
-- [ ] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
+- [x] Check the Maps Demo Key daily limit in Google Cloud (Phase 0).
+- [x] Which Snazzy Maps style? Record name + author here (needed for footer/README credit).
 - [ ] Requirements §1 says "No email sending" under *Not a goal*, but AUTH-10–13 require
       verification/reset emails via Nodemailer. Assumed: email sending **is** in scope
       (the later, more specific sections win). Confirm and fix the requirements doc.
@@ -475,6 +476,123 @@ decision written here won't be "forgotten" in a teammate's session.
   stars. Drawn with the plain ★ character and a little CSS (a grey star with a gold copy on top,
   cut to the right width), so no icon package is needed and INS-10 can reuse it for picking a
   score. With no ratings, only "No ratings yet" is shown, without empty stars.
+- 2026-12-17 — ADM-06 fix (PR #41): a failed delete in the Users tab shows its error **inside the
+  card** that asked, like guides (at the top it was off-screen when the admin had scrolled — tested,
+  867 px above the screen). One `deleteError` for the page, so `askToDelete(id)` clears it whenever a
+  question opens or closes; otherwise Ana's error would show on Kenan's card after Cancel. Message
+  shortened to "Could not delete: …" (the card already shows the name).
+- 2026-12-17 — `server/package.json` gets `"overrides": { "effect": "^3.22.6" }` (commit `46caf41`).
+  `npm audit` showed 4 high warnings, all one chain inside the Prisma **CLI** (a devDependency):
+  `prisma` → `@prisma/config` → `effect` (ReDoS in `Schema.TemplateLiteral`) and `deepmerge-ts`
+  (stack overflow on self-referencing objects). The override lifts `effect` to a fixed version (tested:
+  Prisma still loads `prisma.config.ts`); 3 warnings remain (`deepmerge-ts` and the two packages
+  above it). Accepted: the running server uses `@prisma/client`, which depends on neither; the only
+  input these packages see is our own `prisma.config.ts`. Fixing the rest needs Prisma 7 (`npm audit
+  fix --force`), which works very differently — don't. Every 6.x pins exactly `effect 3.21.0` and
+  `deepmerge-ts 7.1.5`, so there is no Prisma 6 fix. Note: this commit went to `main` without a PR;
+  run `cd server && npm install` after pulling.
+- 2026-12-17 — ADM-03 built by Vedad (Husein works on the maps). Server in Husein's
+  `routes/dormitories.ts`, **at the bottom**, below his GETs, so both can change the file without
+  touching the same lines. Guards per route (`requireAuth, requireAdmin`), like guides.
+- 2026-12-17 — ADM-03 `readDormInput` (POST and PUT): all 12 fields required, returns only them.
+  Price = the cheapest room, whole KM **0–2000** (0 allowed per NFR-02; 2000 is a typo guard, the
+  dearest seed dorm is 478). Coordinates must be inside a box around **Bosnia and Herzegovina**
+  (latitude 42.5–45.3, longitude 15.7–19.7). Reason: the app is for Sarajevo, and the box also
+  catches the most common mistake, latitude and longitude swapped (18.4 is no BiH latitude). Photo:
+  `/images/...` path or http(s), like guides; application link: `isWebUrl`. No cleanup of room types
+  / amenities: the detail page already skips empty lines.
+- 2026-12-17 — New helper `requireNumber(value, field)` in `utils/validation.ts`: accepts a number
+  or text (`154` or `"154"`, forms send text); missing, `null`, empty or a non-number type → 400 "…
+  is required", text that isn't a number → 400 "… must be a number". Reason: plain `Number()` turns
+  `''` and `null` into **0**, so a forgotten price would have saved a 0 KM dorm without an error
+  (tested). Field rules (whole number, ranges) stay in `readDormInput`.
+- 2026-12-17 — ADM-03 PUT/DELETE: `findUnique` (select `id`) first → 404 "Dormitory not found",
+  in PUT before the body check, like guides. No relation points to `Dormitory`, so a delete needs no
+  cascade and removes nothing else; the photo file stays (seed photos live in the client folder).
+- 2026-12-17 — ADM-03 admin tab: cards with the photo (`dorm-photo`), address and "from … KM /
+  month", View (students' page) / Edit / Delete with the question and a failed delete's error in the
+  card. **No filter**: 6 dorms and no categories. "… was saved" from navigate state (`savedName`).
+- 2026-12-17 — ADM-03 form: one component for New and Edit (`isEdit = id !== undefined`), like
+  guides. The form state is all text (inputs give text); Edit loads the dorm and copies only the 12
+  fields, numbers with `String(...)`; the server converts back with `requireNumber`. Price
+  `type="number" step={1}` with the server's limits; coordinates `type="number" step="any"`.
+- 2026-12-17 — ADM-03 coordinates: Google Maps copies **both** at once ("43.85636, 18.41309"). Pasted
+  into a number input, Chrome silently dropped the comma and space (`43.856361841309`, longitude
+  empty — found in testing). The form catches the paste (`onPaste`), splits at the comma and fills
+  both fields; a single number pastes normally. Plus a "Check on Google Maps" link
+  (`https://www.google.com/maps?q=<lat>,<lng>`, new tab): a plain URL, no API key.
+- 2026-12-17 — **No map in the admin form.** ADM-03 only asks for CRUD, a map picker would depend on
+  Husein's maps code and cost time before the freeze. His maps (DORM-03/06/07) read `latitude` /
+  `longitude` from the same table, so dorms added or moved by an admin appear on them by themselves.
+  If his maps add a column to `Dormitory`, the form gets one more field.
+- 2026-12-17 — NFR-06 counts as done: the seed has everything it lists (1 admin, 3 verified demo
+  students amina / kenan / lejla with `lastLoginAt` set so they skip the photo page, 6 dorms,
+  10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). More study programmes come with
+  Husein's `DORM-06-distance`.
+- 2026-12-17 — Lessons from ADM-03: PR #42 was merged before the last two commits were pushed, so
+  Edit and a route fix needed a second PR (#43) — `git branch -d` refusing to delete the branch is
+  what showed it. And a route line in `App.tsx` was overwritten instead of a new line added below it
+  (`/admin/guides/new` broke; `npm run build` can't notice a missing route). Checklist added to
+  `docs/team-workflow.md` → "Before you click Merge".
+- 2026-12-14 — Seed covers all current bachelor programmes of IUS, SSST and IBU (names from
+  the official websites, Dec 2026); one location constant per campus. Existing programme
+  names are unchanged because the scholarship and demo seed look them up by name. SSST lists
+  programmes without faculties, so its faculty grouping is ours. UNSA still has 3 faculties.
+- 2026-12-18 — Maps (DORM-03, DORM-07, later LIFE-06) use a personal **Maps Demo Key** per team
+  member (free, no billing, personal Gmail account required) in `client/.env` as
+  `VITE_GOOGLE_MAPS_KEY`. Quota: 100 map loads per day per key, then the map stops until the
+  next day (no charges) — avoid many reloads before the demo.
+- 2026-12-18 — Installed `@vis.gl/react-google-maps` (planned in CLAUDE.md) for DORM-03/07 and
+  later LIFE-06: React components for Google Maps (`APIProvider`, `Map`, `Marker`, `InfoWindow`)
+  instead of loading Google's script by hand. Markers are the classic `Marker`: Snazzy JSON styles
+  only work on maps without a Map ID, and `AdvancedMarker` needs a Map ID.
+  Map style: "Muted Blue" by Anonymous, Snazzy Maps ([snazzymaps.com/style/83/muted-blue](https://snazzymaps.com/style/83/muted-blue)) — credited in the footer and README.
+- 2026-12-18 — **Feature freeze dropped.** New features are allowed until the submission on 24 Dec.
+  Reason: a full week was left, and the professor asked for more (intro pages for guests, one route
+  per section in `App.tsx`, a home page design, a footer). Bug fixes and docs as before.
+- 2026-12-18 — ADM-03 fix: the admin Dormitories tab sorts by **name** in the browser
+  (`[...dorms].sort((a, b) => a.name.localeCompare(b.name))`, calculated during render). Since
+  DORM-08, `GET /api/dormitories` sorts by distance from the logged-in user's faculty, so the admin
+  list was ordered by distance from the admin's own faculty. Client only, so Husein's route (shared
+  with the students' page) stays as it is. `localeCompare`, not `<`: `<` compares character codes,
+  so a lowercase name went last and "Č…" landed after "S…" (tested). `[...dorms]`: `sort()` changes
+  the array it's called on, and state must not be changed directly.
+- 2026-12-18 — NFR-07 (professor: "one line per section in App.tsx"): React Router *descendant
+  routes*. `App.tsx` has `<Route path="/dormitories/*" element={<ProtectedRoute><DormitoryRoutes /></ProtectedRoute>} />`;
+  `client/src/routes/DormitoryRoutes.tsx` holds a `<Routes>` with paths relative to the section
+  (`index`, `":id"`). The guard stays visible in `App.tsx`. Every section file needs its **own**
+  `path="*"` → `NotFoundPage`: `App.tsx`'s `*` can't reach inside a section, and without it
+  `/dormitories/1/x` showed an empty page (found in testing). Admin: `AdminLayout` is a pathless
+  layout route inside `AdminRoutes.tsx`, its `*` outside the layout (no double container). Auth
+  pages stay single lines: they share no URL start, and grouping them would change the links in
+  verification and reset emails. No URL changed. Tried first and dropped: `ProtectedRoute` as a
+  layout route (`<Outlet />`) with nested routes in `App.tsx` — still several lines per section.
+- 2026-12-18 — AUTH-07 changed (professor): a guest who opens a section sees that section's
+  **intro page** instead of the login redirect. The texts live in `client/src/sections.ts`
+  (`SECTION_INFO: Record<SectionKey, Section>` — a missing section is a build error; keys equal the
+  URLs). `ProtectedRoute` got an optional `section` prop; only the four sections pass it. Profile,
+  Appointments, the welcome page and Admin still redirect to `/login` (Admin is nothing a guest can
+  register for). No icons on the intro pages (Vedad's choice). Two points describe Musts still being
+  built (the dorm map, booking) — owners check their section's text.
+- 2026-12-18 — After logging in from an intro page, the student goes **back to that address**:
+  Log in passes `state={{ from }}` (path + `?…`), LoginPage's guard goes to `from`, the welcome
+  page (first login) passes it on to Continue / Skip. LoginPage only follows an address that starts
+  with a single `/` — a login page that redirects anywhere is an *open redirect*; `//evil.com` and
+  `https://…` go to `/` (tested). Register doesn't carry `from`: the student verifies from an email
+  link, usually in another tab, so it wouldn't survive.
+- 2026-12-18 — New requirements UI-01 (home page) and UI-02 (footer), both *Should*, professor's
+  request. The home page design is agreed from a visual mockup before anyone writes code.
+- 2026-12-18 — ADM-07 (admin page to delete any post): Vedad builds it **after** Ahmed finishes the
+  Instructions pages, so the two don't change the same module at the same time. The server part
+  already exists (`DELETE /api/posts/:id` allows admins).
+- 2026-12-19 — UI-02 footer: one `Footer` component replaces the one-line footer from PR #49; the
+  map credit moved into its About column. Section links come from `SECTION_INFO` (same order and
+  titles as everywhere). Footer at the bottom of short pages: `App.tsx` wraps navbar, `<main>` and
+  footer in `d-flex flex-column min-vh-100` and gives `main` `flex-grow-1` — no fixed positioning,
+  so it never covers content (before: up to 365 px of empty space under the footer on "Page not
+  found"). `const YEAR = new Date().getFullYear()` sits **above** the component: oxlint's
+  `react/purity` flags `new Date()` during render (a component must draw the same for the same
+  props and state). First names only in About (no surname guessed).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

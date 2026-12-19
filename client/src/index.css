@@ -168,6 +168,28 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 4px 24px var(--brucos-shadow);
 }
 
+
+/* UI-02: the footer is glass too, with its line on top instead of the bottom */
+.footer.glass {
+  border-width: 1px 0 0 0;
+  box-shadow: 0 -4px 24px var(--brucos-shadow);
+}
+
+/* Same font as the navbar logo, a bit bigger than the footer text */
+.footer-brand {
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 1.25rem;
+}
+
+/* Footer links: quiet grey, brand color on hover */
+.footer ul a {
+  color: var(--brucos-muted);
+  text-decoration: none;
+}
+.footer ul a:hover {
+  color: var(--brucos-primary);
+}
+
 /* ---------- Buttons ---------- */
 .btn-primary {
   --bs-btn-bg: var(--brucos-primary);
@@ -275,4 +297,30 @@ h1, h2, h3, h4, h5, h6,
   background-clip: padding-box; /* the color stops inside the border, so it can't tint the edge */
   color: var(--brucos-on-primary);
   font-weight: 700;
+}
+/* DORM-01, DORM-02: dorm photos fill their box (cropped, not stretched) */
+.dorm-photo {
+  height: 200px;
+  object-fit: cover;
+}
+
+.dorm-photo-lg {
+  height: 320px;
+}
+
+/* DORM-03, DORM-07, LIFE-06: Google maps need a fixed height */
+.places-map {
+  height: 360px;
+  border-radius: var(--bs-border-radius-lg);
+  overflow: hidden;
+}
+
+@media (max-width: 575.98px) {
+  .places-map {
+    height: 280px;
+  }
+}
+
+.pre-line {
+  white-space: pre-line;
 }
