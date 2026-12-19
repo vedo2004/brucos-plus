@@ -159,6 +159,54 @@ export type PostInput = {
   contactByEmail: boolean // INS-01: "Also open to other times by email"
 }
 
+// INS-06: a student books 1–3 back-to-back sessions in one request. Must match MAX_SESSIONS on the server.
+export const MAX_SESSIONS = 3
+
+// INS-06: one start time as GET /api/posts/:id/slots sends it
+export type StartTime = {
+  time: string // "18:00", Sarajevo time, for the button
+  startTime: string // the exact moment (ISO, UTC); sent back unchanged when booking
+  status: 'free' | 'taken' | 'past'
+}
+
+// INS-06: one availability slot of the chosen day, with its start times
+export type DaySlot = {
+  start: string // "18:00"
+  end: string // "20:00"
+  times: StartTime[]
+}
+
+// INS-06: the whole answer of GET /api/posts/:id/slots?date=YYYY-MM-DD
+export type DaySlots = {
+  date: string // "2026-12-24"
+  sessionLength: number
+  slots: DaySlot[] // [] = no availability that day
+}
+
+// INS-06: what the booking page sends to POST /api/appointments
+export type BookingInput = {
+  postId: number
+  startTime: string // a StartTime.startTime
+  sessions: number // 1–3
+  studentNote: string // empty = no note
+}
+
+// INS-06, INS-07: the 4 stored statuses ("Completed" is worked out, never stored)
+export type AppointmentStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'
+
+// INS-06: one row of the Appointment table, as POST /api/appointments sends it back
+export type Appointment = {
+  id: number
+  postId: number
+  studentId: number
+  startTime: string
+  endTime: string
+  status: AppointmentStatus
+  studentNote: string | null
+  ownerMessage: string | null // INS-07: decline reason
+  createdAt: string
+}
+
 // DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)
 export type Dormitory = {
   id: number
