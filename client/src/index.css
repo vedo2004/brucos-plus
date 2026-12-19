@@ -18,6 +18,7 @@
   --brucos-glow-blue: rgba(30, 58, 138, 0.32);
   --brucos-glow-sky: rgba(59, 130, 246, 0.22);
   --brucos-glow-gold: rgba(245, 158, 11, 0.3);
+  --brucos-skyline: rgba(30, 58, 138, 0.12);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -49,6 +50,7 @@
   --brucos-glow-blue: rgba(59, 130, 246, 0.3);
   --brucos-glow-sky: rgba(99, 102, 241, 0.22);
   --brucos-glow-gold: rgba(251, 191, 36, 0.16);
+  --brucos-skyline: rgba(59, 130, 246, 0.2);
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -71,6 +73,7 @@ body {
 /* Headings, the logo and big titles use Oswald; all other text stays DM Sans */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
+.display-3,
 .display-5,
 .navbar-brand {
   font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
@@ -282,6 +285,15 @@ h1, h2, h3, h4, h5, h6,
   height: 220px;
 }
 
+/* UI-01: a small square logo next to a guide on the home page */
+.guide-logo-sm {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+}
+
 
 /* ---------- AUTH-04: profile picture ---------- */
 /* A round picture. Without a picture: the initials on our primary color. */
@@ -323,4 +335,139 @@ h1, h2, h3, h4, h5, h6,
 
 .pre-line {
   white-space: pre-line;
+}
+
+/* ---------- UI-01: home page ---------- */
+/* A small line in capitals above a big title, e.g. "For students in Sarajevo" */
+.eyebrow {
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--brucos-muted);
+}
+
+/* The numbered circles in "How it works" */
+.step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background-color: var(--brucos-primary);
+  color: var(--brucos-on-primary);
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* The top part of the home page. overflow: hidden keeps the wide skyline drawing from
+   making the page scroll sideways on phones. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 30rem;
+}
+
+/* The Sarajevo skyline behind the hero text: at the bottom, as wide as the page */
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 27.5rem;
+  pointer-events: none;
+}
+
+/* The line that stays. pathLength={1} makes the whole line 1 long: a dash of 1 and a gap
+   of 1, moved by 1, hides it; moving it back to 0 draws it from left to right. */
+.skyline-line {
+  fill: none;
+  stroke: var(--brucos-skyline);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+  animation: skyline-draw 12s ease-in-out forwards;
+}
+
+/* The glowing tip: a short dash (0.02 of the line) that runs just ahead of the drawn part */
+.skyline-glow {
+  fill: none;
+  stroke: var(--brucos-accent);
+  stroke-width: 3;
+  opacity: 0.7;
+  stroke-linecap: round;
+  stroke-dasharray: 0.02 2;
+  stroke-dashoffset: 0.02;
+  filter: drop-shadow(0 0 3px var(--brucos-accent)) drop-shadow(0 0 10px var(--brucos-accent));
+  animation: skyline-glow 12s ease-in-out forwards;
+}
+
+/* Only the end is given: the animation starts from the offset above. forwards = stay at the end. */
+@keyframes skyline-draw {
+  to { stroke-dashoffset: 0; }
+}
+@keyframes skyline-glow {
+  to { stroke-dashoffset: -1.02; }
+}
+
+/* Phones: show the Sebilj part (x 880-1500 of the 1600-wide drawing) across the screen,
+   and start the line already drawn up to just before Sebilj (52% of the way) */
+@media (max-width: 575.98px) {
+  .skyline {
+    left: -142vw;
+    width: 258vw;
+    height: auto;
+  }
+  .skyline-line {
+    stroke-dashoffset: 0.48;
+    animation-duration: 7s;
+  }
+  .skyline-glow {
+    stroke-dashoffset: -0.5;
+    animation-duration: 7s;
+  }
+}
+
+/* "Reduce motion": the finished drawing, no moving light */
+@media (prefers-reduced-motion: reduce) {
+  .skyline-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .skyline-glow {
+    display: none;
+  }
+}
+
+/* A full-width band of the home page; every second one is glass (class "glass" too).
+   Only lines above and below and no shadow, so the bands read as stripes, not as cards. */
+.band.glass {
+  border-width: 1px 0;
+  box-shadow: none;
+}
+
+/* The ✓ in front of each point of a section band */
+.check-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1.5px solid var(--brucos-primary);
+  border-radius: 50%;
+  color: var(--brucos-primary);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+/* UI-01: the calendar-style date in front of each scholarship deadline on the home page */
+.deadline-date {
+  width: 5rem;
+  flex-shrink: 0;
 }

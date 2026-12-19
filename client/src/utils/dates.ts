@@ -29,3 +29,17 @@ export function getDeadlineStatus(isoDate: string): DeadlineStatus {
   }
   return 'active'
 }
+
+// How many milliseconds are in one day
+const DAY_MS = 24 * 60 * 60 * 1000
+
+// UI-01: how many calendar days until the deadline, e.g. 27 on 19 Dec for a deadline on 15 Jan.
+// Both dates are moved to midnight first, so the time of day doesn't matter: 0 = the deadline is today.
+export function daysLeft(isoDate: string): number {
+  const deadline = new Date(isoDate)
+  const today = new Date()
+  deadline.setHours(0, 0, 0, 0)
+  today.setHours(0, 0, 0, 0)
+  // Math.round, not floor: a day with a clock change (end of March, end of October) is 23 or 25 hours
+  return Math.round((deadline.getTime() - today.getTime()) / DAY_MS)
+}
