@@ -217,9 +217,9 @@ intro page (AUTH-07).
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days, 403 own post, 409 paused |
 | POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09 |
-| GET | /appointments/received | Login | INS-07 |
-| PATCH | /appointments/:id/approve | Post owner | INS-07 |
-| PATCH | /appointments/:id/decline | Post owner | INS-07 (optional `ownerMessage`) |
+| GET | /appointments/received | Login | INS-07: PENDING requests on your posts that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
+| PATCH | /appointments/:id/approve | Post owner | INS-07 → `APPROVED`; 403 not your post, 404 no request, 409 already answered / cancelled / start time passed |
+| PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |
 | PATCH | /appointments/:id/cancel | Requester | INS-12 |
 | PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }`; 403 without a completed lesson |
 | GET | /admin/users?search= | Admin | ADM-06 |

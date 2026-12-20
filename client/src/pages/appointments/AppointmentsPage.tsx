@@ -43,7 +43,7 @@ export default function AppointmentsPage() {
       </ul>
 
       {activeTab === 'mine' && <EmptyState text="Your booked lessons will show here soon (INS-09)." />}
-    {activeTab === 'received' && <RequestsReceivedList />}
+      {activeTab === 'received' && <RequestsReceivedList />}
       {activeTab === 'history' && <EmptyState text="Your past lessons will show here soon (INS-09)." />}
     </div>
   )

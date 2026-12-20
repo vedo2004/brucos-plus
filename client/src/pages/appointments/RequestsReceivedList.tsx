@@ -30,6 +30,7 @@ export default function RequestsReceivedList() {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
   }, [reloadKey])
+
   // Approves or declines one request. action is the end of the URL; body is only sent when declining.
   async function answer(request: ReceivedRequest, action: 'approve' | 'decline', body?: { reason: string }) {
     setError(null)
@@ -59,6 +60,7 @@ export default function RequestsReceivedList() {
     setReason('')
     setDecliningId(request.id)
   }
+
   if (loading) return <Loading />
 
   return (

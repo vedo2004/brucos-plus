@@ -711,6 +711,28 @@ decision written here won't be "forgotten" in a teammate's session.
   instead of a `? :` inside one card. `AvatarUpload` got an optional `centered` prop instead of
   a second component (the profile page keeps the side-by-side layout). Coming soon keeps the
   requirement IDs as a small "Planned: …" footer line and gets a Back to home button.
+- 2026-12-20 — INS-07 **expired requests**: a `PENDING` request whose start time has passed can't
+  be answered any more. `GET /appointments/received` leaves it out (`startTime > now`), and
+  approve / decline answer 409 "This request has expired". The requirements didn't cover it;
+  approving a lesson that is already in the past makes no sense. Nothing stored changes: it stays
+  `PENDING` in the database.
+- 2026-12-20 — INS-07 **answering safely**: approve and decline share `findPendingForOwner`
+  (`routes/appointments.ts`: 404 → 403 → 409 answered → 409 expired; 403 before the status check,
+  so a stranger learns nothing about the request). The change itself is a conditional
+  `updateMany({ where: { id, status: 'PENDING' } })`: if the student cancelled between the check
+  and the update, `count` is 0 → 409, and nothing is overwritten (`update` would throw a Prisma
+  error → 500). Approve doesn't check overlaps again: a `PENDING` request already blocks its time
+  for other bookings (INS-06 counts PENDING and APPROVED as busy).
+- 2026-12-20 — INS-07 **decline reason**: body `{ "reason": "..." }`, optional, trimmed, max 500
+  (same as the student's note; the textarea stops at 500 too); empty or only spaces → `null`.
+  Saved in `ownerMessage`. The student sees it next to `DECLINED` in My appointments (INS-09), so
+  in INS-07 it is only saved.
+- 2026-12-20 — INS-07 **page**: `/appointments` stays one line in `App.tsx` behind
+  `<ProtectedRoute>`. It's a single page like `/profile`, not a section (NFR-07, 2026-12-18).
+  Tabs live in the URL (`?tab=received`, like `/instructions?tab=mine`), so Refresh keeps the tab
+  and INS-13's navbar count can link to it; an unknown `?tab=` opens My appointments. An answered
+  card is taken off the list without reloading; on 409 the list reloads (a `reloadKey` counter
+  that the `useEffect` watches). New navbar link "Appointments" for logged-in users.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
