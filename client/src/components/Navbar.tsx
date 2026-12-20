@@ -56,6 +56,9 @@ export default function Navbar(){
             {user ? (
               <>
                 <li className="nav-item">
+                  <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+                </li>
+                <li className="nav-item">
                   <NavLink className="nav-link" to="/profile" onClick={closeMenu}>{user.firstName}</NavLink>
                 </li>
                 {user.role === 'ADMIN' && (
