@@ -13,6 +13,9 @@ const MINUTE_MS = 60 * 1000
 // INS-06: longest note a student can add to a request
 const MAX_NOTE_LENGTH = 500
 
+// INS-07: longest reason an owner can give when declining
+const MAX_REASON_LENGTH = 500
+
 // INS-06: reads startTime from the body: the exact moment the slots route sent, e.g.
 // "2026-12-24T17:00:00.000Z". Returns it as a Date. Throws 400 if it isn't a valid moment.
 function readStartTime(value: unknown): Date {
@@ -21,6 +24,35 @@ function readStartTime(value: unknown): Date {
     throw new HttpError(400, 'Pick a start time')
   }
   return start
+}
+
+// INS-07: loads a request the post owner wants to answer (approve or decline) and checks, in order:
+// 404 it doesn't exist, 403 it isn't on your post, 409 it was already answered or cancelled,
+// 409 its start time has passed (it expired while waiting). Returns the request when all pass.
+async function findPendingForOwner(appointmentId: number, userId: number) {
+  const appointment = await prisma.appointment.findUnique({
+    where: { id: appointmentId },
+    select: {
+      id: true,
+      status: true,
+      startTime: true,
+      post: { select: { ownerId: true } },
+    },
+  })
+  if (!appointment) {
+    throw new HttpError(404, 'Request not found')
+  }
+  if (appointment.post.ownerId !== userId) {
+    throw new HttpError(403, 'Only the post owner can answer this request')
+  }
+  if (appointment.status !== 'PENDING') {
+    throw new HttpError(409, 'This request was already answered or cancelled')
+  }
+  if (appointment.startTime <= new Date()) {
+    throw new HttpError(409, 'This request has expired: its start time has passed')
+  }
+
+  return appointment
 }
 
 // INS-06: send a booking request. Body: { postId, startTime, sessions (1–3), studentNote? }
@@ -117,6 +149,97 @@ router.post('/', requireAuth, async (req, res) => {
 
   // 5. 201 = "Created", with the new PENDING appointment
   res.status(201).json(appointment)
+})
+
+// INS-07: the Requests received tab. Requests on MY posts that still wait for my answer:
+// PENDING and not started yet (one whose start time has passed can no longer be answered),
+// soonest first. Each comes with its post (title, session length) and the student's public info.
+router.get('/received', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const requests = await prisma.appointment.findMany({
+    where: {
+      post: { ownerId: req.user.id },
+      status: 'PENDING',
+      startTime: { gt: new Date() },
+    },
+    orderBy: { startTime: 'asc' },
+    include: {
+      post: { select: { id: true, title: true, sessionLength: true } },
+      student: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          avatarUrl: true,
+          studyProgram: { select: { name: true } },
+        },
+      },
+    },
+  })
+
+  res.json(requests)
+})
+
+// INS-07: the post owner approves a pending request → APPROVED.
+// 400 bad id, 403 not your post, 404 no request, 409 already answered / cancelled / expired.
+// No overlap check here: while PENDING, the request already blocked its time for other bookings.
+router.patch('/:id/approve', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. The shared checks (exists, your post, still PENDING, not started)
+  await findPendingForOwner(id, req.user.id)
+
+  // 2. Change it ONLY if it is still PENDING right now. If the student cancelled in the
+  //    moment since step 1, no row matches, count is 0, and nothing is overwritten.
+  const { count } = await prisma.appointment.updateMany({
+    where: { id, status: 'PENDING' },
+    data: { status: 'APPROVED' },
+  })
+  if (count === 0) {
+    throw new HttpError(409, 'This request was already answered or cancelled')
+  }
+
+  // 3. Send back the request as it is now
+  const appointment = await prisma.appointment.findUnique({ where: { id } })
+  res.json(appointment)
+})
+
+// INS-07: the post owner declines a pending request → DECLINED. Body (optional): { "reason": "..." }
+// The reason is saved in ownerMessage; the student sees it next to DECLINED (INS-09).
+// 400 bad id / reason too long, 403 not your post, 404 no request, 409 already answered / cancelled / expired.
+router.patch('/:id/decline', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. Read the optional reason: missing, empty or only spaces → null (declined without a reason)
+  const reason = optionalString(req.body?.reason)
+  if (reason && reason.length > MAX_REASON_LENGTH) {
+    throw new HttpError(400, `The reason can be at most ${MAX_REASON_LENGTH} characters`)
+  }
+
+  // 2. The shared checks (exists, your post, still PENDING, not started)
+  await findPendingForOwner(id, req.user.id)
+
+  // 3. Change it ONLY if it is still PENDING right now (same race guard as approve)
+  const { count } = await prisma.appointment.updateMany({
+    where: { id, status: 'PENDING' },
+    data: { status: 'DECLINED', ownerMessage: reason },
+  })
+  if (count === 0) {
+    throw new HttpError(409, 'This request was already answered or cancelled')
+  }
+
+  // 4. Send back the request as it is now
+  const appointment = await prisma.appointment.findUnique({ where: { id } })
+  res.json(appointment)
 })
 
 export default router

@@ -76,7 +76,7 @@ client/                      React app, dev server http://localhost:5173
                              public pages one by one; **one line per section** (NFR-07),
                              e.g. `/dormitories/*` → <ProtectedRoute section="dormitories">
                              <DormitoryRoutes/>; `/admin/*` → <ProtectedRoute adminOnly>
-                             <AdminRoutes/>; single pages (/appointments as ComingSoonPage,
+                             <AdminRoutes/>; single pages (/appointments = AppointmentsPage,
                              /profile, /welcome/photo); `*` → NotFoundPage
   src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
                              to the section and its own `path="*"` → NotFoundPage:
@@ -98,7 +98,8 @@ client/                      React app, dev server http://localhost:5173
                              PublicPost (card), PostDetail (detail: + availability, ownerEmail),
                              AvailabilitySlot, WEEKDAYS, WEEKDAYS_SHORT, MAX_SLOTS, PostInput
                              + INS-06: MAX_SESSIONS, StartTime, DaySlot, DaySlots, BookingInput,
-                             AppointmentStatus, Appointment (add new ones here)
+                             AppointmentStatus, Appointment + INS-07: ReceivedRequest (add new
+                             ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
                              getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed),
                              DAY_MS, daysLeft(deadline) (UI-01: calendar days, both dates at
@@ -109,7 +110,7 @@ client/                      React app, dev server http://localhost:5173
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
-  src/components/            Navbar (glass, sticky; name/Admin/Log out when logged in;
+  src/components/            Navbar (glass, sticky; Appointments/name/Admin/Log out when logged in;
                              ThemeToggle; phone menu opened/closed by React state `menuOpen`,
                              not Bootstrap's JS — every link, the logo and Log out close it,
                              the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
@@ -212,6 +213,10 @@ client/                      React app, dev server http://localhost:5173
                              BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
                              → "Request sent"; loads the post and the day's slots, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
+  src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs My appointments |
+                             Requests received | History, ?tab=received), RequestsReceivedList
+                             (INS-07: pending requests on your posts, Approve / Decline with an
+                             optional reason; on 409 shows the message and reloads)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -242,8 +247,9 @@ server/                      Express API, http://localhost:3000
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
                              availability 48–63, ownerEmail 64–70)
-  requests/appointments.http REST Client tests for INS-06 (send 0 and 1 first; slots 2–15,
-                             booking 16–34, clean-up 35)
+  requests/appointments.http REST Client tests for INS-06 and INS-07 (send 0 and 1 first; slots
+                             2–15, booking 16–34, clean-up 35, received 36–38, approve 39–45,
+                             decline 46–53; seed again before repeating 39–53)
   src/index.ts               app setup: express.json(), /uploads (express.static, browser
                              cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -318,6 +324,9 @@ server/                      Express API, http://localhost:3000
                              taken / past; 400 outside today → +30, 403 own post, 409 paused)
   src/routes/appointments.ts INS-06: POST /api/appointments (1–3 back-to-back sessions → one
                              PENDING appointment; lock + checks + insert in one transaction)
+                             + INS-07: GET /received (PENDING, not started, soonest first),
+                             PATCH /:id/approve and /:id/decline (optional reason, max 500);
+                             both use findPendingForOwner + updateMany only while PENDING
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -604,6 +613,15 @@ _Keep this short. Update it when merging._
   (strip on a phone, 7-column calendar on a laptop), `TimeSlotPicker` (Morning / Afternoon /
   Evening, dashed = can be added), `BookingConfirm`; helpers in `client/src/utils/booking.ts`.
   REST Client tests: `server/requests/appointments.http` (slots 0–15, booking 16–35).
+- INS-07 Requests received (branch `INS-07-requests-received`): server `GET /api/appointments/received`
+  (PENDING requests on your posts that haven't started, soonest first, with the post's title and
+  session length and the student's public info), `PATCH /:id/approve` and `PATCH /:id/decline`
+  (optional `reason` → `ownerMessage`, max 500). Both use `findPendingForOwner` (404 / 403 / 409
+  answered or expired) and a conditional `updateMany` (only while PENDING, else 409). Client:
+  `/appointments` = `AppointmentsPage` (tabs My appointments | Requests received | History,
+  `?tab=`; the other two are placeholders until INS-09), `RequestsReceivedList` (cards, Approve,
+  Decline with a reason box, reloads on 409), navbar "Appointments" link, `ReceivedRequest` type,
+  `formatAppointmentTime` + `sessionCount` in `utils/booking.ts`. REST Client tests 36–53.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -675,7 +693,7 @@ whether scholarships may come from an RSS feed; who builds it is still to agree)
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
 Also open: ADM-08, DORM-05 (search/filter; Husein, branch `DORM-05-search-filter` not merged yet),
-INS-07, INS-09–17 (Ahmed; INS-06 booking done on branch `INS-06-15-booking`; code still to come: Requests received / My appointments, ratings, pause, search, holidays), SCH-05 and SCH-07
+INS-09–17 (Ahmed; INS-06 booking and INS-07 Requests received done; code still to come: My appointments / History, ratings, pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them).
 **Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
 a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.

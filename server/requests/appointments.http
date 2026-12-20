@@ -5,6 +5,7 @@
 @pausedPostId = {{aminaPosts.response.body.$[?(@.isActive==false)].id}}
 @today = {{$datetime "YYYY-MM-DD"}}
 @tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+@requestId = {{kenanRequests.response.body.$[0].id}}
 
 ### Before testing: run `npx prisma db seed` today, so the demo appointments are relative to today
 ### (Kenan's APPROVED lesson with Amina is TOMORROW 09:00–10:00).
@@ -237,3 +238,91 @@ Content-Type: application/json
 ### 35. Clean-up: Amina deletes the test post → 204 (its appointments are deleted with it)
 DELETE {{baseUrl}}/posts/{{testPostId}}
 Authorization: Bearer {{aminaToken}}
+
+### ───────────── GET /appointments/received (INS-07) ─────────────
+
+### 36. Kenan's requests received (send 0 first) → 200, ONE request: Lejla on "kenan-python",
+###     the day after tomorrow 18:00, note "I have never programmed before."
+# @name kenanRequests
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{kenanToken}}
+
+### 37. Amina's requests received (send 1 first) → 200, [] (Kenan's lesson with her is APPROVED, not PENDING)
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{aminaToken}}
+
+### 38. Not logged in → 401
+GET {{baseUrl}}/appointments/received
+
+### ───────────── PATCH /appointments/:id/approve (INS-07) ─────────────
+### Run `npx prisma db seed` again to reset Lejla's request before repeating 39–45.
+
+### 39. Amina approves Kenan's request (send 1 and 36 first) → 403 "Only the post owner can answer this request"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{aminaToken}}
+
+### 40. ✅ Kenan approves Lejla's request (send 0 and 36 first) → 200, "status": "APPROVED"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 41. Kenan approves it again (send 40 first) → 409 "This request was already answered or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 42. Kenan's requests received again (send 40 first) → 200, [] (approved requests leave the list)
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{kenanToken}}
+
+### 43. A request that doesn't exist → 404 "Request not found"
+PATCH {{baseUrl}}/appointments/99999/approve
+Authorization: Bearer {{kenanToken}}
+
+### 44. Bad id → 400 "Invalid id"
+PATCH {{baseUrl}}/appointments/abc/approve
+Authorization: Bearer {{kenanToken}}
+
+### 45. Not logged in → 401
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+
+### ───────────── PATCH /appointments/:id/decline (INS-07) ─────────────
+### Run `npx prisma db seed` first (40 approved Lejla's request), then send 0, 1 and 36.
+
+### 46. Amina declines Kenan's request → 403 "Only the post owner can answer this request"
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "reason": "Not my post" }
+
+### 47. Reason of 501 characters → 400 "The reason can be at most 500 characters" (the request stays PENDING)
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "reason": "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x" }
+
+### 48. ✅ Kenan declines with a reason → 200, "status": "DECLINED", "ownerMessage": "I'm sick that week, please book again later."
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "reason": "  I'm sick that week, please book again later.  " }
+
+### 49. Kenan declines it again (send 48 first) → 409 "This request was already answered or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+Authorization: Bearer {{kenanToken}}
+
+### 50. Kenan approves the declined request (send 48 first) → 409 "This request was already answered or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 51. ✅ Decline with no reason. Run the seed again, send 0 and 36, then this → 200, "status": "DECLINED", "ownerMessage": null
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+Authorization: Bearer {{kenanToken}}
+
+### 52. A request that doesn't exist → 404 "Request not found"
+PATCH {{baseUrl}}/appointments/99999/decline
+Authorization: Bearer {{kenanToken}}
+
+### 53. Not logged in → 401
+PATCH {{baseUrl}}/appointments/{{requestId}}/decline
