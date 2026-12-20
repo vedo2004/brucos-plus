@@ -5,6 +5,7 @@
 @pausedPostId = {{aminaPosts.response.body.$[?(@.isActive==false)].id}}
 @today = {{$datetime "YYYY-MM-DD"}}
 @tomorrow = {{$datetime "YYYY-MM-DD" 1 d}}
+@requestId = {{kenanRequests.response.body.$[0].id}}
 
 ### Before testing: run `npx prisma db seed` today, so the demo appointments are relative to today
 ### (Kenan's APPROVED lesson with Amina is TOMORROW 09:00–10:00).
@@ -242,6 +243,7 @@ Authorization: Bearer {{aminaToken}}
 
 ### 36. Kenan's requests received (send 0 first) → 200, ONE request: Lejla on "kenan-python",
 ###     the day after tomorrow 18:00, note "I have never programmed before."
+# @name kenanRequests
 GET {{baseUrl}}/appointments/received
 Authorization: Bearer {{kenanToken}}
 
@@ -251,3 +253,33 @@ Authorization: Bearer {{aminaToken}}
 
 ### 38. Not logged in → 401
 GET {{baseUrl}}/appointments/received
+
+### ───────────── PATCH /appointments/:id/approve (INS-07) ─────────────
+### Run `npx prisma db seed` again to reset Lejla's request before repeating 39–45.
+
+### 39. Amina approves Kenan's request (send 1 and 36 first) → 403 "Only the post owner can answer this request"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{aminaToken}}
+
+### 40. ✅ Kenan approves Lejla's request (send 0 and 36 first) → 200, "status": "APPROVED"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 41. Kenan approves it again (send 40 first) → 409 "This request was already answered or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 42. Kenan's requests received again (send 40 first) → 200, [] (approved requests leave the list)
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{kenanToken}}
+
+### 43. A request that doesn't exist → 404 "Request not found"
+PATCH {{baseUrl}}/appointments/99999/approve
+Authorization: Bearer {{kenanToken}}
+
+### 44. Bad id → 400 "Invalid id"
+PATCH {{baseUrl}}/appointments/abc/approve
+Authorization: Bearer {{kenanToken}}
+
+### 45. Not logged in → 401
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
