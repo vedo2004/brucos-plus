@@ -13,6 +13,9 @@ const MINUTE_MS = 60 * 1000
 // INS-06: longest note a student can add to a request
 const MAX_NOTE_LENGTH = 500
 
+// INS-07: longest reason an owner can give when declining
+const MAX_REASON_LENGTH = 500
+
 // INS-06: reads startTime from the body: the exact moment the slots route sent, e.g.
 // "2026-12-24T17:00:00.000Z". Returns it as a Date. Throws 400 if it isn't a valid moment.
 function readStartTime(value: unknown): Date {
@@ -203,6 +206,38 @@ router.patch('/:id/approve', requireAuth, async (req, res) => {
   }
 
   // 3. Send back the request as it is now
+  const appointment = await prisma.appointment.findUnique({ where: { id } })
+  res.json(appointment)
+})
+
+// INS-07: the post owner declines a pending request → DECLINED. Body (optional): { "reason": "..." }
+// The reason is saved in ownerMessage; the student sees it next to DECLINED (INS-09).
+// 400 bad id / reason too long, 403 not your post, 404 no request, 409 already answered / cancelled / expired.
+router.patch('/:id/decline', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. Read the optional reason: missing, empty or only spaces → null (declined without a reason)
+  const reason = optionalString(req.body?.reason)
+  if (reason && reason.length > MAX_REASON_LENGTH) {
+    throw new HttpError(400, `The reason can be at most ${MAX_REASON_LENGTH} characters`)
+  }
+
+  // 2. The shared checks (exists, your post, still PENDING, not started)
+  await findPendingForOwner(id, req.user.id)
+
+  // 3. Change it ONLY if it is still PENDING right now (same race guard as approve)
+  const { count } = await prisma.appointment.updateMany({
+    where: { id, status: 'PENDING' },
+    data: { status: 'DECLINED', ownerMessage: reason },
+  })
+  if (count === 0) {
+    throw new HttpError(409, 'This request was already answered or cancelled')
+  }
+
+  // 4. Send back the request as it is now
   const appointment = await prisma.appointment.findUnique({ where: { id } })
   res.json(appointment)
 })
