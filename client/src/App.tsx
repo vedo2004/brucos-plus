@@ -23,7 +23,7 @@ import AdminRoutes from './routes/AdminRoutes'
 // Single pages for logged-in users
 import ProfilePage from './pages/ProfilePage'
 import WelcomePhotoPage from './pages/auth/WelcomePhotoPage'
-import ComingSoonPage from './pages/ComingSoonPage'
+import AppointmentsPage from './pages/appointments/AppointmentsPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -54,7 +54,7 @@ export default function App() {
             <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
 
             {/* Appointments and profile */}
-            <Route path="/appointments" element={<ProtectedRoute><ComingSoonPage title="Appointments" reqIds="INS-07, INS-09" /></ProtectedRoute>} />
+            <Route path="/appointments" element={<ProtectedRoute><AppointmentsPage /></ProtectedRoute>} />
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
             <Route path="/welcome/photo" element={<ProtectedRoute><WelcomePhotoPage /></ProtectedRoute>} />
 
