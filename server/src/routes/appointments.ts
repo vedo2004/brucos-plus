@@ -119,4 +119,36 @@ router.post('/', requireAuth, async (req, res) => {
   res.status(201).json(appointment)
 })
 
+// INS-07: the Requests received tab. Requests on MY posts that still wait for my answer:
+// PENDING and not started yet (one whose start time has passed can no longer be answered),
+// soonest first. Each comes with its post (title, session length) and the student's public info.
+router.get('/received', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const requests = await prisma.appointment.findMany({
+    where: {
+      post: { ownerId: req.user.id },
+      status: 'PENDING',
+      startTime: { gt: new Date() },
+    },
+    orderBy: { startTime: 'asc' },
+    include: {
+      post: { select: { id: true, title: true, sessionLength: true } },
+      student: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          avatarUrl: true,
+          studyProgram: { select: { name: true } },
+        },
+      },
+    },
+  })
+
+  res.json(requests)
+})
+
 export default router

@@ -237,3 +237,17 @@ Content-Type: application/json
 ### 35. Clean-up: Amina deletes the test post → 204 (its appointments are deleted with it)
 DELETE {{baseUrl}}/posts/{{testPostId}}
 Authorization: Bearer {{aminaToken}}
+
+### ───────────── GET /appointments/received (INS-07) ─────────────
+
+### 36. Kenan's requests received (send 0 first) → 200, ONE request: Lejla on "kenan-python",
+###     the day after tomorrow 18:00, note "I have never programmed before."
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{kenanToken}}
+
+### 37. Amina's requests received (send 1 first) → 200, [] (Kenan's lesson with her is APPROVED, not PENDING)
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{aminaToken}}
+
+### 38. Not logged in → 401
+GET {{baseUrl}}/appointments/received
