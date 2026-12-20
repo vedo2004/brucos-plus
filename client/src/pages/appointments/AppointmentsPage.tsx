@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router'
 import PageHeader from '../../components/PageHeader'
 import EmptyState from '../../components/EmptyState'
+import RequestsReceivedList from './RequestsReceivedList'
 
 // INS-07, INS-09: the three tabs of /appointments. The open tab is kept in the URL (?tab=received),
 // so Refresh keeps it, and a link (e.g. the navbar's pending count, INS-13) can open a tab directly.
@@ -42,7 +43,7 @@ export default function AppointmentsPage() {
       </ul>
 
       {activeTab === 'mine' && <EmptyState text="Your booked lessons will show here soon (INS-09)." />}
-      {activeTab === 'received' && <EmptyState text="Requests on your posts will show here (next step)." />}
+    {activeTab === 'received' && <RequestsReceivedList />}
       {activeTab === 'history' && <EmptyState text="Your past lessons will show here soon (INS-09)." />}
     </div>
   )
