@@ -194,7 +194,8 @@ export type BookingInput = {
 // INS-06, INS-07: the 4 stored statuses ("Completed" is worked out, never stored)
 export type AppointmentStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'
 
-// INS-06: one row of the Appointment table, as POST /api/appointments sends it back
+// INS-06, INS-07: one row of the Appointment table, as POST /api/appointments and
+// PATCH /api/appointments/:id/approve and /decline send it back
 export type Appointment = {
   id: number
   postId: number
@@ -205,6 +206,16 @@ export type Appointment = {
   studentNote: string | null
   ownerMessage: string | null // INS-07: decline reason
   createdAt: string
+}
+
+// INS-07: one request on MY posts, as GET /api/appointments/received sends it:
+// the appointment plus its post (title, session length) and the student's public info.
+// The student never has email or passwordHash.
+export type ReceivedRequest = Appointment & {
+  post: Pick<LecturePost, 'id' | 'title' | 'sessionLength'>
+  student: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'> & {
+    studyProgram: { name: string }
+  }
 }
 
 // DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)

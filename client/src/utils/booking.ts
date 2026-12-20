@@ -1,6 +1,6 @@
 import { MAX_SESSIONS, WEEKDAYS, WEEKDAYS_SHORT, type DaySlot, type StartTime } from '../types'
 
-// INS-06: helpers for the booking page (Day → Time → Confirm). All dates and times are Sarajevo
+// INS-06, INS-07: helpers for the booking page (Day → Time → Confirm) and request cards. All dates and times are Sarajevo
 // time, the same as the server, whatever time zone the student's laptop is set to.
 
 const TIME_ZONE = 'Europe/Sarajevo'
@@ -182,4 +182,37 @@ export function formatSessions(count: number): string {
 // INS-06: the total price: sessions × price per session. null (free post) stays null → "Free".
 export function totalPrice(pricePerSession: number | null, count: number): number | null {
   return pricePerSession === null ? null : pricePerSession * count
+}
+
+// ───────────── Requests and appointments (INS-07, INS-09) ─────────────
+
+const MINUTE_MS = 60 * 1000
+
+// "Tue 22 Dec" and "18:00", always in Sarajevo time
+const appointmentDayFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+})
+const appointmentTimeFormat = new Intl.DateTimeFormat('en-GB', {
+  timeZone: TIME_ZONE,
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+})
+
+// INS-07: a request's start and end (ISO, UTC, as the server sends them) as text,
+// e.g. "Tue 22 Dec, 18:00–19:00". Lessons are 07:00–22:00, so start and end are always the same day.
+export function formatAppointmentTime(startTime: string, endTime: string): string {
+  const start = new Date(startTime)
+  const end = new Date(endTime)
+  return `${appointmentDayFormat.format(start)}, ${appointmentTimeFormat.format(start)}–${appointmentTimeFormat.format(end)}`
+}
+
+// INS-07: how many back-to-back sessions one request holds: its length ÷ the post's session length.
+// e.g. 18:00–20:00 on a 60-minute post = 2. Show it with formatSessions ("2 sessions").
+export function sessionCount(startTime: string, endTime: string, sessionLength: number): number {
+  const minutes = (new Date(endTime).getTime() - new Date(startTime).getTime()) / MINUTE_MS
+  return Math.round(minutes / sessionLength)
 }
