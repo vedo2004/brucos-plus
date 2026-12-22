@@ -1,4 +1,4 @@
-import { MAX_SESSIONS, WEEKDAYS, WEEKDAYS_SHORT, type DaySlot, type StartTime } from '../types'
+import { MAX_SESSIONS, WEEKDAYS, WEEKDAYS_SHORT, type Appointment, type DaySlot, type StartTime } from '../types'
 
 // INS-06, INS-07: helpers for the booking page (Day → Time → Confirm) and request cards. All dates and times are Sarajevo
 // time, the same as the server, whatever time zone the student's laptop is set to.
@@ -215,4 +215,37 @@ export function formatAppointmentTime(startTime: string, endTime: string): strin
 export function sessionCount(startTime: string, endTime: string, sessionLength: number): number {
   const minutes = (new Date(endTime).getTime() - new Date(startTime).getTime()) / MINUTE_MS
   return Math.round(minutes / sessionLength)
+}
+
+// INS-09: what a status badge shows. The 4 stored statuses, plus 2 worked out from the time
+// (never stored): "completed" = APPROVED and its end time passed (the same rule as the server;
+// INS-10 rates only these), "expired" = PENDING and its start time passed without an answer (INS-07).
+export type AppointmentDisplayStatus = 'waiting' | 'approved' | 'declined' | 'cancelled' | 'completed' | 'expired'
+
+// INS-09: works out the badge status from the stored status and the time, every time it's shown
+export function getAppointmentStatus(
+  appointment: Pick<Appointment, 'status' | 'startTime' | 'endTime'>,
+): AppointmentDisplayStatus {
+  const now = Date.now()
+  const hasStarted = new Date(appointment.startTime).getTime() <= now
+  const hasEnded = new Date(appointment.endTime).getTime() <= now
+
+  if (appointment.status === 'PENDING') {
+    return hasStarted ? 'expired' : 'waiting'
+  }
+  if (appointment.status === 'APPROVED') {
+    return hasEnded ? 'completed' : 'approved'
+  }
+  if (appointment.status === 'DECLINED') {
+    return 'declined'
+  }
+  return 'cancelled'
+}
+
+// INS-09: true = the appointment goes under History, false = My appointments (upcoming).
+// Split by time only (decided 22 Dec): its end time has passed, whatever the status.
+// One addition: an expired request goes to History as soon as its start passes, since it can no
+// longer happen (otherwise it would sit in My appointments as "Expired" until its end time).
+export function isPastAppointment(appointment: Pick<Appointment, 'status' | 'startTime' | 'endTime'>): boolean {
+  return new Date(appointment.endTime).getTime() <= Date.now() || getAppointmentStatus(appointment) === 'expired'
 }
