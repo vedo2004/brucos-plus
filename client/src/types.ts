@@ -229,6 +229,15 @@ export type ReceivedRequest = Appointment & {
   }
 }
 
+// INS-09: one appointment I booked, as GET /api/appointments/mine sends it:
+// the appointment plus its post (title, session length, price) and the instructor (the post's owner)
+// with public info only. The instructor never has email or passwordHash.
+export type MyAppointment = Appointment & {
+  post: Pick<LecturePost, 'id' | 'title' | 'sessionLength' | 'pricePerSession'> & {
+    owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
+  }
+}
+
 // DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)
 export type Dormitory = {
   id: number

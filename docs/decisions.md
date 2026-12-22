@@ -745,6 +745,23 @@ decision written here won't be "forgotten" in a teammate's session.
   The guide page reuses `PlacesMap` without a faculty marker; "Directions" links have only a
   destination, so Google Maps starts from the student's own location (our site never asks for it).
   Not done yet: place fields in the ADM-04 form (Vedad's form; who builds it is to agree).
+- 2026-12-22 — INS-09 **one endpoint, split in the browser**: `GET /appointments/mine` sends every
+  appointment the student booked (all statuses, soonest first), and the client decides the tab
+  (`isPastAppointment` in `utils/booking.ts`) and reverses History to newest first. One route
+  instead of two (`?when=`): the split depends on the current time, which the badge needs in the
+  browser anyway. The instructor is `post.owner` (Prisma's name), public fields only.
+- 2026-12-22 — INS-09 **which tab**: by time only. An appointment moves to History when its end time
+  passes, whatever its status, so a request declined for next week stays in My appointments with
+  its reason until then. One addition: an expired request (PENDING, start time passed, see INS-07)
+  goes to History as soon as it expires, since it can no longer happen.
+- 2026-12-22 — INS-09 **status labels**: 4 stored statuses + 2 worked out from the time, never
+  stored: "Completed" (APPROVED and ended, the INS-10 rule) and "Expired" (PENDING and started).
+  Shown as friendly badges by `AppointmentStatusBadge` (same pattern as SCH-06's `DeadlineBadge`):
+  Waiting for answer (yellow), Approved (green), Declined (red), Cancelled and Expired (grey),
+  Completed (blue). The decline reason shows on the card in a red box, "Reason from <first name>".
+- 2026-12-22 — INS-09 **price**: the price isn't stored on the appointment, so the card's total
+  (sessions × price) uses the post's current price. If the instructor changes it later, old cards
+  change too. Accepted for this project; storing the price would need a new column.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
