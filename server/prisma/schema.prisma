@@ -108,8 +108,19 @@ model StudentGuide {
   officialUrl String
   imageUrl    String
   createdAt   DateTime @default(now())
+  locations   GuideLocation[]
 }
 
+// LIFE-06: places for a guide's "Where to go" map (one guide → many places)
+model GuideLocation {
+  id         Int      @id @default(autoincrement())
+  guideId     Int
+  guide       StudentGuide @relation(fields: [guideId], references: [id], onDelete: Cascade)
+  name        String
+  address String
+  latitude    Float
+  longitude   Float
+}
 model Scholarship {
   id               Int            @id @default(autoincrement())
   name             String

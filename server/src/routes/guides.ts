@@ -1,6 +1,6 @@
 import { Router } from 'express' //creates a router object that can be used to define routes for the application
 import prisma from '../prisma' //imports the Prisma client instance that is used to interact with the database
-import {requireAdmin, requireAuth} from '../middleware/auth' //authentication middleware that checks if the user is authenticated before allowing access to certain routes
+import { requireAdmin, requireAuth } from '../middleware/auth' //authentication middleware that checks if the user is authenticated before allowing access to certain routes
 import { HttpError } from '../middleware/errors'
 import { parseId, isWebUrl, requireString } from '../utils/validation'
 
@@ -23,7 +23,7 @@ function readGuideInput(body: Record<string, unknown>) { //object with text keys
   }
 
   const summary = requireString(body.summary, 'Summary')
-  
+
   // The detail page splits content into sections at empty lines ("\n\n"). Clean up what a
   // textarea can send so that keeps working: Windows line ends (\r\n), spaces at the end of
   // lines (a "blank" line with a space in it), and several empty lines in a row.
@@ -53,13 +53,14 @@ router.get('/', requireAuth, async (_req, res) => {
   res.json(guides)
 })
 
-// LIFE-02: one guide for the detail page
+// LIFE-02: one guide; LIFE-06: with its places for the map
 router.get('/:id', requireAuth, async (req, res) => {
   // 1. read the id from the URL
   const id = parseId(req.params.id)
   // 2. ask the database for the guide with that id
   const guide = await prisma.studentGuide.findUnique({
     where: { id },
+    include: { locations: { orderBy: { name: 'asc' } } },//include means to give all guide's fields plus the related data (select returns only specified fields)
   })
   // 3. if there is none, throw a 404 HttpError
   if (!guide) {

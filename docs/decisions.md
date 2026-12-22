@@ -738,6 +738,13 @@ decision written here won't be "forgotten" in a teammate's session.
   `?tab=`. Search is case-insensitive and matches anywhere in the name; an empty or invalid price
   means no limit. Layout: filter card left, map right (equal height), stacked on phones; the map
   shows the same filtered dorms as the cards, or "no match" in its place. Filters apply on Search or Enter, not on every key press; the map gets a new key per search so it re-fits (one map load per search).
+- 2026-12-19 — LIFE-06 built as agreed on 12 Dec: new table `GuideLocation` (one guide → many
+  places, `onDelete: Cascade`), migration `guide_locations`, 29 seed places (coordinates from
+  Google Maps) linked to guides by title in `seed.ts` (the seed stops if a title doesn't exist).
+  `GET /api/guides/:id` includes them (`include`, sorted by name); the list route doesn't.
+  The guide page reuses `PlacesMap` without a faculty marker; "Directions" links have only a
+  destination, so Google Maps starts from the student's own location (our site never asks for it).
+  Not done yet: place fields in the ADM-04 form (Vedad's form; who builds it is to agree).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

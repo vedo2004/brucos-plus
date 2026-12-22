@@ -15,7 +15,7 @@ export type MapPlace ={
 
 type Props = {
     places: MapPlace[]
-    faculty: FacultyLocation | null
+    faculty?: FacultyLocation | null
 }
 
 const API_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined

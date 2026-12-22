@@ -35,6 +35,16 @@ export type University = {
   faculties: Faculty[]
 }
 
+// LIFE-06: one place on a guide's map (GET /api/guides/:id → locations)
+export type GuideLocation = {
+  id: number
+  guideId: number
+  name: string
+  address: string
+  latitude: number
+  longitude: number
+}
+
 // LIFE-01, LIFE-02: what GET /api/guides sends (one row of the StudentGuide table)
 export type StudentGuide = {
   id: number
@@ -45,6 +55,7 @@ export type StudentGuide = {
   officialUrl: string
   imageUrl: string
   createdAt: string
+  locations?: GuideLocation[] // LIFE-06: only GET /api/guides/:id sends this
 }
 
 // LIFE-01: the tabs, in this order. Must match the categories used in the seed exactly.
