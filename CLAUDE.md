@@ -696,8 +696,6 @@ Ahmed finishes the Instructions pages (or earlier, only in the admin files, if A
 Also open: ADM-08, INS-09–17 (Ahmed; INS-06 booking and INS-07 Requests received done; code still
 to come: My appointments / History, ratings, pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them).
-**Open bug:** `DormitoriesPage.tsx` has `{loading && <Loading />}` and `<ErrorMessage …/>` twice in
-a row since PR #49 (two spinners while loading, an error would show twice) — Husein deletes one pair.
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
