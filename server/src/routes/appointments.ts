@@ -151,6 +151,35 @@ router.post('/', requireAuth, async (req, res) => {
   res.status(201).json(appointment)
 })
 
+// INS-09: the My appointments and History tabs. Every appointment I booked, whatever its status,
+// soonest first. Each comes with its post (title, session length, price) and the instructor's
+// public info (no email). The client splits the list: upcoming → My appointments, past → History.
+router.get('/mine', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const appointments = await prisma.appointment.findMany({
+    where: { studentId: req.user.id },
+    orderBy: { startTime: 'asc' },
+    include: {
+      post: {
+        select: {
+          id: true,
+          title: true,
+          sessionLength: true,
+          pricePerSession: true,
+          owner: {
+            select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+          },
+        },
+      },
+    },
+  })
+
+  res.json(appointments)
+})
+
 // INS-07: the Requests received tab. Requests on MY posts that still wait for my answer:
 // PENDING and not started yet (one whose start time has passed can no longer be answered),
 // soonest first. Each comes with its post (title, session length) and the student's public info.

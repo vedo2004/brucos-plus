@@ -326,3 +326,33 @@ Authorization: Bearer {{kenanToken}}
 
 ### 53. Not logged in → 401
 PATCH {{baseUrl}}/appointments/{{requestId}}/decline
+
+### ───────────── GET /appointments/mine (INS-09) ─────────────
+### Run `npx prisma db seed` today first, so the demo appointments are relative to today.
+
+### 54. ✅ Kenan's appointments (send 0 first) → 200, TWO, soonest first:
+###     "Discrete math without panic" 3 days ago 16:00–17:30, APPROVED (past → History),
+###     "Programming 1 exam prep (C++)" tomorrow 09:00–10:00, APPROVED (upcoming).
+###     Each has post.owner = Amina with id, firstName, lastName, avatarUrl, and NO email.
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{kenanToken}}
+
+### 55. ✅ Lejla's appointments (send 30 first) → 200, TWO, soonest first:
+###     "Programming 1 exam prep (C++)" 7 days ago 10:00–11:00, APPROVED (past),
+###     "Python from zero" the day after tomorrow 18:00–19:00, PENDING, studentNote "I have never programmed before."
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{loginLejla.response.body.token}}
+
+### 56. ✅ Amina's appointments (send 1 first) → 200, ONE: "Accounting basics in 30 minutes" in 4 days 12:00–12:30,
+###     DECLINED, "ownerMessage": "I'm away that day, please pick another time.", pricePerSession 10, post.owner = Lejla
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{aminaToken}}
+
+### 57. Not logged in → 401
+GET {{baseUrl}}/appointments/mine
+
+### 58. INS-07 → INS-09 together: run the seed, send 0, 30 and 36, then 48 (Kenan declines with a reason),
+###     then this → Lejla's "Python from zero" is now DECLINED with
+###     "ownerMessage": "I'm sick that week, please book again later."
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{loginLejla.response.body.token}}
