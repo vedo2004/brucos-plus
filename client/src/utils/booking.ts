@@ -243,11 +243,20 @@ export function getAppointmentStatus(
 }
 
 // INS-09: true = the appointment goes under History, false = My appointments (upcoming).
-// Split by time only (decided 22 Dec): its end time has passed, whatever the status.
-// One addition: an expired request goes to History as soon as its start passes, since it can no
-// longer happen (otherwise it would sit in My appointments as "Expired" until its end time).
+// Split by time: its end time has passed, whatever the status. Two exceptions go there right away,
+// since the lesson can no longer happen: an expired request, and INS-12: a cancelled one.
 export function isPastAppointment(appointment: Pick<Appointment, 'status' | 'startTime' | 'endTime'>): boolean {
+  if (appointment.status === 'CANCELLED') {
+    return true
+  }
   return new Date(appointment.endTime).getTime() <= Date.now() || getAppointmentStatus(appointment) === 'expired'
+}
+
+// INS-12: true = the student can still cancel it: PENDING or APPROVED, and not started yet.
+// Only decides whether the button shows; the server checks the same rule again.
+export function canCancel(appointment: Pick<Appointment, 'status' | 'startTime'>): boolean {
+  const isActive = appointment.status === 'PENDING' || appointment.status === 'APPROVED'
+  return isActive && new Date(appointment.startTime).getTime() > Date.now()
 }
 
 // ───────────── Google Calendar (INS-14) ─────────────
