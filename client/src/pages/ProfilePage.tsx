@@ -41,6 +41,7 @@ export default function ProfilePage() {
   const [error, setError] = useState<string | null>(null)
 
   // INS-11: undefined = not loaded yet, null = nobody has rated you
+
   const [myRating, setMyRating] = useState<InstructorRating | null | undefined>(undefined)
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState<ProfileForm | null>(null)
