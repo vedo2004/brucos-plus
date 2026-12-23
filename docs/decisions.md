@@ -783,6 +783,18 @@ decision written here won't be "forgotten" in a teammate's session.
   says. No description or place.
 - 2026-12-23 — INS-14 **times in UTC**: sent with a `Z`, so it is the same moment in any time
   zone, and Google shows it in the calendar's own zone.
+- 2026-12-23 — INS-12 **asking first**: the question is inside the card, not a browser pop-up,
+  whose "Cancel" button would mean "don't cancel".
+- 2026-12-23 — INS-12 **reason**: optional, max 500, like the decline reason, in its own column
+  `cancelReason`.
+- 2026-12-23 — INS-12 **telling the instructor**: "Cancelled by students" in Requests received,
+  until the start time. In the app only, no email.
+- 2026-12-23 — INS-12 **History**: a cancelled card moves there at once, an exception to the
+  INS-09 rule (by time only). Declined cards still move by time.
+- 2026-12-23 — INS-12 **final**: cancelling can't be undone, but the same time can be booked
+  again if it's free.
+- 2026-12-23 — INS-12 **Google Calendar**: the app can't delete a saved event, so the question on
+  an approved lesson reminds the student.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

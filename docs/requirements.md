@@ -119,7 +119,7 @@ UniCredit student card, student healthcare.
 | INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
 | INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
 | INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. You also see your own average in your profile details (`/profile`). | Must |
-| INS-12 | Student can cancel pending/approved appointment before it starts. | Should |
+| INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in "Requests received", marked Cancelled, with the reason, until its start time. | Should |
 | INS-13 | Navbar count of pending requests (loaded with page, no live updates). | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays greyed out in calendar (server fetches from Calendarific). | Should |
@@ -166,7 +166,7 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
 | LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), contactByEmail (default false, INS-01/05), ownerId, studyProgramId |
 | AvailabilitySlot | postId, weekday (1 = Monday … 7 = Sunday), startMinute, endMinute (minutes after midnight, multiples of 15: 1095 = 18:15); deleted with its post (INS-01, 06) |
-| Appointment | postId, studentId, startTime, endTime (= start + sessions × sessionLength, INS-06), status, studentNote?, ownerMessage? (decline reason) |
+| Appointment | postId, studentId, startTime, endTime (= start + sessions × sessionLength, INS-06), status, studentNote?, ownerMessage? (decline reason), cancelReason? (the student's reason, INS-12) |
 | Rating | studentId, instructorId, score 1–5; unique (studentId, instructorId) |
 | EmailToken | token (unique), type (VERIFY/RESET), expiresAt, userId — deleted once used |
 
@@ -221,10 +221,10 @@ intro page (AUTH-07).
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days, 403 own post, 409 paused |
 | POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). The client splits it: end time passed or request expired → History, the rest → My appointments |
-| GET | /appointments/received | Login | INS-07: PENDING requests on your posts that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
+| GET | /appointments/received | Login | INS-07: PENDING requests on your posts, and INS-12: CANCELLED ones, that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 → `APPROVED`; 403 not your post, 404 no request, 409 already answered / cancelled / start time passed |
 | PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |
-| PATCH | /appointments/:id/cancel | Requester | INS-12 |
+| PATCH | /appointments/:id/cancel | Requester | INS-12 → `CANCELLED`, from `PENDING` or `APPROVED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `cancelReason`; 400 reason too long, 403 not your booking, 404 no appointment, 409 already declined / cancelled / started |
 | PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }` (whole number 1–5), returns the rating; 400 bad id or score, 403 without a completed lesson, 404 no such user |
 | GET | /instructors/me/rating | Login | INS-11: your own rating as instructor → `{ "rating": { average, count } }`, or `{ "rating": null }` with no ratings |
 | GET | /admin/users?search= | Admin | ADM-06 |

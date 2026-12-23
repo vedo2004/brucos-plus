@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { api, ApiError } from '../../api'
 import type { ReceivedRequest } from '../../types'
 import Avatar from '../../components/Avatar'
+import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
@@ -13,6 +14,7 @@ const MAX_REASON_LENGTH = 500
 
 // INS-07: the Requests received tab. Pending requests on your posts (GET /api/appointments/received),
 // soonest first, each with Approve and Decline. Decline opens a box for an optional reason.
+// INS-12: below them, the lessons students cancelled, with their reason. Nothing to answer there.
 export default function RequestsReceivedList() {
   const [requests, setRequests] = useState<ReceivedRequest[]>([])
   const [loading, setLoading] = useState(true)
@@ -63,14 +65,18 @@ export default function RequestsReceivedList() {
 
   if (loading) return <Loading />
 
+  // INS-12: the server sends both kinds in one list, so split it
+  const waiting = requests.filter((request) => request.status === 'PENDING')
+  const cancelled = requests.filter((request) => request.status === 'CANCELLED')
+
   return (
     <>
       <ErrorMessage message={error} />
 
-      {requests.length === 0 && !error && <EmptyState text="No requests are waiting for your answer." />}
+      {waiting.length === 0 && !error && <EmptyState text="No requests are waiting for your answer." />}
 
       <div className="row g-3">
-        {requests.map((request) => {
+        {waiting.map((request) => {
           const isBusy = busyId === request.id
           return (
             <div className="col-12 col-lg-6" key={request.id}>
@@ -170,6 +176,44 @@ export default function RequestsReceivedList() {
           )
         })}
       </div>
+
+      {/* INS-12: cancelled by the student. Each one stays here until its start time */}
+      {cancelled.length > 0 && (
+        <>
+          <h2 className="h5 mt-4 mb-3">Cancelled by students</h2>
+          <div className="row g-3">
+            {cancelled.map((request) => (
+              <div className="col-12 col-lg-6" key={request.id}>
+                <div className="card h-100">
+                  <div className="card-body">
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
+                      <div className="d-flex align-items-center gap-2">
+                        <Avatar user={request.student} size={32} />
+                        <span className="fw-bold">
+                          {request.student.firstName} {request.student.lastName}
+                        </span>
+                      </div>
+                      <AppointmentStatusBadge appointment={request} />
+                    </div>
+                    <p className="mb-1">
+                      <Link to={`/instructions/${request.post.id}`}>{request.post.title}</Link>
+                    </p>
+                    <p className="small mb-0">
+                      <span className="text-body-secondary">When:</span>{' '}
+                      {formatAppointmentTime(request.startTime, request.endTime)}
+                    </p>
+                    {request.cancelReason && (
+                      <blockquote className="small border-start border-3 ps-3 mt-3 mb-0">
+                        {request.cancelReason}
+                      </blockquote>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </>
   )
 }

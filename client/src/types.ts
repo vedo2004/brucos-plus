@@ -206,7 +206,7 @@ export type BookingInput = {
 export type AppointmentStatus = 'PENDING' | 'APPROVED' | 'DECLINED' | 'CANCELLED'
 
 // INS-06, INS-07: one row of the Appointment table, as POST /api/appointments and
-// PATCH /api/appointments/:id/approve and /decline send it back
+// PATCH /api/appointments/:id/approve, /decline and /cancel send it back
 export type Appointment = {
   id: number
   postId: number
@@ -216,6 +216,7 @@ export type Appointment = {
   status: AppointmentStatus
   studentNote: string | null
   ownerMessage: string | null // INS-07: decline reason
+  cancelReason: string | null // INS-12: why the student cancelled
   createdAt: string
 }
 

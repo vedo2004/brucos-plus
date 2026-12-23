@@ -180,6 +180,7 @@ model Appointment {
   status       AppointmentStatus @default(PENDING)
   studentNote  String?
   ownerMessage String? // INS-07: decline reason
+  cancelReason String? // INS-12: why the student cancelled
   createdAt    DateTime          @default(now())
 }
 
