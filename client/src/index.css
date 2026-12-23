@@ -19,6 +19,7 @@
   --brucos-glow-sky: rgba(59, 130, 246, 0.22);
   --brucos-glow-gold: rgba(245, 158, 11, 0.3);
   --brucos-skyline: rgba(30, 58, 138, 0.12);
+  --brucos-star-empty: #cbd5e1;
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -51,6 +52,7 @@
   --brucos-glow-sky: rgba(99, 102, 241, 0.22);
   --brucos-glow-gold: rgba(251, 191, 36, 0.16);
   --brucos-skyline: rgba(59, 130, 246, 0.2);
+  --brucos-star-empty: #475569;
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -767,4 +769,20 @@ h1, h2, h3, h4, h5, h6,
 }
 .star-button:focus-visible {
   outline: 2px solid var(--brucos-primary);
+}
+/* INS-11: an instructor's average as stars: grey stars with a gold copy on top, cut to the average */
+.star-rating {
+  position: relative;
+  display: inline-block;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--brucos-star-empty);
+}
+.star-rating-fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  overflow: hidden;
+  color: var(--brucos-accent);
 }
