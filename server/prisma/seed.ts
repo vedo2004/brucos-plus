@@ -849,6 +849,8 @@ const demoAppointments: SeedAppointment[] = [
   // Completed lessons (APPROVED + over) → Lejla and Kenan may rate Amina
   { post: 'amina-prog1', student: 'lejla', daysFromToday: -7, startHour: 10, startMinute: 0, status: 'APPROVED' },
   { post: 'amina-discrete', student: 'kenan', daysFromToday: -3, startHour: 16, startMinute: 0, status: 'APPROVED' },
+  // Completed, not rated yet → Amina sees "Rate instructor" for Kenan (INS-10)
+  { post: 'kenan-python', student: 'amina', daysFromToday: -5, startHour: 18, startMinute: 0, status: 'APPROVED' },
   // Upcoming approved → Add to Google Calendar and Cancel (INS-12, INS-14)
   { post: 'amina-prog1', student: 'kenan', daysFromToday: 1, startHour: 9, startMinute: 0, status: 'APPROVED' },
   // Pending → shows in Kenan's Requests received and the navbar count (INS-07, INS-13)

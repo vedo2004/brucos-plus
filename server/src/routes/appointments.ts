@@ -154,6 +154,7 @@ router.post('/', requireAuth, async (req, res) => {
 // INS-09: the My appointments and History tabs. Every appointment I booked, whatever its status,
 // soonest first. Each comes with its post (title, session length, price) and the instructor's
 // public info (no email). The client splits the list: upcoming → My appointments, past → History.
+// INS-10: each also has myRating, my score (1–5) for that instructor, or null.
 router.get('/mine', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -177,7 +178,20 @@ router.get('/mine', requireAuth, async (req, res) => {
     },
   })
 
-  res.json(appointments)
+  // INS-10: my ratings, one per instructor, so each card can show the score or the Rate button
+  const ratings = await prisma.rating.findMany({
+    where: { studentId: req.user.id },
+    select: { instructorId: true, score: true },
+  })
+  const scoreByInstructor = new Map(ratings.map((rating) => [rating.instructorId, rating.score]))
+
+  // Add myRating to every appointment: my score for its instructor, or null if I haven't rated them
+  res.json(
+    appointments.map((appointment) => ({
+      ...appointment,
+      myRating: scoreByInstructor.get(appointment.post.owner.id) ?? null,
+    })),
+  )
 })
 
 // INS-07: the Requests received tab. Requests on MY posts that still wait for my answer:

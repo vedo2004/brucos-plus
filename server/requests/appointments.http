@@ -343,8 +343,10 @@ Authorization: Bearer {{kenanToken}}
 GET {{baseUrl}}/appointments/mine
 Authorization: Bearer {{loginLejla.response.body.token}}
 
-### 56. ✅ Amina's appointments (send 1 first) → 200, ONE: "Accounting basics in 30 minutes" in 4 days 12:00–12:30,
-###     DECLINED, "ownerMessage": "I'm away that day, please pick another time.", pricePerSession 10, post.owner = Lejla
+### 56. ✅ Amina's appointments (send 1 first) → 200, TWO, soonest first:
+###     "Python from zero" 5 days ago 18:00–19:00, APPROVED (past), post.owner = Kenan, "myRating": null
+###     "Accounting basics in 30 minutes" in 4 days 12:00–12:30, DECLINED,
+###     "ownerMessage": "I'm away that day, please pick another time.", pricePerSession 10, post.owner = Lejla
 GET {{baseUrl}}/appointments/mine
 Authorization: Bearer {{aminaToken}}
 
@@ -356,3 +358,95 @@ GET {{baseUrl}}/appointments/mine
 ###     "ownerMessage": "I'm sick that week, please book again later."
 GET {{baseUrl}}/appointments/mine
 Authorization: Bearer {{loginLejla.response.body.token}}
+
+### ───────────── PUT /instructors/:id/rating (INS-10) ─────────────
+### Run `npx prisma db seed` first, then send 0, 1 and 30 again (a new seed gives new ids).
+@kenanId = {{loginKenan.response.body.user.id}}
+
+### 59. ✅ Amina rates Kenan 5 (send 0 and 1 first) → 200, "score": 5
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 60. ✅ Amina changes it to 3 (send 59 first) → 200, the SAME rating "id" as 59, "score": 3
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 3 }
+
+### 61. ✅ Amina's appointments (send 60 first) → "myRating": 3 on "Python from zero", null on the accounting one
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{aminaToken}}
+
+### 62. Score 0 → 400 "Score must be a whole number from 1 to 5"
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 0 }
+
+### 63. Score 6 → 400
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 6 }
+
+### 64. Score 4.5 → 400
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 4.5 }
+
+### 65. Score as text "5" → 400
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": "5" }
+
+### 66. No score at all → 400
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{aminaToken}}
+
+### 67. Lejla rates Kenan, her request is only PENDING (send 30 first) → 403
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 68. Approved but not over yet: send 36 and 40, then this → 403
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 69. Kenan rates himself → 403
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 70. An instructor that doesn't exist → 404 "Instructor not found"
+PUT {{baseUrl}}/instructors/99999/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 71. Bad id → 400 "Invalid id"
+PUT {{baseUrl}}/instructors/abc/rating
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "score": 5 }
+
+### 72. Not logged in → 401
+PUT {{baseUrl}}/instructors/{{kenanId}}/rating

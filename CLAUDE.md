@@ -99,7 +99,7 @@ client/                      React app, dev server http://localhost:5173
                              AvailabilitySlot, WEEKDAYS, WEEKDAYS_SHORT, MAX_SLOTS, PostInput
                              + INS-06: MAX_SESSIONS, StartTime, DaySlot, DaySlots, BookingInput,
                              AppointmentStatus, Appointment + INS-07: ReceivedRequest
-                             + INS-09: MyAppointment (add new ones here)
+                             + INS-09: MyAppointment + INS-10: Rating (add new ones here)
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
                              getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed),
                              DAY_MS, daysLeft(deadline) (UI-01: calendar days, both dates at
@@ -127,6 +127,7 @@ client/                      React app, dev server http://localhost:5173
                              DeadlineBadge (SCH-06: Active / Closes soon / Closed after a deadline),
                              AppointmentStatusBadge (INS-09: Waiting for answer / Approved /
                              Declined / Cancelled / Completed / Expired),
+                             StarPicker (INS-10: five clickable stars to choose a score),
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
                              and faculty; used by the post form and the All posts filter),
@@ -220,7 +221,8 @@ client/                      React app, dev server http://localhost:5173
                              (INS-07: pending requests on your posts, Approve / Decline with an
                              optional reason; on 409 shows the message and reloads),
                              MyAppointmentsList (INS-09: My appointments and History, one
-                             component with view="upcoming" | "history")
+                             component with view="upcoming" | "history"; INS-10: rate the
+                             instructor on completed lessons)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -249,7 +251,7 @@ server/                      Express API, http://localhost:3000
                              6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
                              SEED_DEMO_PASSWORD), 6 posts (1 paused; each with weekly slots,
-                             2 open to other times by email), 5 appointments, 2 ratings
+                             2 open to other times by email), 6 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
                              availability 48–63, ownerEmail 64–70)
@@ -334,7 +336,9 @@ server/                      Express API, http://localhost:3000
                              PATCH /:id/approve and /:id/decline (optional reason, max 500);
                              both use findPendingForOwner + updateMany only while PENDING
                              + INS-09: GET /mine (everything you booked, soonest first, with
-                             the post and its owner's public info)
+                             the post and its owner's public info; INS-10: and myRating)
+  src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
+                             403 without a completed lesson with them)
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -630,7 +634,7 @@ _Keep this short. Update it when merging._
   (optional `reason` → `ownerMessage`, max 500). Both use `findPendingForOwner` (404 / 403 / 409
   answered or expired) and a conditional `updateMany` (only while PENDING, else 409). Client:
   `/appointments` = `AppointmentsPage` (tabs My appointments | Requests received | History,
-  `?tab=`; the other two are placeholders until INS-09), `RequestsReceivedList` (cards, Approve,
+  `?tab=`), `RequestsReceivedList` (cards, Approve,
   Decline with a reason box, reloads on 409), navbar "Appointments" link, `ReceivedRequest` type,
   `formatAppointmentTime` + `sessionCount` in `utils/booking.ts`. REST Client tests 36–53.
 - INS-09 My appointments (branch `INS-09-my-appointments`): server `GET /api/appointments/mine`
@@ -639,7 +643,10 @@ _Keep this short. Update it when merging._
   `view="upcoming" | "history"`; History = end time passed or request expired, newest first; cards
   with instructor, time, sessions, total price, your note, decline reason), `AppointmentStatusBadge`
   (Waiting for answer / Approved / Declined / Cancelled / Completed / Expired), `MyAppointment`
-  type, `getAppointmentStatus` + `isPastAppointment` in `utils/booking.ts`. REST Client tests 54–58.
+- INS-10 Rate the instructor (branch `INS-10-rate-instructor`): server `PUT
+  /api/instructors/:id/rating` (`requireScore`, completed lesson needed, `upsert`), `myRating` in
+  `GET /appointments/mine`, one unrated completed lesson in the seed. Client: `StarPicker`, `Rating`
+  type, Rate instructor / Change rating on completed History cards. REST Client tests 59–72.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -658,7 +665,7 @@ _Keep this short. Update it when merging._
   `cd server && npm install` after pulling. `npm audit` still shows 3 high warnings, all inside the
   Prisma CLI and not reachable from the app (decisions.md, 17 Dec). Don't run `npm audit fix --force`.
 - NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
-  students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 5 appointments, 2 ratings). Husein's branch
+  students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 6 appointments, 2 ratings). Husein's branch
   `DORM-06-distance` (merged) adds every bachelor programme of IUS, SSST and IBU.
 - DORM-06, DORM-08: `distanceKm` on both dorm endpoints, calculated on the server with
   `haversineKm` (`utils/distance.ts`) from the user's faculty (user → study program →
@@ -714,8 +721,8 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-10–17 (Ahmed; INS-06 booking, INS-07 Requests received and INS-09 My
-appointments done; code still to come: ratings, cancel, pause, search, holidays), SCH-05 and SCH-07
+Also open: ADM-08, INS-11–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments and INS-10 ratings done; code still to come: rating stars, cancel, pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).

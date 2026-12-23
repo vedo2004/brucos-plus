@@ -1,13 +1,21 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api'
-import type { MyAppointment } from '../../types'
+import type { MyAppointment, Rating } from '../../types'
 import Avatar from '../../components/Avatar'
 import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
+import StarPicker from '../../components/StarPicker'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
-import { formatAppointmentTime, formatSessions, isPastAppointment, sessionCount, totalPrice } from '../../utils/booking'
+import {
+  formatAppointmentTime,
+  formatSessions,
+  getAppointmentStatus,
+  isPastAppointment,
+  sessionCount,
+  totalPrice,
+} from '../../utils/booking'
 import { formatPrice } from '../../utils/posts'
 
 type Props = {
@@ -17,6 +25,7 @@ type Props = {
 // INS-09: the My appointments and History tabs. Loads everything I booked (GET /api/appointments/mine)
 // and shows only one side of it: upcoming soonest first, or past newest first. Each card has the
 // status badge, and a declined one shows the instructor's reason (INS-07).
+// INS-10: a completed lesson also lets you rate the instructor, or change your rating.
 export default function MyAppointmentsList({ view }: Props) {
   const [appointments, setAppointments] = useState<MyAppointment[]>([])
   const [loading, setLoading] = useState(true)
@@ -30,6 +39,36 @@ export default function MyAppointmentsList({ view }: Props) {
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
   }, [])
+
+  // INS-10: the rating box. Only one card's box is open at a time
+  const [ratingId, setRatingId] = useState<number | null>(null) // the appointment whose box is open
+  const [score, setScore] = useState(0) // the stars picked in that box, 0 = none yet
+  const [saving, setSaving] = useState(false)
+  const [ratingError, setRatingError] = useState<string | null>(null)
+
+  // Opens the box on one card, starting from my current score if I have one
+  function openRating(appointment: MyAppointment) {
+    setRatingError(null)
+    setScore(appointment.myRating ?? 0)
+    setRatingId(appointment.id)
+  }
+
+  // Saves the score, then updates EVERY card with this instructor: the rating is theirs, not the lesson's
+  async function saveRating(instructorId: number) {
+    setRatingError(null)
+    setSaving(true)
+    try {
+      const rating = await api.put<Rating>(`/instructors/${instructorId}/rating`, { score })
+      setAppointments((previous) =>
+        previous.map((a) => (a.post.owner.id === instructorId ? { ...a, myRating: rating.score } : a)),
+      )
+      setRatingId(null)
+    } catch (err) {
+      setRatingError(err instanceof Error ? err.message : 'Saving the rating failed')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (loading) return <Loading />
 
@@ -101,6 +140,65 @@ export default function MyAppointmentsList({ view }: Props) {
                     <div className="alert alert-danger small py-2 mb-0">
                       <span className="fw-semibold">Reason from {appointment.post.owner.firstName}:</span>{' '}
                       {appointment.ownerMessage}
+                    </div>
+                  )}
+
+                  {/* INS-10: rate the instructor, only on a completed lesson */}
+                  {getAppointmentStatus(appointment) === 'completed' && (
+                    <div className="border-top pt-3">
+                      {ratingId === appointment.id ? (
+                        // The rating box: stars, then Save rating or Back
+                        <>
+                          <p className="small fw-semibold mb-1">Your rating for {appointment.post.owner.firstName}</p>
+                          <StarPicker value={score} onChange={setScore} disabled={saving} />
+                          <ErrorMessage message={ratingError} />
+                          <div className="d-flex flex-wrap gap-2 mt-2">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-sm"
+                              onClick={() => saveRating(appointment.post.owner.id)}
+                              disabled={saving || score === 0}
+                            >
+                              {saving ? 'Saving…' : 'Save rating'}
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline-secondary btn-sm"
+                              onClick={() => setRatingId(null)}
+                              disabled={saving}
+                            >
+                              Back
+                            </button>
+                          </div>
+                        </>
+                      ) : appointment.myRating === null ? (
+                        <button
+                          type="button"
+                          className="btn btn-accent btn-sm"
+                          onClick={() => openRating(appointment)}
+                          disabled={saving}
+                        >
+                          Rate instructor
+                        </button>
+                      ) : (
+                        <div className="d-flex flex-wrap align-items-center gap-3">
+                          <span className="small">
+                            Your rating:{' '}
+                            <span className="text-accent" role="img" aria-label={`${appointment.myRating} out of 5 stars`}>
+                              {'★'.repeat(appointment.myRating)}
+                              {'☆'.repeat(5 - appointment.myRating)}
+                            </span>
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-link btn-sm p-0"
+                            onClick={() => openRating(appointment)}
+                            disabled={saving}
+                          >
+                            Change rating
+                          </button>
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
