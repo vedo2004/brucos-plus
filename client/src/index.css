@@ -770,6 +770,7 @@ h1, h2, h3, h4, h5, h6,
 .star-button:focus-visible {
   outline: 2px solid var(--brucos-primary);
 }
+
 /* INS-11: an instructor's average as stars: grey stars with a gold copy on top, cut to the average */
 .star-rating {
   position: relative;
