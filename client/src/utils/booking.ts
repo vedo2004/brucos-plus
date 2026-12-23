@@ -249,3 +249,22 @@ export function getAppointmentStatus(
 export function isPastAppointment(appointment: Pick<Appointment, 'status' | 'startTime' | 'endTime'>): boolean {
   return new Date(appointment.endTime).getTime() <= Date.now() || getAppointmentStatus(appointment) === 'expired'
 }
+
+// ───────────── Google Calendar (INS-14) ─────────────
+
+// "2026-12-24T08:00:00.000Z" → "20261224T080000Z", the way Google wants a moment written.
+// The Z at the end means UTC, so Google shows the right time in every time zone.
+function toGoogleTime(isoTime: string): string {
+  return new Date(isoTime).toISOString().slice(0, 19).replace(/[-:]/g, '') + 'Z'
+}
+
+// INS-14: a link that opens Google Calendar's "new event" page with the title, start and end filled in.
+// URLSearchParams writes special characters safely: the "+" in "C++" would otherwise become a space.
+export function googleCalendarUrl(title: string, startTime: string, endTime: string): string {
+  const params = new URLSearchParams({
+    action: 'TEMPLATE',
+    text: title,
+    dates: `${toGoogleTime(startTime)}/${toGoogleTime(endTime)}`,
+  })
+  return `https://calendar.google.com/calendar/render?${params}`
+}
