@@ -16,6 +16,9 @@ const MAX_NOTE_LENGTH = 500
 // INS-07: longest reason an owner can give when declining
 const MAX_REASON_LENGTH = 500
 
+// INS-12: longest reason a student can give while cancelling
+const MAX_CANCEL_REASON_LENGTH = 500
+
 // INS-06: reads startTime from the body: the exact moment the slots route sent, e.g.
 // "2026-12-24T17:00:00.000Z". Returns it as a Date. Throws 400 if it isn't a valid moment.
 function readStartTime(value: unknown): Date {
@@ -194,9 +197,9 @@ router.get('/mine', requireAuth, async (req, res) => {
   )
 })
 
-// INS-07: the Requests received tab. Requests on MY posts that still wait for my answer:
-// PENDING and not started yet (one whose start time has passed can no longer be answered),
-// soonest first. Each comes with its post (title, session length) and the student's public info.
+// INS-07: the Requests received tab. Requests on MY posts that still wait for my answer (PENDING),
+// and INS-12: the ones a student cancelled (CANCELLED), so the instructor finds out. Only ones that
+// haven't started yet, soonest first, each with its post (title, session length) and the student.
 router.get('/received', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -205,7 +208,7 @@ router.get('/received', requireAuth, async (req, res) => {
   const requests = await prisma.appointment.findMany({
     where: {
       post: { ownerId: req.user.id },
-      status: 'PENDING',
+      status: { in: ['PENDING', 'CANCELLED'] },
       startTime: { gt: new Date() },
     },
     orderBy: { startTime: 'asc' },
@@ -281,6 +284,56 @@ router.patch('/:id/decline', requireAuth, async (req, res) => {
   }
 
   // 4. Send back the request as it is now
+  const appointment = await prisma.appointment.findUnique({ where: { id } })
+  res.json(appointment)
+})
+
+// INS-12: the student cancels a booking before it starts: PENDING or APPROVED → CANCELLED.
+// Body (optional): { "reason": "..." }, saved in cancelReason; the instructor sees it in Requests received.
+// Its time is free again right away, because only PENDING and APPROVED appointments block a time.
+// 400 bad id / reason too long, 403 not your booking, 404 no appointment,
+// 409 already declined / cancelled / started.
+router.patch('/:id/cancel', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. Read the optional reason: missing, empty or only spaces → null
+  const reason = optionalString(req.body?.reason)
+  if (reason && reason.length > MAX_CANCEL_REASON_LENGTH) {
+    throw new HttpError(400, `The reason can be at most ${MAX_CANCEL_REASON_LENGTH} characters`)
+  }
+
+  // 2. The checks, in order: it exists, I booked it, it's still active, it hasn't started
+  const existing = await prisma.appointment.findUnique({
+    where: { id },
+    select: { studentId: true, status: true, startTime: true },
+  })
+  if (!existing) {
+    throw new HttpError(404, 'Appointment not found')
+  }
+  if (existing.studentId !== req.user.id) {
+    throw new HttpError(403, 'Only the student who booked can cancel this appointment')
+  }
+  if (existing.status !== 'PENDING' && existing.status !== 'APPROVED') {
+    throw new HttpError(409, 'This appointment was already declined or cancelled')
+  }
+  if (existing.startTime <= new Date()) {
+    throw new HttpError(409, "This appointment has already started, so it can't be cancelled")
+  }
+
+  // 3. Change it ONLY if it is still active right now (same race guard as approve and decline).
+  //    If the instructor declined in the moment since step 2, count is 0 and nothing is overwritten.
+  const { count } = await prisma.appointment.updateMany({
+    where: { id, status: { in: ['PENDING', 'APPROVED'] } },
+    data: { status: 'CANCELLED', cancelReason: reason },
+  })
+  if (count === 0) {
+    throw new HttpError(409, 'This appointment was already declined or cancelled')
+  }
+
+  // 4. Send back the appointment as it is now
   const appointment = await prisma.appointment.findUnique({ where: { id } })
   res.json(appointment)
 })
