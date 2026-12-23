@@ -762,6 +762,12 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-22 — INS-09 **price**: the price isn't stored on the appointment, so the card's total
   (sessions × price) uses the post's current price. If the instructor changes it later, old cards
   change too. Accepted for this project; storing the price would need a new column.
+- 2026-12-23 — INS-10 **saving a rating**: pick the stars, then press **Save rating**, so a
+  misclick saves nothing. `PUT` with `upsert`: the first save creates the row, later ones change it.
+- 2026-12-23 — INS-10 **myRating in `/appointments/mine`**: sent with the appointments instead of
+  a separate endpoint, so History knows right away whether to show Rate or Change.
+- 2026-12-23 — INS-10 **deleted posts**: deleting a post also deletes its appointments. The rating
+  stays, but the student can change it only with another completed lesson. Accepted for this project.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
