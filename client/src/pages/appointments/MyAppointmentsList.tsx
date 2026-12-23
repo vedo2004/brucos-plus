@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { api } from '../../api'
-import type { MyAppointment, Rating } from '../../types'
+import { api, ApiError } from '../../api'
+import type { Appointment, MyAppointment, Rating } from '../../types'
 import Avatar from '../../components/Avatar'
 import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
 import StarPicker from '../../components/StarPicker'
@@ -9,6 +9,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 import {
+  canCancel,
   formatAppointmentTime,
   formatSessions,
   getAppointmentStatus,
@@ -19,6 +20,9 @@ import {
 } from '../../utils/booking'
 import { formatPrice } from '../../utils/posts'
 
+// INS-12: the longest cancel reason. Must match MAX_CANCEL_REASON_LENGTH on the server.
+const MAX_CANCEL_REASON_LENGTH = 500
+
 type Props = {
   view: 'upcoming' | 'history' // which tab: My appointments (upcoming) or History (past)
 }
@@ -28,19 +32,22 @@ type Props = {
 // status badge, and a declined one shows the instructor's reason (INS-07).
 // INS-10: a completed lesson also lets you rate the instructor, or change your rating.
 // INS-14: an approved lesson has a link that adds it to Google Calendar.
+// INS-12: a pending or approved one that hasn't started yet can be cancelled, with an optional reason.
 export default function MyAppointmentsList({ view }: Props) {
   const [appointments, setAppointments] = useState<MyAppointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Loads the list once when the tab opens
+  const [reloadKey, setReloadKey] = useState(0) // INS-12: +1 loads the list again (after a 409)
+
+  // Loads the list when the tab opens, and again every time reloadKey changes
   useEffect(() => {
     api
       .get<MyAppointment[]>('/appointments/mine')
       .then((data) => setAppointments(data))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [])
+  }, [reloadKey])
 
   // INS-10: the rating box. Only one card's box is open at a time
   const [ratingId, setRatingId] = useState<number | null>(null) // the appointment whose box is open
@@ -69,6 +76,44 @@ export default function MyAppointmentsList({ view }: Props) {
       setRatingError(err instanceof Error ? err.message : 'Saving the rating failed')
     } finally {
       setSaving(false)
+    }
+  }
+
+  // INS-12: cancelling. Only one card's question is open at a time
+  const [confirmId, setConfirmId] = useState<number | null>(null) // the appointment whose question is open
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelling, setCancelling] = useState(false)
+
+  // Opens the question on one card (and closes any other), with an empty reason box
+  function openCancel(appointmentId: number) {
+    setError(null)
+    setCancelReason('')
+    setConfirmId(appointmentId)
+  }
+
+  // Cancels it, then changes only that card: it turns Cancelled and so moves to History
+  async function cancelAppointment(appointmentId: number) {
+    setError(null)
+    setCancelling(true)
+    try {
+      const updated = await api.patch<Appointment>(`/appointments/${appointmentId}/cancel`, { reason: cancelReason })
+      setAppointments((previous) =>
+        previous.map((a) =>
+          a.id === appointmentId ? { ...a, status: updated.status, cancelReason: updated.cancelReason } : a,
+        ),
+      )
+      setConfirmId(null)
+    } catch (err) {
+      // The server's message shows above the list
+      setError(err instanceof Error ? err.message : 'Cancelling failed')
+      // 409 = it changed since the list was loaded (declined, or it just started), so the cards
+      // are out of date: close the question and load the list again
+      if (err instanceof ApiError && err.status === 409) {
+        setConfirmId(null)
+        setReloadKey((key) => key + 1)
+      }
+    } finally {
+      setCancelling(false)
     }
   }
 
@@ -145,17 +190,82 @@ export default function MyAppointmentsList({ view }: Props) {
                     </div>
                   )}
 
-                  {/* INS-14: only on an approved lesson that isn't over yet. Opens Google Calendar in a new tab */}
-                  {getAppointmentStatus(appointment) === 'approved' && (
+                  {/* INS-12: my reason, only on a cancelled one that has it */}
+                  {appointment.status === 'CANCELLED' && appointment.cancelReason && (
+                    <p className="small mb-0">
+                      <span className="text-body-secondary">Your reason:</span> {appointment.cancelReason}
+                    </p>
+                  )}
+
+                  {confirmId === appointment.id ? (
+                    // INS-12: the question before cancelling. It takes the place of the buttons below
+                    <div className="border-top pt-3">
+                      <p className="small fw-semibold mb-1">
+                        {appointment.status === 'PENDING' ? 'Cancel this request?' : 'Cancel this lesson?'}
+                      </p>
+                      <p className="small text-body-secondary mb-2">
+                        Its time becomes free for other students.
+                        {appointment.status === 'APPROVED' &&
+                          ' If you added it to Google Calendar, delete it there too.'}
+                      </p>
+                      <label htmlFor={`cancel-reason-${appointment.id}`} className="form-label small fw-semibold">
+                        Reason for {appointment.post.owner.firstName} (optional)
+                      </label>
+                      <textarea
+                        id={`cancel-reason-${appointment.id}`}
+                        className="form-control"
+                        rows={3}
+                        maxLength={MAX_CANCEL_REASON_LENGTH}
+                        placeholder="e.g. I have an exam at that time."
+                        value={cancelReason}
+                        onChange={(event) => setCancelReason(event.target.value)}
+                      />
+                      <div className="text-end small text-body-secondary mt-1">
+                        {cancelReason.length}/{MAX_CANCEL_REASON_LENGTH}
+                      </div>
+                      <div className="d-flex flex-wrap gap-2 mt-2">
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-sm"
+                          onClick={() => cancelAppointment(appointment.id)}
+                          disabled={cancelling}
+                        >
+                          {cancelling ? 'Cancelling…' : 'Yes, cancel it'}
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-outline-secondary btn-sm"
+                          onClick={() => setConfirmId(null)}
+                          disabled={cancelling}
+                        >
+                          Keep it
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
                     <div className="d-flex flex-wrap gap-2">
-                      <a
-                        href={googleCalendarUrl(appointment.post.title, appointment.startTime, appointment.endTime)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="btn btn-outline-primary btn-sm"
-                      >
-                        Add to Google Calendar ↗
-                      </a>
+                      {/* INS-14: only on an approved lesson that isn't over yet. Opens Google Calendar in a new tab */}
+                      {getAppointmentStatus(appointment) === 'approved' && (
+                        <a
+                          href={googleCalendarUrl(appointment.post.title, appointment.startTime, appointment.endTime)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="btn btn-outline-primary btn-sm"
+                        >
+                          Add to Google Calendar ↗
+                        </a>
+                      )}
+                      {/* INS-12: only on a pending or approved one that hasn't started. Opens the question above */}
+                      {canCancel(appointment) && (
+                        <button
+                          type="button"
+                          className="btn btn-outline-danger btn-sm"
+                          onClick={() => openCancel(appointment.id)}
+                          disabled={cancelling}
+                        >
+                          {appointment.status === 'PENDING' ? 'Cancel request' : 'Cancel lesson'}
+                        </button>
+                      )}
                     </div>
                   )}
 
