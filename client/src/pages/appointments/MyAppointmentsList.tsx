@@ -12,6 +12,7 @@ import {
   formatAppointmentTime,
   formatSessions,
   getAppointmentStatus,
+  googleCalendarUrl,
   isPastAppointment,
   sessionCount,
   totalPrice,
@@ -26,6 +27,7 @@ type Props = {
 // and shows only one side of it: upcoming soonest first, or past newest first. Each card has the
 // status badge, and a declined one shows the instructor's reason (INS-07).
 // INS-10: a completed lesson also lets you rate the instructor, or change your rating.
+// INS-14: an approved lesson has a link that adds it to Google Calendar.
 export default function MyAppointmentsList({ view }: Props) {
   const [appointments, setAppointments] = useState<MyAppointment[]>([])
   const [loading, setLoading] = useState(true)
@@ -140,6 +142,20 @@ export default function MyAppointmentsList({ view }: Props) {
                     <div className="alert alert-danger small py-2 mb-0">
                       <span className="fw-semibold">Reason from {appointment.post.owner.firstName}:</span>{' '}
                       {appointment.ownerMessage}
+                    </div>
+                  )}
+
+                  {/* INS-14: only on an approved lesson that isn't over yet. Opens Google Calendar in a new tab */}
+                  {getAppointmentStatus(appointment) === 'approved' && (
+                    <div className="d-flex flex-wrap gap-2">
+                      <a
+                        href={googleCalendarUrl(appointment.post.title, appointment.startTime, appointment.endTime)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn btn-outline-primary btn-sm"
+                      >
+                        Add to Google Calendar ↗
+                      </a>
                     </div>
                   )}
 
