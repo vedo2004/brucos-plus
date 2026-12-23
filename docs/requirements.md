@@ -226,6 +226,7 @@ intro page (AUTH-07).
 | PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |
 | PATCH | /appointments/:id/cancel | Requester | INS-12 |
 | PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }` (whole number 1–5), returns the rating; 400 bad id or score, 403 without a completed lesson, 404 no such user |
+| GET | /instructors/me/rating | Login | INS-11: your own rating as instructor → `{ "rating": { average, count } }`, or `{ "rating": null }` with no ratings |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
 

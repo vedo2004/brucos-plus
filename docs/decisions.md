@@ -768,6 +768,14 @@ decision written here won't be "forgotten" in a teammate's session.
   a separate endpoint, so History knows right away whether to show Rate or Change.
 - 2026-12-23 — INS-10 **deleted posts**: deleting a post also deletes its appointments. The rating
   stays, but the student can change it only with another completed lesson. Accepted for this project.
+- 2026-12-23 — INS-11 **where the stars show**: only on All posts cards and the post detail page.
+  The home list and booking header keep the text "4.5 (2)"; stars don't fit the home row at 375px.
+- 2026-12-23 — INS-11 **no "Rating:" label**: the stars already say what the number is.
+- 2026-12-23 — INS-11 **empty star color**: new `--brucos-star-empty`, because `--brucos-muted`
+  made empty stars stand out more than gold ones in light mode.
+- 2026-12-23 — INS-11 **own rating in the profile** (extra): `/profile` shows your rating as
+  instructor, only to you. `GET /instructors/me/rating` takes the id from the login, not the URL,
+  and answers `{ "rating": null }` with no ratings.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

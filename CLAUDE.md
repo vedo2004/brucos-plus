@@ -128,6 +128,7 @@ client/                      React app, dev server http://localhost:5173
                              AppointmentStatusBadge (INS-09: Waiting for answer / Approved /
                              Declined / Cancelled / Completed / Expired),
                              StarPicker (INS-10: five clickable stars to choose a score),
+                             StarRating (INS-11: the average as stars, on post cards and detail),
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
                              and faculty; used by the post form and the All posts filter),
@@ -183,7 +184,8 @@ client/                      React app, dev server http://localhost:5173
                              ProfilePage (AUTH-08/09: tabs Profile | Change password,
                              open tab in the URL ?tab=password; Profile = details +
                              Edit profile form; names found in the /api/universities tree;
-                             AvatarUpload at the top of the Profile card)
+                             AvatarUpload at the top of the Profile card; INS-11: your rating
+                             as instructor in the details)
   src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
                              life guides / Scholarships as NavLinks, dropdown on phones that
                              picks the section the URL starts with, so sub-pages like
@@ -339,6 +341,7 @@ server/                      Express API, http://localhost:3000
                              the post and its owner's public info; INS-10: and myRating)
   src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
                              403 without a completed lesson with them)
+                             + INS-11: GET /api/instructors/me/rating (your own, or rating: null)
 uploads/ (in server/)        uploaded profile pictures, git-ignored except .gitkeep
 docs/                        requirements, how-it-works, decisions, setup, workflow
 ```
@@ -495,8 +498,9 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - Ratings (INS-10): the student rates the **instructor**, not the lesson — one rating per student
   per instructor (`@@unique([studentId, instructorId])`), needs at least one completed lesson;
   rating again replaces the score. No comment.
-- Average rating is per **instructor**, calculated not stored, shown as
-  `4.3 (12)` or "No ratings yet".
+- Average rating is per **instructor**, calculated not stored. Post cards and detail show 5 stars
+  filled to the average plus `4.3 (12)` (home list and booking header: text only); with none,
+  "No ratings yet".
 - Prices are whole KM (`Int`). Empty post price (`null`) shows "Free".
 - Guide categories (exact spelling, tab order): Transport, Banking, Telecom plans, Health, Other.
 - Guide places (LIFE-06): table `GuideLocation`, deleted with their guide (cascade). Only
@@ -643,10 +647,15 @@ _Keep this short. Update it when merging._
   `view="upcoming" | "history"`; History = end time passed or request expired, newest first; cards
   with instructor, time, sessions, total price, your note, decline reason), `AppointmentStatusBadge`
   (Waiting for answer / Approved / Declined / Cancelled / Completed / Expired), `MyAppointment`
+  type. REST Client tests 54–58.
 - INS-10 Rate the instructor (branch `INS-10-rate-instructor`): server `PUT
   /api/instructors/:id/rating` (`requireScore`, completed lesson needed, `upsert`), `myRating` in
   `GET /appointments/mine`, one unrated completed lesson in the seed. Client: `StarPicker`, `Rating`
   type, Rate instructor / Change rating on completed History cards. REST Client tests 59–72.
+- INS-11 Rating stars (branch `INS-11-rating-stars`): `StarRating` (grey stars with a gold copy cut
+  to the average) on All posts cards and the post detail page; `--brucos-star-empty` in `index.css`.
+  Server `GET /api/instructors/me/rating` for "Your rating as instructor" in ProfilePage. REST
+  Client tests 73–75.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -721,8 +730,8 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-11–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments and INS-10 ratings done; code still to come: rating stars, cancel, pause, search, holidays), SCH-05 and SCH-07
+Also open: ADM-08, INS-12–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments, INS-10 ratings and INS-11 rating stars done; code still to come: cancel, pause, search, holidays, navbar pending count, Google Calendar button), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).
