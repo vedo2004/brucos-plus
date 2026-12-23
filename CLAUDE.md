@@ -339,6 +339,7 @@ server/                      Express API, http://localhost:3000
                              PATCH /:id/approve and /:id/decline (optional reason, max 500);
                              both use findPendingForOwner + updateMany only while PENDING
                              + INS-09: GET /mine (everything you booked, soonest first, with
+                             the post and its owner's public info; INS-10: and myRating)
                              + INS-12: PATCH /:id/cancel (requester; PENDING or APPROVED, not
                              started; optional reason); /received also lists CANCELLED ones
   src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
