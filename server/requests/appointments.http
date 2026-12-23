@@ -461,3 +461,80 @@ Authorization: Bearer {{loginLejla.response.body.token}}
 
 ### 75. My own rating: not logged in → 401
 GET {{baseUrl}}/instructors/me/rating
+
+### ───────────── PATCH /appointments/:id/cancel (INS-12) ─────────────
+### Run `npx prisma db seed` first, then send 0, 1, 30, 36, 76 and 77 (a new seed gives new ids).
+### Don't send 36, 76 or 77 again in between: the ids below come from their last answers.
+@kenanPastId = {{kenanMine.response.body.$[0].id}}
+@kenanTomorrowId = {{kenanMine.response.body.$[1].id}}
+@aminaDeclinedId = {{aminaMine.response.body.$[1].id}}
+
+### 76. Kenan's appointments, for their ids (send 0 first) → 200, [0] = 3 days ago, [1] = tomorrow
+# @name kenanMine
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{kenanToken}}
+
+### 77. Amina's appointments, for their ids (send 1 first) → 200, [1] = the DECLINED accounting lesson
+# @name aminaMine
+GET {{baseUrl}}/appointments/mine
+Authorization: Bearer {{aminaToken}}
+
+### 78. Not logged in → 401
+PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
+
+### 79. Bad id → 400 "Invalid id"
+PATCH {{baseUrl}}/appointments/abc/cancel
+Authorization: Bearer {{kenanToken}}
+
+### 80. An appointment that doesn't exist → 404 "Appointment not found"
+PATCH {{baseUrl}}/appointments/99999/cancel
+Authorization: Bearer {{kenanToken}}
+
+### 81. Kenan cancels Lejla's request on his post → 403 (the owner declines, only the student cancels)
+PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
+Authorization: Bearer {{kenanToken}}
+
+### 82. Reason of 501 characters → 400 "The reason can be at most 500 characters"
+PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "reason": "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x" }
+
+### 83. Amina cancels her declined request → 409 "This appointment was already declined or cancelled"
+PATCH {{baseUrl}}/appointments/{{aminaDeclinedId}}/cancel
+Authorization: Bearer {{aminaToken}}
+
+### 84. Kenan cancels his lesson from 3 days ago → 409 "This appointment has already started, so it can't be cancelled"
+PATCH {{baseUrl}}/appointments/{{kenanPastId}}/cancel
+Authorization: Bearer {{kenanToken}}
+
+### 85. ✅ Lejla cancels her PENDING request with a reason → 200, "status": "CANCELLED", "cancelReason": "I have an exam at that time."
+PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
+Authorization: Bearer {{loginLejla.response.body.token}}
+Content-Type: application/json
+
+{ "reason": "  I have an exam at that time.  " }
+
+### 86. Lejla cancels it again (send 85 first) → 409 "This appointment was already declined or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
+Authorization: Bearer {{loginLejla.response.body.token}}
+
+### 87. Kenan approves the cancelled request (send 85 first) → 409 "This request was already answered or cancelled"
+PATCH {{baseUrl}}/appointments/{{requestId}}/approve
+Authorization: Bearer {{kenanToken}}
+
+### 88. Kenan's requests received (send 85 first) → 200, Lejla's request with "status": "CANCELLED" and the reason
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{kenanToken}}
+
+### 89. ✅ Kenan cancels his APPROVED lesson of tomorrow, no reason → 200, "status": "CANCELLED", "cancelReason": null
+PATCH {{baseUrl}}/appointments/{{kenanTomorrowId}}/cancel
+Authorization: Bearer {{kenanToken}}
+
+### 90. Amina's requests received (send 89 first) → 200, Kenan's lesson with "status": "CANCELLED"
+GET {{baseUrl}}/appointments/received
+Authorization: Bearer {{aminaToken}}
+
+### 91. The time is free again: send 89, then 2 and 4 → in 4, 08:30 and 09:30 are now "free"
+###     (before cancelling they were "taken" by this lesson). Clean up with 35.
