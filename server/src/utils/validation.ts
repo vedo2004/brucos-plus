@@ -219,3 +219,12 @@ export function optionalBoolean(value: unknown, field: string): boolean {
   }
   return value
 }
+
+// INS-10: a rating score. Only a real whole number from 1 to 5 is accepted (not "5" as text).
+export function requireScore(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) {
+    throw new HttpError(400, 'Score must be a whole number from 1 to 5')
+  }
+  return value
+}
+
