@@ -236,6 +236,16 @@ export type MyAppointment = Appointment & {
   post: Pick<LecturePost, 'id' | 'title' | 'sessionLength' | 'pricePerSession'> & {
     owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
   }
+  myRating: number | null // INS-10: my score for this instructor; null = not rated yet
+}
+
+// INS-10: one row of the Rating table, as PUT /api/instructors/:id/rating sends it back
+export type Rating = {
+  id: number
+  studentId: number
+  instructorId: number
+  score: number // 1–5
+  createdAt: string
 }
 
 // DORM-01, DORM-02: what GET /api/dormitories sends (one row of the Dormitory table)
