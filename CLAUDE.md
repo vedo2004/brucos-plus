@@ -221,10 +221,10 @@ client/                      React app, dev server http://localhost:5173
   src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs My appointments |
                              Requests received | History, ?tab=received), RequestsReceivedList
                              (INS-07: pending requests on your posts, Approve / Decline with an
-                             optional reason; on 409 shows the message and reloads),
+                             optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
                              MyAppointmentsList (INS-09: My appointments and History, one
                              component with view="upcoming" | "history"; INS-10: rate the
-                             instructor on completed lessons; INS-14: Google Calendar link on approved ones)
+                             instructor on completed lessons; INS-14: Google Calendar link on approved ones; INS-12: cancel)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -257,9 +257,10 @@ server/                      Express API, http://localhost:3000
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
                              availability 48–63, ownerEmail 64–70)
-  requests/appointments.http REST Client tests for INS-06 and INS-07 (send 0 and 1 first; slots
+  requests/appointments.http REST Client tests for INS-06 to INS-12 (send 0 and 1 first; slots
                              2–15, booking 16–34, clean-up 35, received 36–38, approve 39–45,
-                             decline 46–53; seed again before repeating 39–53)
+                             decline 46–53, mine 54–58, rating 59–75, cancel 76–91; seed again
+                             before repeating 39–53 or 85–89)
   src/index.ts               app setup: express.json(), /uploads (express.static, browser
                              cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
@@ -338,7 +339,8 @@ server/                      Express API, http://localhost:3000
                              PATCH /:id/approve and /:id/decline (optional reason, max 500);
                              both use findPendingForOwner + updateMany only while PENDING
                              + INS-09: GET /mine (everything you booked, soonest first, with
-                             the post and its owner's public info; INS-10: and myRating)
+                             + INS-12: PATCH /:id/cancel (requester; PENDING or APPROVED, not
+                             started; optional reason); /received also lists CANCELLED ones
   src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
                              403 without a completed lesson with them)
                              + INS-11: GET /api/instructors/me/rating (your own, or rating: null)
@@ -660,6 +662,10 @@ _Keep this short. Update it when merging._
   `utils/booking.ts` builds a link to Google's new event page (title, start, end in UTC); "Add to
   Google Calendar ↗" on approved, not yet ended cards in `MyAppointmentsList`. Client only: no
   server change, no package.
+- INS-12 Cancel an appointment (branch `INS-12-cancel-appointment`): migration `ins_cancel_reason`
+  (`Appointment.cancelReason`), server `PATCH /api/appointments/:id/cancel`. Client: `canCancel`,
+  Cancel button with an optional reason in `MyAppointmentsList`, cancelled cards go to History at
+  once, "Cancelled by students" in `RequestsReceivedList`. REST Client tests 76–91.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -734,8 +740,8 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-12, 13, 15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments, INS-10 ratings, INS-11 rating stars and INS-14 Google Calendar done; code still to come: cancel, pause, search, holidays, navbar pending count), SCH-05 and SCH-07
+Also open: ADM-08, INS-13, 15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel and INS-14 Google Calendar done; code still to come: pause, search, holidays, navbar pending count), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).
