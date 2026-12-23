@@ -53,8 +53,8 @@ laptops for the demo; it is **not** production software.
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
 - **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
   personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
-- **Planned, not installed yet:** Calendarific (INS-15, Should, server only); Google Calendar event
-  links (INS-14) need no package. No `react-calendar`: the booking page draws its own day strip /
+- **Planned, not installed yet:** Calendarific (INS-15, Should, server only). Google Calendar
+  links (INS-14, done) need no package. No `react-calendar`: the booking page draws its own day strip /
   calendar (INS-06). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
 
 ## Repository layout (what exists now)
@@ -224,7 +224,7 @@ client/                      React app, dev server http://localhost:5173
                              optional reason; on 409 shows the message and reloads),
                              MyAppointmentsList (INS-09: My appointments and History, one
                              component with view="upcoming" | "history"; INS-10: rate the
-                             instructor on completed lessons)
+                             instructor on completed lessons; INS-14: Google Calendar link on approved ones)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
                              show-password checkbox), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
@@ -656,6 +656,10 @@ _Keep this short. Update it when merging._
   to the average) on All posts cards and the post detail page; `--brucos-star-empty` in `index.css`.
   Server `GET /api/instructors/me/rating` for "Your rating as instructor" in ProfilePage. REST
   Client tests 73–75.
+- INS-14 Add to Google Calendar (branch `INS-14-google-calendar`): `googleCalendarUrl` in
+  `utils/booking.ts` builds a link to Google's new event page (title, start, end in UTC); "Add to
+  Google Calendar ↗" on approved, not yet ended cards in `MyAppointmentsList`. Client only: no
+  server change, no package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -730,8 +734,8 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-12–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments, INS-10 ratings and INS-11 rating stars done; code still to come: cancel, pause, search, holidays, navbar pending count, Google Calendar button), SCH-05 and SCH-07
+Also open: ADM-08, INS-12, 13, 15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments, INS-10 ratings, INS-11 rating stars and INS-14 Google Calendar done; code still to come: cancel, pause, search, holidays, navbar pending count), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).

@@ -776,6 +776,13 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-23 — INS-11 **own rating in the profile** (extra): `/profile` shows your rating as
   instructor, only to you. `GET /instructors/me/rating` takes the id from the login, not the URL,
   and answers `{ "rating": null }` with no ratings.
+- 2026-12-23 — INS-14 **who gets the button**: only the student, in My appointments. Instructors
+  have no list of approved lessons (Requests received shows only pending ones), and no requirement
+  asks for one.
+- 2026-12-23 — INS-14 **what is filled in**: only the title, start and end, as the requirement
+  says. No description or place.
+- 2026-12-23 — INS-14 **times in UTC**: sent with a `Z`, so it is the same moment in any time
+  zone, and Google shows it in the calendar's own zone.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
