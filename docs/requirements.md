@@ -118,7 +118,7 @@ UniCredit student card, student healthcare.
 | INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
 | INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
 | INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
-| INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. | Must |
+| INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. You also see your own average in your profile details (`/profile`). | Must |
 | INS-12 | Student can cancel pending/approved appointment before it starts. | Should |
 | INS-13 | Navbar count of pending requests (loaded with page, no live updates). | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
@@ -226,6 +226,7 @@ intro page (AUTH-07).
 | PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |
 | PATCH | /appointments/:id/cancel | Requester | INS-12 |
 | PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }` (whole number 1–5), returns the rating; 400 bad id or score, 403 without a completed lesson, 404 no such user |
+| GET | /instructors/me/rating | Login | INS-11: your own rating as instructor → `{ "rating": { average, count } }`, or `{ "rating": null }` with no ratings |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
 

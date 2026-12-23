@@ -6,7 +6,8 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 import Avatar from '../../components/Avatar'
-import { formatPrice, formatRating } from '../../utils/posts'
+import { formatPrice } from '../../utils/posts'
+import StarRating from '../../components/StarRating'
 import { useAuth } from '../../context/AuthContext'
 import StudyProgramSelect from '../../components/StudyProgramSelect'
 
@@ -140,7 +141,9 @@ export default function AllPostsList() {
                     <div>
                       {post.owner.firstName} {post.owner.lastName}
                     </div>
-                    <div className="text-body-secondary">Rating: {formatRating(post.rating)}</div>
+                    <div className="text-body-secondary">
+                      <StarRating rating={post.rating} />
+                    </div>
                   </div>
                 </div>
               </div>

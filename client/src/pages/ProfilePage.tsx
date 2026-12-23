@@ -1,13 +1,14 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { api } from '../api'
-import type { University, User } from '../types'
+import type { InstructorRating, University, User } from '../types'
 import { useAuth } from '../context/AuthContext'
 import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 import AvatarUpload from '../components/AvatarUpload'
+import StarRating from '../components/StarRating'
 
 // AUTH-08: the user only stores studyProgramId. Find the program, its faculty and its
 // university in the tree from GET /api/universities.
@@ -39,6 +40,9 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // INS-11: undefined = not loaded yet, null = nobody has rated you
+  const [myRating, setMyRating] = useState<InstructorRating | null | undefined>(undefined)
+
   const [editing, setEditing] = useState(false)
   const [form, setForm] = useState<ProfileForm | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -59,6 +63,14 @@ export default function ProfilePage() {
       .then((data) => setUniversities(data))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
+  }, [])
+
+  // INS-11: your own average as an instructor
+  useEffect(() => {
+    api
+      .get<{ rating: InstructorRating | null }>('/instructors/me/rating')
+      .then((data) => setMyRating(data.rating))
+      .catch((err: Error) => setError(err.message))
   }, [])
 
   if (!user || loading) return <Loading />
@@ -252,7 +264,12 @@ export default function ProfilePage() {
                         <dd className="col-sm-8">{studyPlace?.faculty.name ?? '—'}</dd>
 
                         <dt className="col-sm-4">Study program</dt>
-                        <dd className="col-sm-8 mb-0">{studyPlace?.program.name ?? '—'}</dd>
+                        <dd className="col-sm-8">{studyPlace?.program.name ?? '—'}</dd>
+
+                        <dt className="col-sm-4">Your rating as instructor</dt>
+                        <dd className="col-sm-8 mb-0">
+                          {myRating === undefined ? '—' : <StarRating rating={myRating} />}
+                        </dd>
                       </dl>
                       {studyPlace && (
                         <button type="button" className="btn btn-primary mt-4" onClick={startEditing}>

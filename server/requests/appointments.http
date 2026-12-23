@@ -450,3 +450,14 @@ Content-Type: application/json
 
 ### 72. Not logged in → 401
 PUT {{baseUrl}}/instructors/{{kenanId}}/rating
+
+### 73. My own rating: Amina → 200, average 4.5, count 2 (fresh seed, send 1 first)
+GET {{baseUrl}}/instructors/me/rating
+Authorization: Bearer {{aminaToken}}
+
+### 74. My own rating: Lejla has none → 200 { "rating": null } (send 30 first)
+GET {{baseUrl}}/instructors/me/rating
+Authorization: Bearer {{loginLejla.response.body.token}}
+
+### 75. My own rating: not logged in → 401
+GET {{baseUrl}}/instructors/me/rating

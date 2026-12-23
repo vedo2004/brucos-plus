@@ -3,6 +3,7 @@ import prisma from '../prisma'
 import { requireAuth } from '../middleware/auth'
 import { HttpError } from '../middleware/errors'
 import { parseId, requireScore } from '../utils/validation'
+import { getInstructorRatings } from '../utils/ratings'
 
 const router = Router()
 
@@ -49,6 +50,17 @@ router.put('/:id/rating', requireAuth, async (req, res) => {
   })
 
   res.json(rating)
+})
+
+// INS-11: your own rating as an instructor, shown in your profile details.
+// Always the logged-in user, so there is no id in the URL.
+router.get('/me/rating', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const ratings = await getInstructorRatings([req.user.id])
+  res.json({ rating: ratings.get(req.user.id) ?? null })
 })
 
 export default router

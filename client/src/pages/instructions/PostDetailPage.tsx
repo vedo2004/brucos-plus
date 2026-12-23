@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../api'
 import type { PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatAvailability, formatPrice, formatRating } from '../../utils/posts'
+import { formatAvailability, formatPrice } from '../../utils/posts'
+import StarRating from '../../components/StarRating'
 import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
@@ -117,14 +118,16 @@ export default function PostDetailPage() {
                 </div>
                 <div className="col-12 col-sm-4">
                   <p className="small text-body-secondary mb-1">Instructor</p>
-                  {/* INS-11: the instructor's average, e.g. "4.3 (12)", or "No ratings yet" */}
+                  {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
                   <div className="d-flex align-items-center gap-2">
                     <Avatar user={post.owner} size={36} />
                     <div className="small">
                       <div className="fw-semibold">
                         {post.owner.firstName} {post.owner.lastName}
                       </div>
-                      <div className="text-body-secondary">Rating: {formatRating(post.rating)}</div>
+                      <div className="text-body-secondary">
+                        <StarRating rating={post.rating} />
+                      </div>
                     </div>
                   </div>
                 </div>
