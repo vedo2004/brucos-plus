@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import ThemeToggle from './ThemeToggle'
+import Avatar from './Avatar'
 
 export default function Navbar(){
   const { user, logout } = useAuth()
@@ -19,7 +20,7 @@ export default function Navbar(){
   }
 
     return (
-    <nav className="navbar navbar-expand-md sticky-top glass">
+    <nav className="navbar navbar-expand-lg sticky-top glass">
       <div className="container">
         <Link className="navbar-brand fw-bold text-brand" to="/" onClick={closeMenu}>
             Brucoš<span className="text-accent">+</span>
@@ -37,7 +38,8 @@ export default function Navbar(){
         </button>
 
         <div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
-          <ul className="navbar-nav me-auto align-items-md-center">
+          {/* UI-04: in the middle, where you can go */}
+          <ul className="navbar-nav text-center">
             <li className="nav-item">
               <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
             </li>
@@ -50,24 +52,30 @@ export default function Navbar(){
             <li className="nav-item">
               <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
             </li>
+            {user && (
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+              </li>
+            )}
+            {user?.role === 'ADMIN' && (
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+              </li>
+            )}
           </ul>
 
-            <ul className="navbar-nav align-items-md-center">
+          {/* On the right, your account */}
+          <ul className="navbar-nav navbar-account">
             {user ? (
               <>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+                  <NavLink className="nav-link" to="/profile" aria-label={`Profile: ${user.firstName}`} onClick={closeMenu}>
+                    <Avatar user={user} size={28} />
+                    <span className="navbar-name">{user.firstName}</span>
+                  </NavLink>
                 </li>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/profile" onClick={closeMenu}>{user.firstName}</NavLink>
-                </li>
-                {user.role === 'ADMIN' && (
-                  <li className="nav-item">
-                    <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
-                  </li>
-                )}
-                <li className="nav-item">
-                  <button className="btn btn-outline-primary btn-sm ms-md-2" onClick={handleLogout}>
+                  <button className="btn btn-outline-primary btn-sm rounded-pill text-nowrap" onClick={handleLogout}>
                     Log out
                   </button>
                 </li>

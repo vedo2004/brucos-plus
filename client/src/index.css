@@ -191,6 +191,51 @@ h1, h2, h3, h4, h5, h6,
   background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
+/* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
+.navbar-account {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+.navbar-account .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+}
+/* A very long first name ends with … instead of pushing the buttons out */
+.navbar-name {
+  max-width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 992px) {
+  /* The collapse box "disappears", so logo, links and account are three items in one row.
+     Logo and account share the free space equally: the links end up in the middle. */
+  .navbar.glass .navbar-collapse {
+    display: contents !important;
+  }
+  .navbar-brand,
+  .navbar-account {
+    flex: 1 1 0;
+    margin: 0;
+  }
+  .navbar-account {
+    justify-content: flex-end;
+    padding: 0;
+  }
+}
+
+/* Small laptops: not enough room for the name, so only the picture */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar-name {
+    display: none;
+  }
+}
+
 
 /* UI-02: the footer is glass too, with its line on top instead of the bottom */
 .footer.glass {

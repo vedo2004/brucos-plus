@@ -13,7 +13,7 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
-      className="btn btn-sm btn-outline-primary ms-md-2"
+      className="btn btn-sm btn-outline-primary rounded-pill"
       onClick={toggle}
       aria-label={theme === 'light' ? 'Switch to dark mode' : 'Switch to light mode'}
     >
