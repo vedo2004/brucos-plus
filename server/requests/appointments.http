@@ -538,3 +538,35 @@ Authorization: Bearer {{aminaToken}}
 
 ### 91. The time is free again: send 89, then 2 and 4 → in 4, 08:30 and 09:30 are now "free"
 ###     (before cancelling they were "taken" by this lesson). Clean up with 35.
+
+### ───────────── Holidays (INS-15) ─────────────
+### Needs CALENDARIFIC_API_KEY in server/.env (restart the server after adding it). Send 0, 1 and 2 first.
+### 94–97 work until 1 January 2027. Later, change the dates to days in the next 30 days.
+### If tomorrow is a holiday (e.g. on 24 December), 4, 24 and 91 answer 400 or fail; if the day after
+### tomorrow is one, 16–33 do. That's right: use an ordinary day for those tests.
+
+### 92. The holidays of the next 30 days → 200, a list with 2027-01-01 "New Year's Day"
+GET {{baseUrl}}/holidays
+Authorization: Bearer {{kenanToken}}
+
+### 93. Not logged in → 401
+GET {{baseUrl}}/holidays
+
+### 94. Slots on New Year's Day → 400 "New Year's Day is a holiday. Pick another day"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=2027-01-01
+Authorization: Bearer {{kenanToken}}
+
+### 95. Kenan books New Year's Day 08:30 → 400 "New Year's Day is a holiday. Pick another day"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{kenanToken}}
+Content-Type: application/json
+
+{ "postId": {{testPostId}}, "startTime": "2027-01-01T07:30:00.000Z", "sessions": 1 }
+
+### 96. Orthodox Christmas → 400 "Orthodox Christmas Day is a holiday. Pick another day"
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=2027-01-07
+Authorization: Bearer {{kenanToken}}
+
+### 97. 9 January (Day of the Republika Srpska) stays bookable → 200 with start times. Clean up with 35.
+GET {{baseUrl}}/posts/{{testPostId}}/slots?date=2027-01-09
+Authorization: Bearer {{kenanToken}}
