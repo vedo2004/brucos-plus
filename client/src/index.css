@@ -247,6 +247,15 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+/* Phones: Log in and Register under each other, equally wide */
+@media (max-width: 991.98px) {
+  .navbar-guest {
+    flex-direction: column;
+  }
+  .navbar-guest a.btn {
+    width: 14rem;
+  }
+}
 
 /* UI-02: the footer is glass too, with its line on top instead of the bottom */
 .footer.glass {

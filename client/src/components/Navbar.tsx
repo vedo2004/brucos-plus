@@ -65,7 +65,7 @@ export default function Navbar(){
           </ul>
 
           {/* On the right, your account */}
-          <ul className="navbar-nav navbar-account">
+          <ul className={user ? 'navbar-nav navbar-account' : 'navbar-nav navbar-account navbar-guest'}>
             {user ? (
               <>
                 <li className="nav-item">
@@ -83,10 +83,10 @@ export default function Navbar(){
             ) : (
               <>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/login" onClick={closeMenu}>Log in</NavLink>
+                  <Link className="btn btn-outline-primary btn-sm rounded-pill" to="/login" onClick={closeMenu}>Log in</Link>
                 </li>
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/register" onClick={closeMenu}>Register</NavLink>
+                  <Link className="btn btn-primary btn-sm rounded-pill" to="/register" onClick={closeMenu}>Register</Link>
                 </li>
               </>
             )}
