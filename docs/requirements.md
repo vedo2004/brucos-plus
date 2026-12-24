@@ -120,7 +120,7 @@ UniCredit student card, student healthcare.
 | INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
 | INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. You also see your own average in your profile details (`/profile`). | Must |
 | INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in "Requests received", marked Cancelled, with the reason, until its start time. | Should |
-| INS-13 | Navbar count of pending requests (loaded with page, no live updates). | Should |
+| INS-13 | Navbar count of pending requests next to Appointments (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens Requests received. | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays greyed out in calendar (server fetches from Calendarific). | Should |
 | INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay. | Should |
