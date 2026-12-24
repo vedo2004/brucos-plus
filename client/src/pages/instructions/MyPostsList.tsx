@@ -6,6 +6,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 import { formatPrice } from '../../utils/posts'
+import Tilt from '../../components/Tilt'
 
 // INS-02: the My posts tab. Your own posts, including paused ones (INS-16),
 // each with Edit and Delete. The server sends only your posts (GET /api/posts/mine).
@@ -57,7 +58,7 @@ export default function MyPostsList() {
       <div className="row g-3">
         {posts.map((post) => (
           <div className="col-12 col-md-6 col-lg-4" key={post.id}>
-            <div className="card h-100">
+            <Tilt className="card h-100">
               <div className="card-body d-flex flex-column">
                 <h2 className="h5 card-title mb-1">
                   {post.title}
@@ -94,7 +95,7 @@ export default function MyPostsList() {
                   </button>
                 </div>
               </div>
-            </div>
+            </Tilt>
           </div>
         ))}
       </div>

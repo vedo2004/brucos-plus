@@ -6,8 +6,9 @@ import PageHeader from '../components/PageHeader'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
-// LIFE-01: Student life, guides grouped into category tabs
+import Tilt from '../components/Tilt'
 
+// LIFE-01: Student life, guides grouped into category tabs
 export default function StudentLifePage() {
     const [guides, setGuides] = useState<StudentGuide[]>([])
     const [loading, setLoading] = useState(true)
@@ -75,7 +76,7 @@ export default function StudentLifePage() {
           <div className="row g-4">
             {visibleGuides.map((guide) => (
               <div className="col-12 col-sm-6 col-lg-4" key={guide.id}>
-                <div className="card h-100">
+                <Tilt className="card h-100">
                   <img src={guide.imageUrl} className="card-img-top guide-logo" alt={guide.title} />
                   <div className="card-body d-flex flex-column">
                     <h2 className="h5 card-title">{guide.title}</h2>
@@ -84,7 +85,7 @@ export default function StudentLifePage() {
                       Read guide →
                     </Link>
                   </div>
-                </div>
+                </Tilt>
               </div>
             ))}
           </div>
