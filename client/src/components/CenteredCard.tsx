@@ -15,7 +15,7 @@ export default function CenteredCard({ title, subtitle, icon, footer, children }
   return (
     <div className="container py-5">
       <div className="row justify-content-center">
-        <div className="col-sm-10 col-md-8 col-lg-6 col-xl-5">
+        <div className="col-sm-10 col-md-8 col-lg-6 col-xl-5 reveal-list">
           <div className="card">
             <div className="card-body p-4 p-sm-5">
               <div className="text-center mb-4">
