@@ -6,6 +6,7 @@ import { formatDate } from '../../utils/dates'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
+import Tilt from '../../components/Tilt'
 
 // ADM-06: admins see every user and can search by name or email.
 // Shown inside AdminLayout (the Users tab), which has the container and the page header.
@@ -143,7 +144,7 @@ export default function AdminUsersPage() {
           <div className="row g-3">
             {users.map((user) => (
               <div className="col-12 col-md-6 col-lg-4" key={user.id}>
-                <div className="card h-100">
+                <Tilt className="card h-100">
                   <div className="card-body d-flex flex-column">
                     <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
                       <h2 className="h5 card-title mb-0">
@@ -201,7 +202,7 @@ export default function AdminUsersPage() {
                       </div>
                     )}
                   </div>
-                </div>
+                </Tilt>
               </div>
             ))}
           </div>

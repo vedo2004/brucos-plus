@@ -5,6 +5,7 @@ import type { Dormitory } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
+import Tilt from '../../components/Tilt'
 
 // What the New/Edit form sends along when it comes back here after saving.
 // null when the page was opened any other way (tab, link, typed URL).
@@ -104,7 +105,7 @@ export default function AdminDormitoriesPage() {
           <div className="row g-3">
             {sortedDorms.map((dorm) => (
               <div className="col-12 col-md-6 col-lg-4" key={dorm.id}>
-                <div className="card h-100">
+                <Tilt className="card h-100">
                   <img src={dorm.imageUrl} className="card-img-top dorm-photo" alt="" />
                   <div className="card-body d-flex flex-column">
                     <h2 className="h5 card-title">{dorm.name}</h2>
@@ -158,7 +159,7 @@ export default function AdminDormitoriesPage() {
                       )}
                     </div>
                   </div>
-                </div>
+                </Tilt>
               </div>
             ))}
           </div>

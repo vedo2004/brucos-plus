@@ -540,6 +540,20 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+/* ---------- Tilt cards ---------- */
+/* UI-06: Tilt.tsx sets the two angles while the mouse is on the card; without them it lies flat */
+.tilt {
+  transform: perspective(60rem) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transition: transform 0.3s ease-out;
+}
+
+/* "Reduce motion": the card stays flat */
+@media (prefers-reduced-motion: reduce) {
+  .tilt {
+    transform: none;
+  }
+}
+
 /* ---------- Small helpers ---------- */
 .text-brand {
   color: var(--brucos-primary);
