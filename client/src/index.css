@@ -20,6 +20,7 @@
   --brucos-glow-gold: rgba(245, 158, 11, 0.3);
   --brucos-skyline: rgba(30, 58, 138, 0.12);
   --brucos-star-empty: #cbd5e1;
+  --brucos-nav-glass: rgba(255, 255, 255, 0.6);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -53,6 +54,7 @@
   --brucos-glow-gold: rgba(251, 191, 36, 0.16);
   --brucos-skyline: rgba(59, 130, 246, 0.2);
   --brucos-star-empty: #475569;
+  --brucos-nav-glass: rgba(15, 23, 42, 0.82);
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -168,11 +170,182 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 1.5rem;
 }
 
+/* UI-04: the navbar is a floating glass pill */
 .navbar.glass {
-  border-width: 0 0 1px 0;
-  box-shadow: 0 4px 24px var(--brucos-shadow);
+  --brucos-glass: var(--brucos-nav-glass); /* denser glass, only inside the navbar */
+  top: 0.75rem;
+  width: calc(100% - 1.5rem);
+  max-width: 70rem;
+  margin: 0.75rem auto 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 1.75rem;
 }
 
+/* The links are small pills too; the open page's link gets a soft background */
+.navbar .nav-link {
+  border-radius: 1.75rem;
+  white-space: nowrap;
+}
+.navbar .nav-link.active {
+  color: var(--brucos-text);
+  background-color: rgba(var(--brucos-primary-rgb), 0.15);
+}
+
+/* The three lines: no box around them, a ring only for people who use the keyboard */
+.navbar-toggler {
+  border: 0;
+}
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+.navbar-toggler:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(var(--brucos-primary-rgb), 0.35);
+}
+
+/* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
+.navbar-account {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+}
+.navbar-account .nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.5rem;
+}
+/* A very long first name ends with … instead of pushing the buttons out */
+.navbar-name {
+  max-width: 6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 992px) {
+  /* The collapse box "disappears", so logo, links and account are three items in one row.
+     Logo and account share the free space equally: the links end up in the middle. */
+  .navbar.glass .navbar-collapse,
+  .navbar-menu {
+    display: contents !important;
+  }
+  .navbar-brand,
+  .navbar-account {
+    flex: 1 1 0;
+    margin: 0;
+  }
+  .navbar-account {
+    justify-content: flex-end;
+    padding: 0;
+  }
+}
+
+/* Small laptops: not enough room for the name, so only the picture */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .navbar-name {
+    display: none;
+  }
+}
+
+/* Phones: Log in and Register under each other, equally wide */
+@media (max-width: 991.98px) {
+  .navbar-guest {
+    flex-direction: column;
+  }
+  .navbar-guest a.btn {
+    width: 14rem;
+  }
+}
+
+/* Phones: the menu slides open and closed. A grid row can grow smoothly from 0fr (no height)
+   to 1fr (as high as the menu). */
+@media (max-width: 991.98px) {
+  .navbar.glass .navbar-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    align-items: stretch;
+    overflow: hidden; /* the part that doesn't fit yet is cut off */
+    visibility: hidden; /* closed: the Tab key skips the links */
+    transition: grid-template-rows 0.35s ease, visibility 0.35s;
+  }
+  .navbar.glass .navbar-collapse.show {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .navbar-menu {
+    min-height: 0; /* lets the row be smaller than the menu */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar.glass .navbar-collapse {
+    transition: none;
+  }
+}
+
+/* The theme button: a round button, the moon and the sun on top of each other */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+}
+.theme-icon {
+  grid-area: 1 / 1; /* both icons in the same cell */
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease;
+}
+/* The hidden icon is turned away, small and see-through; the change of theme turns it in */
+[data-bs-theme='light'] .theme-sun,
+[data-bs-theme='dark'] .theme-moon {
+  transform: rotate(-120deg) scale(0.3);
+  opacity: 0;
+}
+.theme-sun {
+  color: var(--brucos-accent);
+}
+/* On the filled button gold is hard to see, so the sun takes the button's own color */
+.theme-toggle:hover .theme-sun,
+.theme-toggle:focus-visible .theme-sun {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon {
+    transition: none;
+  }
+}
+
+/* Light <-> dark: the browser fades a picture of the old page into the new page */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+}
+/* The theme button is not part of that fade, so you can see its icon turn */
+.theme-toggle {
+  view-transition-name: theme-toggle;
+}
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
 
 /* UI-02: the footer is glass too, with its line on top instead of the bottom */
 .footer.glass {

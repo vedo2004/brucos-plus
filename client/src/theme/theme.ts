@@ -16,3 +16,13 @@ export function applyTheme(theme: Theme): void {
   document.documentElement.setAttribute('data-bs-theme', theme)
   localStorage.setItem(THEME_KEY, theme)
 }
+
+
+// UI-04: the same, but the old look fades smoothly into the new one.
+export function switchTheme(theme: Theme): void {
+  if (!document.startViewTransition) {
+    applyTheme(theme) // an older browser: switch at once
+    return
+  }
+  document.startViewTransition(() => applyTheme(theme))
+}

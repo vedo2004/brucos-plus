@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import ThemeToggle from './ThemeToggle'
+import Avatar from './Avatar'
 
 export default function Navbar(){
   const { user, logout } = useAuth()
@@ -19,7 +20,7 @@ export default function Navbar(){
   }
 
     return (
-    <nav className="navbar navbar-expand-md sticky-top glass">
+    <nav className="navbar navbar-expand-lg sticky-top glass">
       <div className="container">
         <Link className="navbar-brand fw-bold text-brand" to="/" onClick={closeMenu}>
             Brucoš<span className="text-accent">+</span>
@@ -37,55 +38,64 @@ export default function Navbar(){
         </button>
 
         <div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
-          <ul className="navbar-nav me-auto align-items-md-center">
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/student-life" onClick={closeMenu}>Student life</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/scholarships" onClick={closeMenu}>Scholarships</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
-            </li>
-          </ul>
-
-            <ul className="navbar-nav align-items-md-center">
-            {user ? (
-              <>
+          <div className="navbar-menu">
+            {/* UI-04: in the middle, where you can go */}
+            <ul className="navbar-nav text-center">
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/student-life" onClick={closeMenu}>Student life</NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/scholarships" onClick={closeMenu}>Scholarships</NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
+              </li>
+              {user && (
                 <li className="nav-item">
                   <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
                 </li>
+              )}
+              {user?.role === 'ADMIN' && (
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/profile" onClick={closeMenu}>{user.firstName}</NavLink>
+                  <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
                 </li>
-                {user.role === 'ADMIN' && (
+              )}
+            </ul>
+
+            {/* On the right, your account */}
+            <ul className={user ? 'navbar-nav navbar-account' : 'navbar-nav navbar-account navbar-guest'}>
+              {user ? (
+                <>
                   <li className="nav-item">
-                    <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+                    <NavLink className="nav-link" to="/profile" aria-label={`Profile: ${user.firstName}`} onClick={closeMenu}>
+                      <Avatar user={user} size={28} />
+                      <span className="navbar-name">{user.firstName}</span>
+                    </NavLink>
                   </li>
-                )}
-                <li className="nav-item">
-                  <button className="btn btn-outline-primary btn-sm ms-md-2" onClick={handleLogout}>
-                    Log out
-                  </button>
-                </li>
-              </>
-            ) : (
-              <>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/login" onClick={closeMenu}>Log in</NavLink>
-                </li>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/register" onClick={closeMenu}>Register</NavLink>
-                </li>
-              </>
-            )}
-            <li className="nav-item">
-              <ThemeToggle />
-            </li>
-          </ul>
+                  <li className="nav-item">
+                    <button className="btn btn-outline-primary btn-sm rounded-pill text-nowrap" onClick={handleLogout}>
+                      Log out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="nav-item">
+                    <Link className="btn btn-outline-primary btn-sm rounded-pill" to="/login" onClick={closeMenu}>Log in</Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link className="btn btn-primary btn-sm rounded-pill" to="/register" onClick={closeMenu}>Register</Link>
+                  </li>
+                </>
+              )}
+              <li className="nav-item">
+                <ThemeToggle />
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </nav>
