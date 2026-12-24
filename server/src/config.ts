@@ -16,6 +16,9 @@ export const JWT_SECRET = required('JWT_SECRET')
 export const SMTP_USER = process.env.SMTP_USER ?? ''
 export const SMTP_PASS = process.env.SMTP_PASS ?? ''
 
+// INS-15 (optional): the Calendarific key. If it's empty, no holidays are greyed out.
+export const CALENDARIFIC_API_KEY = process.env.CALENDARIFIC_API_KEY ?? ''
+
 // AUTH-10–13: where the React app runs; email links point here
 export const CLIENT_URL = 'http://localhost:5173'
 
