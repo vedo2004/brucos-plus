@@ -22,6 +22,15 @@
   --brucos-star-empty: #cbd5e1;
   --brucos-nav-glass: rgba(255, 255, 255, 0.6);
 
+  /* UI-05: button colors. btn = the main button, btn-soft = the second one */
+  --brucos-btn: #1e3a8a;
+  --brucos-btn-text: #ffffff;
+  --brucos-btn-soft: #ffffff;
+  --brucos-btn-soft-hover: #ffffff;
+  --brucos-btn-soft-text: #0b1120;
+  --brucos-btn-soft-border: rgba(30, 58, 138, 0.25);
+  --brucos-danger: #b91c1c;
+
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -55,6 +64,15 @@
   --brucos-skyline: rgba(59, 130, 246, 0.2);
   --brucos-star-empty: #475569;
   --brucos-nav-glass: rgba(15, 23, 42, 0.82);
+
+  /* UI-05: button colors */
+  --brucos-btn: #ffffff;
+  --brucos-btn-text: #0b1120;
+  --brucos-btn-soft: rgba(255, 255, 255, 0.08);
+  --brucos-btn-soft-hover: rgba(255, 255, 255, 0.16);
+  --brucos-btn-soft-text: #f1f5f9;
+  --brucos-btn-soft-border: rgba(255, 255, 255, 0.28);
+  --brucos-danger: #fca5a5;
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -380,33 +398,48 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ---------- Buttons ---------- */
+/* UI-05: the main button: blue in light mode, white with black text in dark mode */
 .btn-primary {
-  --bs-btn-bg: var(--brucos-primary);
-  --bs-btn-border-color: var(--brucos-primary);
-  --bs-btn-color: var(--brucos-on-primary);
-  --bs-btn-hover-bg: var(--brucos-primary);
-  --bs-btn-hover-border-color: var(--brucos-primary);
-  --bs-btn-hover-color: var(--brucos-on-primary);
-  --bs-btn-active-bg: var(--brucos-primary);
-  --bs-btn-active-border-color: var(--brucos-primary);
-  --bs-btn-active-color: var(--brucos-on-primary);
-  --bs-btn-disabled-bg: var(--brucos-primary);
-  --bs-btn-disabled-border-color: var(--brucos-primary);
-  --bs-btn-disabled-color: var(--brucos-on-primary);
-}
-.btn-primary:hover {
-  filter: brightness(1.1);
+  --bs-btn-bg: var(--brucos-btn);
+  --bs-btn-border-color: var(--brucos-btn);
+  --bs-btn-color: var(--brucos-btn-text);
+  --bs-btn-hover-bg: var(--brucos-btn);
+  --bs-btn-hover-border-color: var(--brucos-btn);
+  --bs-btn-hover-color: var(--brucos-btn-text);
+  --bs-btn-active-bg: var(--brucos-btn);
+  --bs-btn-active-border-color: var(--brucos-btn);
+  --bs-btn-active-color: var(--brucos-btn-text);
+  --bs-btn-disabled-bg: var(--brucos-btn);
+  --bs-btn-disabled-border-color: var(--brucos-btn);
+  --bs-btn-disabled-color: var(--brucos-btn-text);
 }
 
-.btn-outline-primary {
-  --bs-btn-color: var(--brucos-primary);
-  --bs-btn-border-color: var(--brucos-primary);
-  --bs-btn-hover-bg: var(--brucos-primary);
+/* The second button: white with black text in light mode, see-through in dark mode */
+.btn-outline-primary,
+.btn-outline-secondary,
+.btn-outline-danger {
+  --bs-btn-bg: var(--brucos-btn-soft);
+  --bs-btn-border-color: var(--brucos-btn-soft-border);
+  --bs-btn-color: var(--brucos-btn-soft-text);
+  --bs-btn-hover-bg: var(--brucos-btn-soft-hover);
   --bs-btn-hover-border-color: var(--brucos-primary);
-  --bs-btn-hover-color: var(--brucos-on-primary);
-  --bs-btn-active-bg: var(--brucos-primary);
+  --bs-btn-hover-color: var(--brucos-btn-soft-text);
+  --bs-btn-active-bg: var(--brucos-btn-soft-hover);
   --bs-btn-active-border-color: var(--brucos-primary);
-  --bs-btn-active-color: var(--brucos-on-primary);
+  --bs-btn-active-color: var(--brucos-btn-soft-text);
+  --bs-btn-disabled-bg: var(--brucos-btn-soft);
+  --bs-btn-disabled-border-color: var(--brucos-btn-soft-border);
+  --bs-btn-disabled-color: var(--brucos-btn-soft-text);
+}
+
+/* Delete, Decline: the second button with red text */
+.btn-outline-danger {
+  --bs-btn-color: var(--brucos-danger);
+  --bs-btn-hover-color: var(--brucos-danger);
+  --bs-btn-hover-border-color: var(--brucos-danger);
+  --bs-btn-active-color: var(--brucos-danger);
+  --bs-btn-active-border-color: var(--brucos-danger);
+  --bs-btn-disabled-color: var(--brucos-danger);
 }
 
 /* Accent: always dark text on gold (white on gold is hard to read) */
@@ -420,9 +453,6 @@ h1, h2, h3, h4, h5, h6,
   --bs-btn-active-bg: var(--brucos-accent);
   --bs-btn-active-border-color: var(--brucos-accent);
   --bs-btn-active-color: var(--brucos-on-accent);
-}
-.btn-accent:hover {
-  filter: brightness(1.05);
 }
 
 /* ---------- Small helpers ---------- */
