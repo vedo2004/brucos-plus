@@ -5,7 +5,7 @@ import AdminDormitoriesPage from '../pages/admin/AdminDormitoriesPage'
 import AdminDormitoryFormPage from '../pages/admin/AdminDormitoryFormPage'
 import AdminGuidesPage from '../pages/admin/AdminGuidesPage'
 import AdminGuideFormPage from '../pages/admin/AdminGuideFormPage'
-import EmptyState from '../components/EmptyState'
+import AdminScholarshipsPage from '../pages/admin/AdminScholarshipsPage'
 import NotFoundPage from '../pages/NotFoundPage'
 
 // NFR-07: every page of the admin panel. App.tsx sends all of /admin/* here, already behind
@@ -23,7 +23,7 @@ export default function AdminRoutes() {
         <Route path="guides" element={<AdminGuidesPage />} /> {/* ADM-04 */}
         <Route path="guides/new" element={<AdminGuideFormPage />} />
         <Route path="guides/:id/edit" element={<AdminGuideFormPage />} />
-        <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
+        <Route path="scholarships" element={<AdminScholarshipsPage/>} />
       </Route>
       {/* Outside AdminLayout, so an unknown address shows the normal "Page not found" */}
       <Route path="*" element={<NotFoundPage />} />
