@@ -5,6 +5,7 @@ import { HttpError } from '../middleware/errors'
 import { optionalString, parseId } from '../utils/validation'
 import { BOOKING_DAYS, isInBookingWindow, utcToSarajevo, weekdayOf } from '../utils/time'
 import { buildDaySlots, checkPick, readSessions, sarajevoDayRange } from '../utils/slots'
+import { checkNotHoliday } from '../utils/holidays'
 
 const router = Router()
 
@@ -106,6 +107,9 @@ router.post('/', requireAuth, async (req, res) => {
   if (!post.isActive) {
     throw new HttpError(409, 'This post is paused and cannot be booked')
   }
+
+  // INS-15: 400 on a holiday. Before the transaction, so waiting for Calendarific never holds the lock
+  await checkNotHoliday(date)
 
   // 4. Check and save inside ONE transaction. All of it happens, or none of it.
   const appointment = await prisma.$transaction(async (tx) => {
