@@ -537,7 +537,7 @@ h1, h2, h3, h4, h5, h6,
 /* ---------- Logo ---------- */
 /* UI-08: only the height is set, the width follows. Each theme shows its own version. */
 .logo {
-  height: 1.875rem;
+  height: 1.675rem;
   width: auto;
 }
 .logo-footer {

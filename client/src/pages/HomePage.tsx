@@ -11,6 +11,7 @@ import NextDeadlines from '../components/NextDeadlines'
 import NewestTutors from '../components/NewestTutors'
 import { SECTION_INFO, type SectionKey } from '../sections'
 import Reveal from '../components/Reveal'
+import Logo from '../components/Logo'
 
 // UI-01: the three steps from visitor to logged-in student, shown under the buttons
 const STEPS = [
@@ -24,8 +25,8 @@ function VisitorHero() {
   return (
     <>
       <p className="eyebrow mb-2">Feeling lost? Don't worry, Brucoš+ is here to help you</p>
-      <h1 className="display-3 fw-bold mb-3">
-        Brucoš<span className="text-accent">+</span>
+      <h1 className="mt-3 mb-4">
+        <Logo className="logo-hero" />
       </h1>
       <div className="accent-bar mb-4"></div>
       <p className="lead mb-4">
