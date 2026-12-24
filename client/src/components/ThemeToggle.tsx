@@ -1,15 +1,15 @@
 import { useState } from 'react'
-import { applyTheme, getInitialTheme, type Theme } from '../theme/theme'
+import { getInitialTheme, switchTheme, type Theme } from '../theme/theme'
 
 export default function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
 
   function toggle() {
     const next: Theme = theme === 'light' ? 'dark' : 'light'
-    applyTheme(next)
+    switchTheme(next)
     setTheme(next)
   }
-  
+
   // The button shows the theme you would switch to: a moon in light mode, a sun in dark mode.
   // Both icons are always there; index.css (.theme-icon) shows one and turns the other away.
   return (

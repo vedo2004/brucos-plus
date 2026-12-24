@@ -297,6 +297,29 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+/* Light <-> dark: the browser fades a picture of the old page into the new page */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.5s;
+}
+/* The theme button is not part of that fade, so you can see its icon turn */
+.theme-toggle {
+  view-transition-name: theme-toggle;
+}
+::view-transition-old(theme-toggle) {
+  display: none;
+}
+::view-transition-new(theme-toggle) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+
 /* UI-02: the footer is glass too, with its line on top instead of the bottom */
 .footer.glass {
   border-width: 1px 0 0 0;
