@@ -21,7 +21,7 @@ decision written here won't be "forgotten" in a teammate's session.
 
 ## Open questions
 - [ ] Does the professor accept Google Calendar event links as a "calendar API", or expect a
-      full API call? If the latter, the holiday API (INS-15) becomes a Must.
+      full API call? If the latter, the holiday API  INS-15 is built (24 Dec), so there is a real API call either way.
 - [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
       → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
       phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
@@ -805,6 +805,14 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-24 — INS-13 **failed load**: no error is shown; the number is only a hint.
 - 2026-12-24 — INS-13 **known limit**: after deleting a post with a pending request, the number
   is right only after another page is opened.
+- 2026-12-24 — INS-15 **no booking**: holidays are greyed out, and the server refuses them too (400).
+- 2026-12-24 — INS-15 **which days**: national holidays, both Christmases, both Easters and both
+  Eids. Local days (9 January) stay bookable. Eid dates are provisional.
+- 2026-12-24 — INS-15 **failed load or no key**: booking still works, only no days are grey.
+- 2026-12-24 — INS-15 **cache**: a year is kept in memory for a day, 5 minutes after a failure
+  (free plan: 500 requests a month). No new table.
+- 2026-12-24 — INS-15 **existing appointments** on a holiday stay; only new bookings are refused.
+- 2026-12-24 — INS-15 **credit** in the footer and README, because the free plan requires it.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

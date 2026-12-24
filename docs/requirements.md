@@ -23,6 +23,7 @@ See `CLAUDE.md`. API keys: Maps key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (
 localhost + Maps JavaScript API in Google Cloud). Holiday key in `server/.env` only.
 Map style credit in footer and README: "Map style: Muted Blue by Anonymous, Snazzy Maps" (chosen
 18 Dec, in the footer's About column since UI-02).
+Calendarific is credited in the footer and README too (INS-15).
 
 ## 3. Roles and permissions
 Roles: `STUDENT`, `ADMIN`, plus guests. Every page except landing, login and register requires login.
@@ -122,11 +123,11 @@ UniCredit student card, student healthcare.
 | INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in "Requests received", marked Cancelled, with the reason, until its start time. | Should |
 | INS-13 | Navbar count of pending requests next to Appointments (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens Requests received. | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
-| INS-15 | BiH public holidays greyed out in calendar (server fetches from Calendarific). | Should |
+| INS-15 | BiH public holidays, both Christmases, both Easters and both Eids (not local days such as 9 January) are greyed out in the booking calendar, with their names below, and can't be booked (400). The server fetches them from Calendarific; if that fails, booking works without them. | Should |
 | INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay. | Should |
 | INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Both combine with the program filter (INS-04). | Should |
 
-**Server-side rules:** can't book own post or a paused post; max one PENDING request per
+**Server-side rules:** can't book own post, a paused post or a holiday (INS-15); max one PENDING request per
 student per post; the start time must be one of the post's start times for that day, all
 picked sessions (1–3, back to back) must fit inside the same availability slot, and the whole
 span must not overlap the instructor's
@@ -218,8 +219,8 @@ intro page (AUTH-07).
 | POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07; PUT replaces the whole availability list |
 | PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |
-| GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days, 403 own post, 409 paused |
-| POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed), 403 own post, 409 if a time is taken, the post is paused or already pending |
+| GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days or on a holiday (INS-15),, 403 own post, 409 paused |
+| POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed, holiday), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). The client splits it: end time passed or request expired → History, the rest → My appointments |
 | GET | /appointments/received | Login | INS-07: PENDING requests on your posts, and INS-12: CANCELLED ones, that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 → `APPROVED`; 403 not your post, 404 no request, 409 already answered / cancelled / start time passed |
@@ -227,6 +228,7 @@ intro page (AUTH-07).
 | PATCH | /appointments/:id/cancel | Requester | INS-12 → `CANCELLED`, from `PENDING` or `APPROVED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `cancelReason`; 400 reason too long, 403 not your booking, 404 no appointment, 409 already declined / cancelled / started |
 | PUT | /instructors/:id/rating | Login | INS-10: create or replace own rating `{ score }` (whole number 1–5), returns the rating; 400 bad id or score, 403 without a completed lesson, 404 no such user |
 | GET | /instructors/me/rating | Login | INS-11: your own rating as instructor → `{ "rating": { average, count } }`, or `{ "rating": null }` with no ratings |
+| GET | /holidays | Login | INS-15: holidays from today → +30 days, `[{ date, name }]`; `[]` when there are none, there's no key or Calendarific doesn't answer |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
 

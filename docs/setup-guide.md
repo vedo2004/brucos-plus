@@ -39,7 +39,7 @@ Open `server/.env` and set:
 - `SMTP_USER` / `SMTP_PASS` (optional): the team Gmail address and its app password — ask
   in the team chat. Leave them empty and verification emails are printed in the server
   terminal instead, which is enough for development.
-- Other shared secrets (later: API keys): ask in the team chat.
+- `CALENDARIFIC_API_KEY` (optional): free key from calendarific.com. Leave it empty and no holidays are greyed out in the booking calendar.
 
 ```bash
 npm install

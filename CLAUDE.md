@@ -53,7 +53,7 @@ laptops for the demo; it is **not** production software.
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
 - **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
   personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
-- **Planned, not installed yet:** Calendarific (INS-15, Should, server only). Google Calendar
+- **Calendarific** (INS-15, done): used by the server only, no package. Google Calendar
   links (INS-14, done) need no package. No `react-calendar`: the booking page draws its own day strip /
   calendar (INS-06). Distance = Haversine in `server/src/utils/distance.ts` (DORM-06, done).
 
@@ -218,7 +218,7 @@ client/                      React app, dev server http://localhost:5173
                              PostDetailPage (INS-05: full post, Availability line, "Email
                              <first name>" link when allowed, Book or Edit, "Paused" note),
                              BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
-                             → "Request sent"; loads the post and the day's slots, sends
+                             → "Request sent"; loads the post, the day's slots and holidays, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
   src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs My appointments |
                              Requests received | History, ?tab=received), RequestsReceivedList
@@ -259,14 +259,14 @@ server/                      Express API, http://localhost:3000
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05 (send request 0, the login, first;
                              availability 48–63, ownerEmail 64–70)
-  requests/appointments.http REST Client tests for INS-06 to INS-12 (send 0 and 1 first; slots
+  requests/appointments.http REST Client tests for INS-06 to INS-12, INS-15 (send 0 and 1 first; slots
                              2–15, booking 16–34, clean-up 35, received 36–38, approve 39–45,
-                             decline 46–53, mine 54–58, rating 59–75, cancel 76–91; seed again
+                             decline 46–53, mine 54–58, rating 59–75, cancel 76–91, holidays 92–97; seed again
                              before repeating 39–53 or 85–89)
   src/index.ts               app setup: express.json(), /uploads (express.static, browser
                              cache 1 year), route mounts, notFound, errorHandler
   src/config.ts              reads .env once: PORT, JWT_SECRET (required → fails fast),
-                             SMTP_USER/SMTP_PASS (optional); CLIENT_URL constant for links;
+                             SMTP_USER/SMTP_PASS, CALENDARIFIC_API_KEY (optional); CLIENT_URL;
                              UPLOADS_DIR (server/uploads, found from the file's own location),
                              MAX_AVATAR_BYTES (2 MB)
   src/prisma.ts              the one shared PrismaClient
@@ -303,6 +303,7 @@ server/                      Express API, http://localhost:3000
                              sarajevoToUtc(date, minutes), utcToSarajevo(moment)
   src/utils/slots.ts         INS-06: buildDaySlots (start times free / taken / past),
                              sarajevoDayRange, readSessions (1–3), checkPick (400 / 409)
+  src/utils/holidays.ts      INS-15: getHolidays(from, to), checkNotHoliday(date)
   src/routes/health.ts       GET /api/health → { server, database }
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
                              programs, all sorted by name
@@ -335,6 +336,7 @@ server/                      Express API, http://localhost:3000
                              DELETE /:id (owner or admin, ADM-07); readPostInput,
                              + INS-06: GET /:id/slots?date= (start times of one day, free /
                              taken / past; 400 outside today → +30, 403 own post, 409 paused)
+                             + INS-15: /slots refuses a holiday (400)
   src/routes/appointments.ts INS-06: POST /api/appointments (1–3 back-to-back sessions → one
                              PENDING appointment; lock + checks + insert in one transaction)
                              + INS-07: GET /received (PENDING, not started, soonest first),
@@ -344,6 +346,7 @@ server/                      Express API, http://localhost:3000
                              the post and its owner's public info; INS-10: and myRating)
                              + INS-12: PATCH /:id/cancel (requester; PENDING or APPROVED, not
                              started; optional reason); /received also lists CANCELLED ones
+  src/routes/holidays.ts     INS-15: GET /api/holidays (today → +30 days)
   src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
                              403 without a completed lesson with them)
                              + INS-11: GET /api/instructors/me/rating (your own, or rating: null)
@@ -673,6 +676,9 @@ _Keep this short. Update it when merging._
   requests from `GET /appointments/received`; gold badge next to Appointments and a dot on the
   phone menu button in `Navbar`; `RequestsReceivedList` refreshes the number after an answer.
   Client only: no server change, no package.
+- INS-15 Holidays (branch `INS-15-holidays`): `utils/holidays.ts` loads them from Calendarific and
+  caches them for a day; `GET /api/holidays`; `checkNotHoliday` in the slots and booking routes;
+  `DayPicker` greys the days and lists them; footer credit. REST Client tests 92–97. No package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -747,9 +753,9 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count and INS-14
-Google Calendar done; code still to come: pause, search, holidays), SCH-05 and SCH-07
+Also open: ADM-08, INS-16–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count, INS-14
+Google Calendar and INS-15 holidays done; code still to come: pause, search), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).

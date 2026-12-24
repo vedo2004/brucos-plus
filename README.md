@@ -43,3 +43,5 @@ printed in the server terminal. Open it, then log in.
 
 ## Credits
 Map style: _Muted Blue_ by _Anonymous_, Snazzy Maps.
+
+Holidays: [Calendarific](https://calendarific.com).
