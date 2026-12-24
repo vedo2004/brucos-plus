@@ -38,62 +38,64 @@ export default function Navbar(){
         </button>
 
         <div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
-          {/* UI-04: in the middle, where you can go */}
-          <ul className="navbar-nav text-center">
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/student-life" onClick={closeMenu}>Student life</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/scholarships" onClick={closeMenu}>Scholarships</NavLink>
-            </li>
-            <li className="nav-item">
-              <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
-            </li>
-            {user && (
+          <div className="navbar-menu">
+            {/* UI-04: in the middle, where you can go */}
+            <ul className="navbar-nav text-center">
               <li className="nav-item">
-                <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+                <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
               </li>
-            )}
-            {user?.role === 'ADMIN' && (
               <li className="nav-item">
-                <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+                <NavLink className="nav-link" to="/student-life" onClick={closeMenu}>Student life</NavLink>
               </li>
-            )}
-          </ul>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/scholarships" onClick={closeMenu}>Scholarships</NavLink>
+              </li>
+              <li className="nav-item">
+                <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
+              </li>
+              {user && (
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+                </li>
+              )}
+              {user?.role === 'ADMIN' && (
+                <li className="nav-item">
+                  <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>
+                </li>
+              )}
+            </ul>
 
-          {/* On the right, your account */}
-          <ul className={user ? 'navbar-nav navbar-account' : 'navbar-nav navbar-account navbar-guest'}>
-            {user ? (
-              <>
-                <li className="nav-item">
-                  <NavLink className="nav-link" to="/profile" aria-label={`Profile: ${user.firstName}`} onClick={closeMenu}>
-                    <Avatar user={user} size={28} />
-                    <span className="navbar-name">{user.firstName}</span>
-                  </NavLink>
-                </li>
-                <li className="nav-item">
-                  <button className="btn btn-outline-primary btn-sm rounded-pill text-nowrap" onClick={handleLogout}>
-                    Log out
-                  </button>
-                </li>
-              </>
-            ) : (
-              <>
-                <li className="nav-item">
-                  <Link className="btn btn-outline-primary btn-sm rounded-pill" to="/login" onClick={closeMenu}>Log in</Link>
-                </li>
-                <li className="nav-item">
-                  <Link className="btn btn-primary btn-sm rounded-pill" to="/register" onClick={closeMenu}>Register</Link>
-                </li>
-              </>
-            )}
-            <li className="nav-item">
-              <ThemeToggle />
-            </li>
-          </ul>
+            {/* On the right, your account */}
+            <ul className={user ? 'navbar-nav navbar-account' : 'navbar-nav navbar-account navbar-guest'}>
+              {user ? (
+                <>
+                  <li className="nav-item">
+                    <NavLink className="nav-link" to="/profile" aria-label={`Profile: ${user.firstName}`} onClick={closeMenu}>
+                      <Avatar user={user} size={28} />
+                      <span className="navbar-name">{user.firstName}</span>
+                    </NavLink>
+                  </li>
+                  <li className="nav-item">
+                    <button className="btn btn-outline-primary btn-sm rounded-pill text-nowrap" onClick={handleLogout}>
+                      Log out
+                    </button>
+                  </li>
+                </>
+              ) : (
+                <>
+                  <li className="nav-item">
+                    <Link className="btn btn-outline-primary btn-sm rounded-pill" to="/login" onClick={closeMenu}>Log in</Link>
+                  </li>
+                  <li className="nav-item">
+                    <Link className="btn btn-primary btn-sm rounded-pill" to="/register" onClick={closeMenu}>Register</Link>
+                  </li>
+                </>
+              )}
+              <li className="nav-item">
+                <ThemeToggle />
+              </li>
+            </ul>
+          </div>
         </div>
       </div>
     </nav>

@@ -226,7 +226,8 @@ h1, h2, h3, h4, h5, h6,
 @media (min-width: 992px) {
   /* The collapse box "disappears", so logo, links and account are three items in one row.
      Logo and account share the free space equally: the links end up in the middle. */
-  .navbar.glass .navbar-collapse {
+  .navbar.glass .navbar-collapse,
+  .navbar-menu {
     display: contents !important;
   }
   .navbar-brand,
@@ -254,6 +255,32 @@ h1, h2, h3, h4, h5, h6,
   }
   .navbar-guest a.btn {
     width: 14rem;
+  }
+}
+
+/* Phones: the menu slides open and closed. A grid row can grow smoothly from 0fr (no height)
+   to 1fr (as high as the menu). */
+@media (max-width: 991.98px) {
+  .navbar.glass .navbar-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    align-items: stretch;
+    overflow: hidden; /* the part that doesn't fit yet is cut off */
+    visibility: hidden; /* closed: the Tab key skips the links */
+    transition: grid-template-rows 0.35s ease, visibility 0.35s;
+  }
+  .navbar.glass .navbar-collapse.show {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  .navbar-menu {
+    min-height: 0; /* lets the row be smaller than the menu */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .navbar.glass .navbar-collapse {
+    transition: none;
   }
 }
 
