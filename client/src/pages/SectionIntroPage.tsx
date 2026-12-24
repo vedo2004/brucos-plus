@@ -18,7 +18,7 @@ export default function SectionIntroPage({ section }: Props) {
   return (
     <div className="container py-5">
       <div className="row justify-content-center">
-        <div className="col-lg-8 col-xl-7">
+        <div className="col-lg-8 col-xl-7 reveal-list">
           <div className="card">
             <div className="card-body p-4 p-md-5">
               <h1 className="h2 fw-bold mb-2">{info.title}</h1>
@@ -26,7 +26,7 @@ export default function SectionIntroPage({ section }: Props) {
               <p className="lead mb-4">{info.description}</p>
 
               {/* What you get after logging in. d-flex keeps a long line's second row next to the ✓ */}
-              <ul className="list-unstyled mb-4">
+              <ul className="list-unstyled mb-4 reveal-later">
                 {info.points.map((point) => (
                   <li className="d-flex gap-2 mb-2" key={point}>
                     <span className="text-brand fw-bold" aria-hidden="true">✓</span>

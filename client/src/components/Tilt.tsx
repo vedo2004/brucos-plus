@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent, type ReactNode } from 'react'
+import { useReveal } from '../hooks/useReveal'
 
 const MAX_ANGLE = 6 // degrees, reached at the edge of the card
 
@@ -11,6 +12,7 @@ type Props = {
 // mouse is; only the inner box turns (.tilt in index.css).
 export default function Tilt({ className, children }: Props) {
   const inner = useRef<HTMLDivElement>(null)
+  const seen = useReveal(inner) // UI-07: the card rises in once it is scrolled into view
 
   function handleMove(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType !== 'mouse') return // a finger doesn't hover
@@ -32,7 +34,7 @@ export default function Tilt({ className, children }: Props) {
 
   return (
     <div className="h-100" onPointerMove={handleMove} onPointerLeave={handleLeave}>
-      <div className={`tilt ${className}`} ref={inner}>
+      <div className={`tilt reveal-card ${seen ? '' : 'waiting'} ${className}`} ref={inner}>
         {children}
       </div>
     </div>
