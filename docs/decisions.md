@@ -21,7 +21,7 @@ decision written here won't be "forgotten" in a teammate's session.
 
 ## Open questions
 - [ ] Does the professor accept Google Calendar event links as a "calendar API", or expect a
-      full API call? If the latter, the holiday API  INS-15 is built (24 Dec), so there is a real API call either way.
+      full API call? If the latter, the holiday API (INS-15) becomes a Must. INS-15 is built (24 Dec), so there is a real API call either way.
 - [x] Who creates the team Gmail account and its app password (needs 2-Step Verification)?
       → Vedad, 8 Dec: `brucos.plus.team@gmail.com` (owner Vedad, 2-Step Verification on his
       phone). App password "Brucos+ server" shared privately in the team chat, never in the repo.
