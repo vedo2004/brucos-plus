@@ -191,6 +191,17 @@ h1, h2, h3, h4, h5, h6,
   background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
+/* The three lines: no box around them, a ring only for people who use the keyboard */
+.navbar-toggler {
+  border: 0;
+}
+.navbar-toggler:focus {
+  box-shadow: none;
+}
+.navbar-toggler:focus-visible {
+  box-shadow: 0 0 0 0.2rem rgba(var(--brucos-primary-rgb), 0.35);
+}
+
 /* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
 .navbar-account {
   flex-direction: row;
