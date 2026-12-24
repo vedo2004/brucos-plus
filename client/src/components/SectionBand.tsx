@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import type { Section } from '../sections'
+import Reveal from './Reveal'
 
 type Props = {
   number: number // 1–4: shown as "01"; even numbers get the glass strip and swap sides
@@ -17,7 +18,7 @@ export default function SectionBand({ number, section, children }: Props) {
     <section className={even ? 'band glass' : 'band'}>
       <div className="container py-5">
         <div className="row g-4 g-lg-5 align-items-center">
-          <div className={even ? 'col-lg-4 order-lg-2' : 'col-lg-4'}>
+          <Reveal className={even ? 'col-lg-4 order-lg-2' : 'col-lg-4'}>
             <p className="eyebrow mb-1">{String(number).padStart(2, '0')}</p>
             <h2 className="display-6 fw-bold mb-2">{section.title}</h2>
             <div className="accent-bar mb-3"></div>
@@ -25,8 +26,8 @@ export default function SectionBand({ number, section, children }: Props) {
             <Link to={section.path} className="btn btn-outline-primary">
               Open {section.title} →
             </Link>
-          </div>
-          <div className={even ? 'col-lg-8 order-lg-1' : 'col-lg-8'}>{children}</div>
+          </Reveal>
+          <Reveal className={even ? 'col-lg-8 order-lg-1' : 'col-lg-8'}>{children}</Reveal>
         </div>
       </div>
     </section>

@@ -554,6 +554,83 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
+/* ---------- Scroll reveal ---------- */
+/* UI-07: .reveal-list: its children rise and fade in one by one.
+   .reveal-card: the element itself does (Tilt.tsx). */
+.reveal-list > *,
+.reveal-card {
+  animation: reveal-rise 1s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-start, 0s) backwards;
+}
+
+/* translate, not transform: the cards already use transform for their tilt */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.75rem;
+  }
+}
+
+/* One by one: every child starts a little later than the one before */
+.reveal-list > :nth-child(2) { animation-delay: calc(var(--reveal-start, 0s) + 0.12s); }
+.reveal-list > :nth-child(3) { animation-delay: calc(var(--reveal-start, 0s) + 0.24s); }
+.reveal-list > :nth-child(4) { animation-delay: calc(var(--reveal-start, 0s) + 0.36s); }
+.reveal-list > :nth-child(5) { animation-delay: calc(var(--reveal-start, 0s) + 0.48s); }
+.reveal-list > :nth-child(6) { animation-delay: calc(var(--reveal-start, 0s) + 0.6s); }
+.reveal-list > :nth-child(n + 7) { animation-delay: calc(var(--reveal-start, 0s) + 0.72s); }
+
+/* A list inside a list: only its own children move. It can start later than the rest. */
+.reveal-list > .reveal-list {
+  animation: none;
+}
+.reveal-later { --reveal-start: 0.45s; }
+.reveal-last { --reveal-start: 0.9s; }
+
+/* Cards next to each other: left, middle, right */
+@media (min-width: 768px) {
+  .row > :nth-child(3n + 2) .reveal-card { animation-delay: 0.15s; }
+  .row > :nth-child(3n + 3) .reveal-card { animation-delay: 0.3s; }
+}
+
+/* The gold line under a title draws itself from the left */
+.reveal-list > .accent-bar {
+  animation-name: reveal-line;
+  transform-origin: left;
+}
+@keyframes reveal-line {
+  from { scale: 0 1; }
+}
+
+/* Not scrolled into view yet: hidden */
+.reveal-list.waiting > *,
+.waiting .reveal-list > *,
+.reveal-card.waiting {
+  animation: none;
+  opacity: 0;
+}
+
+/* Visible at once: a card inside a list (the list already moves it), and everything around a
+   link that gets the focus with the Tab key */
+.reveal-list .reveal-card,
+.reveal-list.waiting:focus-within > *,
+.waiting:focus-within .reveal-list > *,
+.reveal-card.waiting:focus-within {
+  animation: none;
+  opacity: 1;
+}
+
+/* "Reduce motion": everything is simply there */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-list > *,
+  .reveal-list > .accent-bar,
+  .reveal-list.waiting > *,
+  .waiting .reveal-list > *,
+  .reveal-card,
+  .reveal-card.waiting {
+    animation: none;
+    opacity: 1;
+  }
+}
+
 /* ---------- Small helpers ---------- */
 .text-brand {
   color: var(--brucos-primary);
