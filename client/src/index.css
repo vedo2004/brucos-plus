@@ -30,6 +30,11 @@
   --brucos-btn-soft-text: #0b1120;
   --brucos-btn-soft-border: rgba(30, 58, 138, 0.25);
   --brucos-danger: #b91c1c;
+  --brucos-btn-rest-glow: rgba(30, 58, 138, 0.3);
+  --brucos-btn-glow: rgba(30, 58, 138, 0.45);
+  --brucos-btn-soft-glow: rgba(59, 130, 246, 0.35);
+  --brucos-danger-glow: rgba(220, 53, 69, 0.4);
+  --brucos-accent-glow: rgba(245, 158, 11, 0.45);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -73,6 +78,12 @@
   --brucos-btn-soft-text: #f1f5f9;
   --brucos-btn-soft-border: rgba(255, 255, 255, 0.28);
   --brucos-danger: #fca5a5;
+  --brucos-btn-rest-glow: rgba(191, 219, 254, 0.25);
+  --brucos-btn-glow: rgba(191, 219, 254, 0.45);
+  --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
+  --brucos-danger-glow: rgba(248, 113, 113, 0.45);
+  --brucos-accent-glow: rgba(251, 191, 36, 0.4);
+  
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -453,6 +464,80 @@ h1, h2, h3, h4, h5, h6,
   --bs-btn-active-bg: var(--brucos-accent);
   --bs-btn-active-border-color: var(--brucos-accent);
   --bs-btn-active-color: var(--brucos-on-accent);
+}
+
+/* UI-05: every button is a pill */
+.btn {
+  --bs-btn-border-radius: 50rem;
+  --bs-btn-padding-x: 1.25rem;
+  --bs-btn-font-weight: 600;
+  --btn-glow: transparent;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+}
+.btn-sm {
+  --bs-btn-padding-x: 0.875rem;
+}
+.btn-lg {
+  --bs-btn-padding-x: 1.75rem;
+}
+
+/* The color of each button's glow */
+.btn-primary {
+  --btn-glow: var(--brucos-btn-glow);
+}
+.btn-outline-primary,
+.btn-outline-secondary {
+  --btn-glow: var(--brucos-btn-soft-glow);
+}
+.btn-danger,
+.btn-outline-danger {
+  --btn-glow: var(--brucos-danger-glow);
+}
+.btn-accent {
+  --btn-glow: var(--brucos-accent-glow);
+}
+
+/* The main button glows a little all the time, but not inside cards and not when it is small */
+.btn-primary:not(.btn-sm) {
+  box-shadow: 0 2px 16px var(--brucos-btn-rest-glow);
+}
+.card .btn-primary {
+  box-shadow: none;
+}
+
+/* Mouse on the button: it rises and glows. Only with a real mouse: on a phone the hover look
+   would stay on after a tap. */
+@media (hover: hover) {
+  .btn:not(.btn-link):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px var(--btn-glow), 0 0 10px var(--btn-glow);
+  }
+}
+
+/* Pressed: a tiny bit smaller */
+.btn:not(.btn-link):active {
+  transform: scale(0.97);
+}
+
+/* Keyboard (Tab): a clear ring around the button */
+.btn:focus-visible {
+  outline: 2px solid var(--brucos-primary);
+  outline-offset: 2px;
+}
+
+/* "Reduce motion": the glow stays, but nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+  .btn:not(.btn-link):hover,
+  .btn:not(.btn-link):active {
+    transform: none;
+  }
 }
 
 /* ---------- Small helpers ---------- */
