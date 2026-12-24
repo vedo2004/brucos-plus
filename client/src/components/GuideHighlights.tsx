@@ -35,7 +35,7 @@ export default function GuideHighlights() {
   return (
     <>
       <p className="eyebrow mb-1">One guide from each category</p>
-      <div className="row row-cols-1 row-cols-md-2 gx-4">
+      <div className="row row-cols-1 row-cols-md-2 gx-4 reveal-list">
         {picks.map((guide) => (
           <div className="col" key={guide.id}>
             <Link

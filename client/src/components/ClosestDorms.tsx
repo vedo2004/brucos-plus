@@ -29,7 +29,7 @@ export default function ClosestDorms() {
   return (
     <>
       <p className="eyebrow mb-3">Closest to your faculty</p>
-      <div className="row row-cols-1 row-cols-sm-3 g-4">
+      <div className="row row-cols-1 row-cols-sm-3 g-4 reveal-list">
         {dorms.map((dorm) => (
           <div className="col" key={dorm.id}>
             <Tilt className="h-100">
