@@ -795,6 +795,16 @@ decision written here won't be "forgotten" in a teammate's session.
   again if it's free.
 - 2026-12-23 — INS-12 **Google Calendar**: the app can't delete a saved event, so the question on
   an approved lesson reminds the student.
+- 2026-12-24 — INS-13 **no new route**: the navbar counts the `PENDING` requests in the existing
+  `GET /appointments/received` list, so it follows the same rules as the tab.
+- 2026-12-24 — INS-13 **zero**: with nothing waiting there is no badge.
+- 2026-12-24 — INS-13 **link**: with requests waiting, Appointments opens Requests received,
+  otherwise My appointments.
+- 2026-12-24 — INS-13 **phones**: a gold dot on the menu button, because the number is inside the
+  closed menu.
+- 2026-12-24 — INS-13 **failed load**: no error is shown; the number is only a hint.
+- 2026-12-24 — INS-13 **known limit**: after deleting a post with a pending request, the number
+  is right only after another page is opened.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

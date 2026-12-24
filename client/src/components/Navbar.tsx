@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
+import { usePendingRequests } from '../context/PendingRequestsContext'
 import ThemeToggle from './ThemeToggle'
 import Avatar from './Avatar'
 
 export default function Navbar(){
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const { pendingCount } = usePendingRequests() // INS-13
   const [menuOpen, setMenuOpen] = useState(false)
 
   function closeMenu() {
@@ -27,7 +29,7 @@ export default function Navbar(){
         </Link>
 
         <button
-          className="navbar-toggler"
+          className="navbar-toggler position-relative"
           type="button"
           aria-controls="mainNav"
           aria-expanded={menuOpen}
@@ -35,6 +37,8 @@ export default function Navbar(){
           onClick={() => setMenuOpen(!menuOpen)}
         >
           <span className="navbar-toggler-icon"></span>
+          {/* INS-13: on phones the number is inside the closed menu, so a gold dot points to it */}
+          {pendingCount > 0 && !menuOpen && <span className="navbar-dot"></span>}
         </button>
 
         <div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
@@ -55,7 +59,20 @@ export default function Navbar(){
               </li>
               {user && (
                 <li className="nav-item">
-                  <NavLink className="nav-link" to="/appointments" onClick={closeMenu}>Appointments</NavLink>
+                  {/* INS-13: with requests waiting, the link shows how many and opens that tab */}
+                  <NavLink
+                    className="nav-link"
+                    to={pendingCount > 0 ? '/appointments?tab=received' : '/appointments'}
+                    onClick={closeMenu}
+                  >
+                    Appointments
+                    {pendingCount > 0 && (
+                      <span className="badge rounded-pill badge-accent ms-1">
+                        {pendingCount}
+                        <span className="visually-hidden"> waiting for your answer</span>
+                      </span>
+                    )}
+                  </NavLink>
                 </li>
               )}
               {user?.role === 'ADMIN' && (

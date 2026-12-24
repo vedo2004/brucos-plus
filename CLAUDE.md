@@ -110,6 +110,8 @@ client/                      React app, dev server http://localhost:5173
   src/context/AuthContext.tsx  useAuth() → { user, loading, saveLogin, updateUser, logout };
                              on start calls GET /api/auth/me if a token is saved;
                              updateUser(user) after a profile save (navbar name updates)
+  src/context/PendingRequestsContext.tsx  usePendingRequests() → { pendingCount,
+                             refreshPendingCount } (INS-13)
   src/components/            Navbar (glass, sticky; Appointments/name/Admin/Log out when logged in;
                              ThemeToggle; phone menu opened/closed by React state `menuOpen`,
                              not Bootstrap's JS — every link, the logo and Log out close it,
@@ -667,6 +669,10 @@ _Keep this short. Update it when merging._
   (`Appointment.cancelReason`), server `PATCH /api/appointments/:id/cancel`. Client: `canCancel`,
   Cancel button with an optional reason in `MyAppointmentsList`, cancelled cards go to History at
   once, "Cancelled by students" in `RequestsReceivedList`. REST Client tests 76–91.
+- INS-13 Navbar count (branch `INS-13-navbar-count`): `PendingRequestsContext` counts `PENDING`
+  requests from `GET /appointments/received`; gold badge next to Appointments and a dot on the
+  phone menu button in `Navbar`; `RequestsReceivedList` refreshes the number after an answer.
+  Client only: no server change, no package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -741,8 +747,9 @@ _Keep this short. Update it when merging._
 whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-13, 15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel and INS-14 Google Calendar done; code still to come: pause, search, holidays, navbar pending count), SCH-05 and SCH-07
+Also open: ADM-08, INS-15–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
+appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count and INS-14
+Google Calendar done; code still to come: pause, search, holidays), SCH-05 and SCH-07
 (Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api, ApiError } from '../../api'
+import { usePendingRequests } from '../../context/PendingRequestsContext'
 import type { ReceivedRequest } from '../../types'
 import Avatar from '../../components/Avatar'
 import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
@@ -23,6 +24,7 @@ export default function RequestsReceivedList() {
   const [busyId, setBusyId] = useState<number | null>(null) // the request being answered right now
   const [decliningId, setDecliningId] = useState<number | null>(null) // the card whose reason box is open
   const [reason, setReason] = useState('')
+  const { refreshPendingCount } = usePendingRequests()
 
   // Loads the list when the tab opens, and again every time reloadKey changes
   useEffect(() => {
@@ -31,7 +33,8 @@ export default function RequestsReceivedList() {
       .then((data) => setRequests(data))
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [reloadKey])
+    refreshPendingCount() // INS-13: so the navbar number matches this list
+  }, [reloadKey, refreshPendingCount])
 
   // Approves or declines one request. action is the end of the URL; body is only sent when declining.
   async function answer(request: ReceivedRequest, action: 'approve' | 'decline', body?: { reason: string }) {
@@ -42,6 +45,7 @@ export default function RequestsReceivedList() {
       // Answered, so it's no longer pending: take it off the list (no need to load the list again)
       setRequests((previous) => previous.filter((r) => r.id !== request.id))
       setDecliningId(null)
+      refreshPendingCount() // INS-13: one less in the navbar
     } catch (err) {
       // e.g. 409 "already answered or cancelled": the server's message shows above the list
       setError(err instanceof Error ? err.message : 'Answering the request failed')

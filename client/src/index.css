@@ -202,6 +202,17 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 0 0 0.2rem rgba(var(--brucos-primary-rgb), 0.35);
 }
 
+/* INS-13: a gold dot on the three lines while requests wait for your answer */
+.navbar-dot {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.5rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background-color: var(--brucos-accent);
+}
+
 /* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
 .navbar-account {
   flex-direction: row;
