@@ -5,6 +5,7 @@ import type { Dormitory } from '../types'
 import Loading from './Loading'
 import ErrorMessage from './ErrorMessage'
 import EmptyState from './EmptyState'
+import Tilt from './Tilt'
 
 // UI-01: the 3 dormitories closest to the student's faculty, for the home page.
 // GET /api/dormitories already sends them closest first (DORM-08), so the first 3 are the closest.
@@ -31,12 +32,14 @@ export default function ClosestDorms() {
       <div className="row row-cols-1 row-cols-sm-3 g-4">
         {dorms.map((dorm) => (
           <div className="col" key={dorm.id}>
+            <Tilt className="h-100">
             <Link to={`/dormitories/${dorm.id}`} className="d-block text-reset text-decoration-none">
               <img src={dorm.imageUrl} className="dorm-photo w-100 rounded-4 mb-2" alt={dorm.name} />
               <div className="fw-bold">{dorm.name}</div>
               <div className="small text-body-secondary">{dorm.distanceKm} km from your faculty</div>
               <div className="small fw-bold text-brand">from {dorm.pricePerMonth} KM / month</div>
             </Link>
+            </Tilt>
           </div>
         ))}
       </div>

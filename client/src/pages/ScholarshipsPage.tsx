@@ -8,6 +8,7 @@ import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import DeadlineBadge from '../components/DeadlineBadge'
+import Tilt from '../components/Tilt'
 
 // SCH-01: one card per scholarship with an Apply button
 // SCH-02: by default only the user's program + open to all; "Show all" removes the filter
@@ -104,7 +105,7 @@ export default function ScholarshipsPage() {
 
               return (
                 <div className="col-12 col-md-6 col-lg-4" key={scholarship.id}>
-                  <div className="card h-100">
+                  <Tilt className="card h-100">
                     <div className="card-body d-flex flex-column">
                       <h2 className="h5 card-title mb-1">{scholarship.name}</h2>
                       <p className="small text-body-secondary mb-3">
@@ -155,7 +156,7 @@ export default function ScholarshipsPage() {
                         )}
                       </div>
                     </div>
-                  </div>
+                  </Tilt>
                 </div>
               )
             })}

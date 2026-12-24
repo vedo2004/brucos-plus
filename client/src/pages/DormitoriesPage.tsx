@@ -7,6 +7,7 @@ import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import PlacesMap from '../components/PlacesMap'
+import Tilt from '../components/Tilt'
 
 // DORM-01: all dorms as cards
 export default function DormitoriesPage() {
@@ -164,7 +165,7 @@ export default function DormitoriesPage() {
       <div className="row g-4">
         {visibleDorms.map((dorm) => (
           <div className="col-12 col-md-6 col-lg-4" key={dorm.id}>
-            <div className="card h-100">
+            <Tilt className="card h-100">
               <img src={dorm.imageUrl} className="card-img-top dorm-photo" alt={dorm.name} />
               <div className="card-body d-flex flex-column">
                 <h2 className="h5 card-title">{dorm.name}</h2>
@@ -178,7 +179,7 @@ export default function DormitoriesPage() {
                   </Link>
                 </div>
               </div>
-            </div>
+            </Tilt>
           </div>
         ))}
       </div>

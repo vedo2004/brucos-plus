@@ -10,6 +10,7 @@ import { formatPrice } from '../../utils/posts'
 import StarRating from '../../components/StarRating'
 import { useAuth } from '../../context/AuthContext'
 import StudyProgramSelect from '../../components/StudyProgramSelect'
+import Tilt from '../../components/Tilt'
 
 
 // INS-03, INS-04: the All posts tab. Other students' active posts, newest first.
@@ -110,7 +111,7 @@ export default function AllPostsList() {
       <div className="row g-3">
         {!loading && posts.map((post) => (
           <div className="col-12 col-md-6 col-lg-4" key={post.id}>
-            <div className="card h-100">
+            <Tilt className="card h-100">
               <div className="card-body d-flex flex-column">
                 <h2 className="h5 card-title mb-1">
                   {/* INS-05: stretched-link makes the whole card open the post */}
@@ -147,7 +148,7 @@ export default function AllPostsList() {
                   </div>
                 </div>
               </div>
-            </div>
+            </Tilt>
           </div>
         ))}
       </div>

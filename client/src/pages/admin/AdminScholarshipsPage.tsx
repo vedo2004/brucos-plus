@@ -7,6 +7,7 @@ import DeadlineBadge from '../../components/DeadlineBadge'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
+import Tilt from '../../components/Tilt'
 
 // What the New/Edit form sends along when it comes back here after saving
 type LocationState = {
@@ -93,7 +94,7 @@ export default function AdminScholarshipsPage() {
           <div className="row g-3">
             {scholarships.map((scholarship) => (
               <div className="col-12 col-md-6 col-lg-4" key={scholarship.id}>
-                <div className="card h-100">
+                <Tilt className="card h-100">
                   <div className="card-body d-flex flex-column">
                     <h2 className="h5 card-title mb-1">{scholarship.name}</h2>
                     <p className="small text-body-secondary mb-3">{scholarship.provider}</p>
@@ -158,7 +159,7 @@ export default function AdminScholarshipsPage() {
                       )}
                     </div>
                   </div>
-                </div>
+                </Tilt>
               </div>
             ))}
           </div>
