@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { SECTION_INFO } from '../sections'
+import Logo from './Logo'
 
 // UI-02: the footer at the bottom of every page: what Brucoš+ is, links to the four sections
 // (from sections.ts, like the intro pages) and who made it.
@@ -15,8 +16,8 @@ export default function Footer() {
         <div className="row g-4">
           {/* Brand and one sentence about the site */}
           <div className="col-md-5">
-            <Link className="footer-brand fw-bold text-brand text-decoration-none" to="/">
-              Brucoš<span className="text-accent">+</span>
+            <Link to="/">
+              <Logo className="logo-footer" />
             </Link>
             <p className="small text-body-secondary mt-2 mb-0">
               Dormitories, student life, scholarships and peer tutoring for students in Sarajevo, in one place.
