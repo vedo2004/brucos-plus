@@ -148,7 +148,7 @@ export default function AdminScholarshipsPage() {
                           </Link>
                           <button
                             type="button"
-                            className="btn btn-outline-primary btn-sm"
+                            className="btn btn-outline-danger btn-sm"
                             disabled={deleting}
                             onClick={() => askToDelete(scholarship.id)}
                           >
