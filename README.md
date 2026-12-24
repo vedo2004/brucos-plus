@@ -28,8 +28,11 @@ Reset to a clean demo state any time (in `server/`): `npx prisma migrate reset`.
 | Role | Email | Password |
 |---|---|---|
 | Admin | admin@unsa.ba | value of `SEED_ADMIN_PASSWORD` (default `Admin12345`) |
+| Student | amina.demo@unsa.ba | value of `SEED_DEMO_PASSWORD` (default `Student12345`) |
+| Student | kenan.demo@unsa.ba | same as above |
+| Student | lejla.demo@unsa.ba | same as above |
 
-Student accounts will be added to the seed later (NFR-06). A student you register yourself
+The demo students have posts, appointments and ratings. A student you register yourself
 gets a verification link by email — or, without `SMTP_USER`/`SMTP_PASS` in `server/.env`,
 printed in the server terminal. Open it, then log in.
 
