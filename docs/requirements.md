@@ -151,6 +151,7 @@ Editing a post's availability never changes existing appointments.
 | UI-01 | Home page `/` presents Brucoš+ and its four sections (texts from `client/src/sections.ts`) with links; visitors get Register / Log in, logged-in students quick links into the sections. No server status box. Design agreed from a mockup before code. | Should |
 | UI-02 | Footer on every page: logo + one sentence, links to the four sections, About (CS412 course, team), the Snazzy Maps credit (§2), © year. On short pages it sits at the bottom of the window. | Should |
 | UI-03 | The small one-card pages (log in, register, check email, verify email, forgot and reset password, welcome photo, 404, coming soon) look the same: one card width and a centered header (title, accent bar, short explanation). Message pages show an icon that draws itself once (shown finished when the computer asks for reduced motion). Design agreed from a mockup before code. | Should |
+| UI-04 | The navbar is a floating frosted glass pill that stays on top while scrolling. Section links, Appointments and Admin are centered; on the right: profile picture + first name (link to `/profile`), Log out and the theme button. Visitors get Log in and Register as buttons. Below 992 px a menu button opens the menu with a slide, and Log in / Register are under each other. The theme button has animated moon / sun icons, and the page fades between light and dark mode. No animations when the computer asks for reduced motion. Design agreed from a mockup before code. | Should |
 
 ## 9. Data model (12 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
@@ -188,7 +189,7 @@ intro page (AUTH-07).
 | Instructions | `/instructions`, `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
 | Appointments | `/appointments` (tabs: My appointments, Requests received, History) |
 | Profile | `/profile`, `/welcome/photo` |
-| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/users` |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` |
 
 ### Endpoints (all under `/api`)
 | Method | Path | Access | Purpose |
@@ -211,8 +212,8 @@ intro page (AUTH-07).
 | GET | /guides, /guides/:id | Login | `/:id` also returns `locations` (LIFE-06) |
 | POST/PUT/DELETE | /guides(/:id) | Admin | ADM-04 |
 | GET | /scholarships?all=true | Login | SCH-02 |
-| GET | /scholarships/:id | Login | |
-| POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05 |
+| GET | /scholarships/:id | Login | SCH-03; also returns `programs: [{ id, name }]` (ADM-05, empty when open to all) |
+| POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05; body `{ name, provider, shortDescription, description, eligibility, amount, deadline: "2027-01-15", applicationUrl, openToAll, programIds: [3, 8] }`; 400 missing field, a day that doesn't exist, link not http(s), no or unknown programs when not open to all; 404 no such scholarship |
 | GET | /posts?programId=&q=&free=true | Login | All posts without own and paused; with average rating (INS-03, 04, 17) |
 | GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
 | GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail` |

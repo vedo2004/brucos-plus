@@ -426,7 +426,7 @@ route has children between its tags; the parent's component draws what all tabs 
   <Route element={<AdminLayout />}>                                   {/* pathless: frame only */}
     <Route index element={<Navigate to="/admin/users" replace />} />  {/* exactly /admin */}
     <Route path="users" element={<AdminUsersPage />} />                {/* no leading / */}
-    <Route path="scholarships" element={<EmptyState text="Not built yet (ADM-05)" />} />
+    <Route path="scholarships" element={<AdminScholarshipsPage />} />
   </Route>
   <Route path="*" element={<NotFoundPage />} />
 </Routes>
@@ -442,18 +442,20 @@ the section the URL **starts with**
    `AdminLayout`, which already has the `container`, the "Admin" PageHeader and the tabs — so
    the page returns its content directly, wrapped in a Fragment `<>…</>`, no container, no
    PageHeader (see `AdminUsersPage`).
-2. In `routes/AdminRoutes.tsx`, replace that tab's `EmptyState` element with your page. Nothing
-   else: `ProtectedRoute adminOnly` on the `/admin/*` line in `App.tsx` already protects every tab.
+2. In `routes/AdminRoutes.tsx`, add a `<Route>` for your page inside the `AdminLayout` route, and
+   for a new tab one line in `SECTIONS` in `AdminLayout.tsx`. Nothing else: `ProtectedRoute adminOnly` on the `/admin/*` line in `App.tsx` already protects every tab.
 3. The server routes need `requireAuth, requireAdmin` (see the admin recipe in section 3).
 4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
    first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
 
-### Recipe: admin CRUD for a module (ADM-05 next — copy ADM-03 dormitories or ADM-04 guides)
-Two finished examples. **ADM-03** is the closer one when the module has numbers or many fields:
+### Recipe: admin CRUD for a module (copy ADM-03 dormitories, ADM-04 guides or ADM-05 scholarships)
+Three finished examples. **ADM-03** is the closer one when the module has numbers or many fields:
 `server/src/routes/dormitories.ts` (bottom of the file), `client/src/pages/admin/AdminDormitoriesPage.tsx`,
 `client/src/pages/admin/AdminDormitoryFormPage.tsx`. **ADM-04** (text only, plus a category filter):
 `server/src/routes/guides.ts`, `client/src/pages/admin/AdminGuidesPage.tsx`,
-`client/src/pages/admin/AdminGuideFormPage.tsx`.
+`client/src/pages/admin/AdminGuideFormPage.tsx`. **ADM-05** (a date and a list of linked rows, see
+"Dates and linked rows" below): `server/src/routes/scholarships.ts`,
+`client/src/pages/admin/AdminScholarshipsPage.tsx`, `client/src/pages/admin/AdminScholarshipFormPage.tsx`.
 
 **Server** — in the module's own file, next to the students' GETs. If a teammate owns that file,
 add your code **at the bottom** (below their routes) so you don't edit the same lines. Shortened
@@ -520,6 +522,17 @@ router.delete('/:id', requireAuth, requireAdmin, async (req, res) => {    // { m
    ```
    (a fixed word like `new` wins over `:id`; `ProtectedRoute adminOnly` on `/admin/*` protects all).
 4. Add the new client routes to `docs/requirements.md` §10 and the type to `types.ts` if needed.
+
+### Dates and linked rows (ADM-05 form)
+- **A day:** `<input type="date">` gives the text `"2027-01-15"`. The server checks it with `readDate`
+  and stores the end of that day in Sarajevo: `sarajevoToUtc(day, 23 * 60 + 59)`. For Edit,
+  `toDateInput(isoDate)` (`utils/dates.ts`) turns the stored moment back into that text.
+- **Many-to-many (scholarship ↔ study programs):** the form keeps only ids (`programIds: [3, 8]`).
+  `ProgramPicker` shows them as checkboxes per university: `selected` + `onChange`, like `value` +
+  `onChange` on an input, and every change gives a **new** array. On the server `connect` adds links
+  (POST) and `set` replaces all of them (PUT), so an unticked program is unlinked. First check that
+  every id exists (`count`), because `connect` throws on a missing row, which would be a 500.
+- **A checkbox** keeps its answer in `event.target.checked`, not in `value`.
 
 ### Number inputs and pasting (ADM-03 form)
 `<input type="number">` still gives **text** (`event.target.value` is `"185"`), and it quietly
@@ -728,8 +741,18 @@ function closeMenu() { setMenuOpen(false) }
 ```
 **A new link in the navbar needs `onClick={closeMenu}`** (the logo and Log out have it too; the
 theme toggle doesn't, so the menu stays open while switching). No `data-bs-*` attributes on the
-toggler, or Bootstrap's JS and React would both toggle it. On desktop (`navbar-expand-md`) the
+toggler, or Bootstrap's JS and React would both toggle it. From 992 px (`navbar-expand-lg`) the
 links always show, whatever `menuOpen` is.
+
+**The slide (UI-04)** is only CSS: below 992 px the collapse box is a grid whose one row grows from
+`0fr` (no height) to `1fr` (as high as the menu) when React adds `show`. A height of `auto` can't be
+animated, a grid row can. Both lists sit in one `<div className="navbar-menu">`, because the grid
+needs a single item. `visibility: hidden` keeps the Tab key out of the closed menu.
+
+**The links in the middle (UI-04):** from 992 px the collapse box and `.navbar-menu` get
+`display: contents`, so they don't count for the layout, and the logo, the links and the account are
+three items in one row. Logo and account have `flex: 1 1 0` (equal shares of the free space), which
+leaves the links in the exact middle.
 
 ### A message from navigate state ("… was saved")
 `navigate(path, { state })` stores `state` in the browser's **history entry**, not in React, so
@@ -761,7 +784,15 @@ on purpose.
 - **Dark mode** = the attribute `<html data-bs-theme="dark">`. `theme/theme.ts` sets it
   (`applyTheme`) and remembers the choice in localStorage (`brucos_theme`); without a saved
   choice it follows the computer's setting. `main.tsx` applies it before React renders (no
-  white flash); `ThemeToggle` in the navbar switches it.
+  white flash); `ThemeToggle` in the navbar switches it with `switchTheme`.
+- **The theme fade** (UI-04): `switchTheme` hands `applyTheme` to `document.startViewTransition`. The
+  browser takes a picture of the old page, runs the function and fades the picture into the new page
+  (0.5 s, `::view-transition-old/new(root)` in `index.css`). Without that feature it just switches.
+  The theme button has its own `view-transition-name`, so it's not part of the fade. It always holds
+  both icons; CSS shows one and turns the other away, depending on `data-bs-theme`.
+- **Navbar** (UI-04): `.navbar.glass` is a pill: a bit narrower than the page, `top: 0.75rem` with
+  `sticky-top`, round ends. It gives `--brucos-glass` a denser value (`--brucos-nav-glass`) only for
+  itself.
 - **Buttons** need their own rules (`.btn-primary`, `.btn-outline-primary`, `.btn-accent`)
   because Bootstrap's button colors are fixed in its CSS; they set `--bs-btn-*` variables.
   `--brucos-on-primary` / `--brucos-on-accent` are the text colors on top (chosen for contrast:

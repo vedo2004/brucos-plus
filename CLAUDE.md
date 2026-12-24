@@ -69,7 +69,8 @@ client/                      React app, dev server http://localhost:5173
                              variables pointed at it, .glass/.card, buttons, helpers,
                              animated .cloud background (stills for reduced motion)
   src/theme/theme.ts         getInitialTheme() (saved choice or OS setting), applyTheme()
-                             (sets <html data-bs-theme>, saves to localStorage brucos_theme)
+                             (sets <html data-bs-theme>, saves to localStorage brucos_theme),
+                             switchTheme() (UI-04: applyTheme inside a View Transition = page fade)
   src/App.tsx                AnimatedBackground, then a `d-flex flex-column min-vh-100` column:
                              Navbar, <main className="flex-grow-1"> with the routes, Footer
                              (UI-02: footer at the window's bottom on short pages). Routes:
@@ -92,7 +93,8 @@ client/                      React app, dev server http://localhost:5173
                              patch, delete. Adds /api prefix + Bearer token, throws
                              ApiError(message, status) using the server's { error }
   src/types.ts               shared types for backend data: Role, User, University,
-                             Faculty, StudyProgram, StudentGuide, Scholarship, AdminUser,
+                             Faculty, StudyProgram, StudentGuide, Scholarship, ScholarshipDetail
+                             (+ programs, ADM-05), AdminUser,
                              Dormitory (one row of the table, used by DORM-01/02 and ADM-03)
                              + INS: SESSION_LENGTHS, LecturePost, MyPost, InstructorRating,
                              PublicPost (card), PostDetail (detail: + availability, ownerEmail),
@@ -103,7 +105,8 @@ client/                      React app, dev server http://localhost:5173
   src/utils/dates.ts         formatDate (dd/mm/yyyy), isClosed(deadline) (SCH-04),
                              getDeadlineStatus(deadline) (SCH-06: active/closingSoon/closed),
                              DAY_MS, daysLeft(deadline) (UI-01: calendar days, both dates at
-                             midnight + Math.round, so the summer-time change doesn't break it)
+                             midnight + Math.round, so the summer-time change doesn't break it),
+                             toDateInput(isoDate) (ADM-05: → "2027-01-15" for type="date")
   src/utils/posts.ts         formatPrice (null → "Free", 15 → "15 KM"), formatRating
                              ("4.3 (12)" or "No ratings yet"), formatAvailability ("Mon
                              20:00–21:00 · Thu 18:15–20:15") (INS-01/03/05/11)
@@ -112,14 +115,17 @@ client/                      React app, dev server http://localhost:5173
                              updateUser(user) after a profile save (navbar name updates)
   src/context/PendingRequestsContext.tsx  usePendingRequests() → { pendingCount,
                              refreshPendingCount } (INS-13)
-  src/components/            Navbar (glass, sticky; Appointments/name/Admin/Log out when logged in;
-                             ThemeToggle; phone menu opened/closed by React state `menuOpen`,
-                             not Bootstrap's JS — every link, the logo and Log out close it,
-                             the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
+  src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections,
+                             Appointments, Admin; right: picture + name, Log out / Log in,
+                             Register, ThemeToggle; full from 992 px, only the picture below
+                             1200 px; phone menu opened/closed by React state `menuOpen`, not
+                             Bootstrap's JS, slides with CSS — every link, the logo and Log out
+                             close it, the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
                              logged out shows that section's SectionIntroPage instead of
                              redirecting to /login, AUTH-07), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
-                             optional subtitle and actions), ThemeToggle (🌙/☀️),
+                             optional subtitle and actions), ThemeToggle (UI-04: SVG moon and sun that
+                             turn in and out),
                              AnimatedBackground (3 drifting color clouds),
                              ChangePasswordForm (AUTH-09: current/new/confirm, own state),
                              Avatar (AUTH-04: picture or initials in a circle, size prop;
@@ -134,6 +140,8 @@ client/                      React app, dev server http://localhost:5173
                              PostForm (INS-01/02: one form for New and Edit post),
                              StudyProgramSelect (INS-01/04: programs grouped by university
                              and faculty; used by the post form and the All posts filter),
+                             ProgramPicker (ADM-05: choose several programs, checkboxes per
+                             university, Choose all / Clear all; the form keeps the ids),
                              PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers
                              with popups, faculty marker, zoom to fit), Footer (UI-02: glass,
                              logo + one sentence, Sections links from SECTION_INFO, About with
@@ -209,7 +217,12 @@ client/                      React app, dev server http://localhost:5173
                              filter ?category=, New guide, View / Edit / Delete with the
                              question and its error in the card, "… was saved" from navigate
                              state, cleared like in the Dormitories tab), AdminGuideFormPage (ADM-04: one form for
-                             /admin/guides/new and /admin/guides/:id/edit, image preview)
+                             /admin/guides/new and /admin/guides/:id/edit, image preview),
+                             AdminScholarshipsPage (ADM-05: cards in the API's order — open first,
+                             nearest deadline on top; loads ?all=true; View / Edit / Delete like
+                             the Dormitories tab), AdminScholarshipFormPage (ADM-05: one form for
+                             /admin/scholarships/new and /admin/scholarships/:id/edit; deadline
+                             as a day with its badge, "Open to all" or ProgramPicker)
   src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts, ?tab=mine),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
                              program filter ?program= — default own program, "all" = All
@@ -322,7 +335,10 @@ server/                      Express API, http://localhost:3000
                              POST /, PUT /:id, DELETE /:id (requireAuth, requireAdmin per route);
                              readDormInput checks the 12 fields for POST and PUT
   src/routes/scholarships.ts GET /api/scholarships (?all=true; open first by deadline, closed
-                             last), GET /api/scholarships/:id (requireAuth)
+                             last), GET /api/scholarships/:id (+ programs) (requireAuth);
+                             ADM-05 at the bottom: POST /, PUT /:id, DELETE /:id (requireAuth,
+                             requireAdmin per route); readScholarshipInput checks the fields,
+                             checkProgramsExist the program ids
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
                              PUT /me/password (AUTH-09), POST /me/avatar (AUTH-04 upload or
                              replace, multer field "avatar"), DELETE /me/avatar (remove)
@@ -426,9 +442,11 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   where it starts (`from`), `both` keeps it hidden during an `animation-delay`, and every
   animation gets a line in the `prefers-reduced-motion` rule **with the same selector** (a weaker
   one like `.status-icon *` loses on specificity, and the icon keeps moving).
-- **Polish now (19–23 Dec):** the footer (UI-02), the home page (UI-01) and the auth pages + 404 +
-  Coming soon (UI-03) are done; next are visual polish redesigns of Vedad's admin panel and
-  profile page, each agreed from a mockup before code. The intro pages, the footer and the home
+- **Navbar (UI-04):** a new link goes into the middle list, needs `onClick={closeMenu}`, and must
+  still fit at 992 px as admin with pending requests (the row is almost full there).
+- **Polish (19–24 Dec):** the footer (UI-02), the home page (UI-01), the auth pages + 404 +
+  Coming soon (UI-03) and the navbar (UI-04) are done; next are visual polish redesigns of Vedad's
+  admin panel and profile page, each agreed from a mockup before code. The intro pages, the footer and the home
   page read the section texts from `client/src/sections.ts` — change a section's title or text
   there, once.
 
@@ -531,8 +549,9 @@ npm run typecheck           # tsc, no output = OK
 npm install
 npm run dev                 # http://localhost:5173
 npm run build               # type check + production build
-npm run lint                # oxlint: 2 known warnings — AuthContext.tsx (accepted) and
-                            # AllPostsList.tsx set-state-in-effect (INS, not fixed yet)
+npm run lint                # oxlint: 3 known warnings — AuthContext.tsx and
+                            # PendingRequestsContext.tsx (accepted), AllPostsList.tsx
+                            # set-state-in-effect (INS, not fixed yet)
 
 # useful (server/)
 npx prisma studio           # browse the database at http://localhost:5555
@@ -735,8 +754,8 @@ _Keep this short. Update it when merging._
 - Polish check (19 Dec): 39 pages at phone and desktop width, light and dark, as visitor, student
   and admin — no sideways scrolling, no broken images, no console errors, no bugs in Vedad's areas.
   Inconsistencies found: auth card widths and title alignment differed, check-email / 404 /
-  Coming soon had no card (fixed by UI-03); the admin Scholarships tab says "Not built yet
-  (ADM-05)" and the admin panel is all card grids (next: admin redesign).
+  Coming soon had no card (fixed by UI-03); the admin Scholarships tab said "Not built yet"
+  (fixed by ADM-05) and the admin panel is all card grids (next: admin redesign).
 - UI-03 auth pages (PR #61, agreed from a mockup): `CenteredCard` for login, register (three
   `fieldset` groups: Where you study / About you / Your login), check email, verify email, forgot
   and reset password, welcome photo (`AvatarUpload centered`), 404 and Coming soon — one width,
@@ -748,23 +767,30 @@ _Keep this short. Update it when merging._
 - LIFE-06 guide map: `GuideLocation` table + migration `guide_locations`, 29 seed places,
   `GET /api/guides/:id` includes `locations`. Guide page: "On the map" section with `PlacesMap`
   (no faculty marker), popup with name, address and a Directions link.
+- UI-04 navbar (PR #69, agreed from a mockup): floating glass pill, links centered, picture + name on
+  the right, Log in / Register as buttons, sliding phone menu, animated moon / sun, page fade between
+  the themes (`switchTheme`). Full navbar from 992 px, which fixed sideways scrolling at 768 px.
+  Client only, no package. **A teammate still has to click through it** (merged by its author).
+- ADM-05 scholarships admin (Vedad, PR #72): `POST /api/scholarships`, `PUT`/`DELETE
+  /api/scholarships/:id` (admin only, per route, at the bottom of `routes/scholarships.ts`); `GET
+  /:id` also sends `programs`. Admin tab **Scholarships** and one New/Edit form with `ProgramPicker`.
+  No schema change. **A teammate still has to click through it** (merged by its author).
 
-**Not done yet:** ADM-05 (scholarships — Ahmed's module; **on hold** until the professor answers
-whether scholarships may come from an RSS feed; who builds it is still to agree). ADM-07 (Should:
+**Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
+RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
 Also open: ADM-08, INS-16–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
 appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count, INS-14
 Google Calendar and INS-15 holidays done; code still to come: pause, search), SCH-05 and SCH-07
-(Should), NFR-07 README (still says demo students come later; add them), LIFE-04, LIFE-05
+(Should), LIFE-04, LIFE-05
 (animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).
 
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
-their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`);
-on a phone the navbar menu opens without Bootstrap's slide animation (React state, #55).
+their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`).
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -772,10 +798,9 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–04/06 are done, and so are UI-01, UI-02 and UI-03. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-04. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
-if time allows, NFR-07 README, docs. ADM-05 (once the professor answers): copy ADM-03 — it has
-numbers and a fuller form than guides; recipe in `docs/how-it-works.md`. ADM-04 form: fields for
+if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
 with `<Avatar user={...} />` (e.g. post owners in Instructions: select `firstName`, `lastName`,
 `avatarUrl`).

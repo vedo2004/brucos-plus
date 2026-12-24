@@ -34,6 +34,8 @@ decision written here won't be "forgotten" in a teammate's session.
       by admins? Asked the professor (12 Dec). Until the answer, ADM-05 (scholarship admin CRUD)
       and further scholarship work wait. Note: an RSS item usually has only a title, link, date and
       description — no eligibility list and no study programs (SCH-02 filters by program).
+      *24 Dec: ADM-05 no longer waits for this — admins enter scholarships by hand (built). The
+      plan for an import that still goes through the admin is in the log (24 Dec).*
 
 ## Log
 - 2026-12-04 — Prisma pinned to 6.19.x (install with `@6`). Reason: Prisma 7+/8 work very
@@ -652,7 +654,7 @@ decision written here won't be "forgotten" in a teammate's session.
   without a reload, so Bootstrap never closed the menu after a link was tapped. Every link, the
   logo and Log out call `closeMenu`; the theme toggle doesn't. Accepted: no slide animation any
   more (keeping it would need Bootstrap's JS API and `@types/bootstrap` — not worth a new
-  dependency for this).
+  dependency for this). *24 Dec: it slides again, with CSS only (UI-04, see below).*
 - 2026-12-19 — "… was saved" in the admin Dormitories and Guides tabs (PR #57): read once into
   `useState`, then the history entry is replaced with the same address and `state: null`, so a
   refresh no longer shows it again. Side effect, accepted: in the Guides tab the message now stays
@@ -813,6 +815,32 @@ decision written here won't be "forgotten" in a teammate's session.
   (free plan: 500 requests a month). No new table.
 - 2026-12-24 — INS-15 **existing appointments** on a holiday stay; only new bookings are refused.
 - 2026-12-24 — INS-15 **credit** in the footer and README, because the free plan requires it.
+- 2026-12-24 — UI-04 navbar (PR #69, agreed from a mockup): a floating glass **pill** instead of a
+  full-width bar. Its glass is a bit denser (`--brucos-nav-glass`), because links were hard to read
+  in dark mode when a white guide logo scrolled behind it. Links in the exact middle, the account
+  (picture + name, Log out, theme) on the right; between 992 and 1199 px only the picture, because
+  the name doesn't fit next to all the links.
+- 2026-12-24 — UI-04 **breakpoint** `navbar-expand-lg` (992 px) instead of `md` (768 px): at 768 px
+  the logged-in navbar was wider than the page, so the whole page scrolled sideways (NFR-05).
+- 2026-12-24 — UI-04 **phone menu slides** with CSS only: a grid row grows from `0fr` to `1fr`. This
+  replaces the 19 Dec "no slide animation"; React still only adds or removes `show`, and no Bootstrap
+  JS is needed. Closed, the menu is `visibility: hidden`, so the Tab key skips its links.
+- 2026-12-24 — UI-04 **theme fade** with the browser's View Transitions
+  (`document.startViewTransition`) instead of a CSS `transition` on every element. An older browser
+  switches at once. The theme button is left out of the fade, so its icon can be seen turning.
+- 2026-12-24 — ADM-05 built by Vedad (PR #72) after the ADM-03 pattern. The form sends the deadline
+  as a day; the server stores 23:59 Sarajevo time of that day (`readDate` + `sarajevoToUtc`). A
+  past day is allowed (a closed scholarship can still be edited); the form shows the SCH-06 badge.
+- 2026-12-24 — ADM-05 **programs**: "Open to all" or at least one program (400 otherwise). A new
+  scholarship starts with "Open to all" **off**, so nobody publishes to everyone by accident. When it
+  is on, the server stores no programs. PUT replaces the whole list (`set`).
+- 2026-12-24 — **Plan, not built:** import from stipendije.ba. The admin panel lists their newest
+  posts, and "Use this" opens the New scholarship form partly filled in; the admin adds the deadline,
+  amount and programs and saves. Reason: their posts have no fields for these, and many posts are
+  news, not calls. No drafts in the database, so unfinished scholarships can never reach students.
+  Use their JSON (`/wp-json/wp/v2/posts`) instead of RSS: no XML package. It needs a new field
+  `sourceUrl` and the credit "Source: Stipendije.ba" (their terms allow non-commercial reuse with
+  the source named).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
