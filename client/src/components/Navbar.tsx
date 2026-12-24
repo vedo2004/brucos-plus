@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext'
 import { usePendingRequests } from '../context/PendingRequestsContext'
 import ThemeToggle from './ThemeToggle'
 import Avatar from './Avatar'
+import Logo from './Logo'
 
 export default function Navbar(){
   const { user, logout } = useAuth()
@@ -24,8 +25,8 @@ export default function Navbar(){
     return (
     <nav className="navbar navbar-expand-lg sticky-top glass">
       <div className="container">
-        <Link className="navbar-brand fw-bold text-brand" to="/" onClick={closeMenu}>
-            Brucoš<span className="text-accent">+</span>
+        <Link className="navbar-brand" to="/" onClick={closeMenu}>
+            <Logo />
         </Link>
 
         <button

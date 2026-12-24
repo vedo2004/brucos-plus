@@ -393,12 +393,6 @@ h1, h2, h3, h4, h5, h6,
   box-shadow: 0 -4px 24px var(--brucos-shadow);
 }
 
-/* Same font as the navbar logo, a bit bigger than the footer text */
-.footer-brand {
-  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
-  font-size: 1.25rem;
-}
-
 /* Footer links: quiet grey, brand color on hover */
 .footer ul a {
   color: var(--brucos-muted);
@@ -538,6 +532,23 @@ h1, h2, h3, h4, h5, h6,
   .btn:not(.btn-link):active {
     transform: none;
   }
+}
+
+/* ---------- Logo ---------- */
+/* UI-08: only the height is set, the width follows. Each theme shows its own version. */
+.logo {
+  height: 1.875rem;
+  width: auto;
+}
+.logo-footer {
+  height: 2.5rem;
+}
+.logo-hero {
+  height: clamp(4.5rem, 12vw, 7.5rem); /* grows with the window, between these two sizes */
+}
+[data-bs-theme='light'] .logo-dark,
+[data-bs-theme='dark'] .logo-light {
+  display: none;
 }
 
 /* ---------- Tilt cards ---------- */
