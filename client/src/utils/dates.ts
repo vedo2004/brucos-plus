@@ -43,3 +43,9 @@ export function daysLeft(isoDate: string): number {
   // Math.round, not floor: a day with a clock change (end of March, end of October) is 23 or 25 hours
   return Math.round((deadline.getTime() - today.getTime()) / DAY_MS)
 }
+
+// ADM-05: the same day for an <input type="date">, which only understands "2027-01-15".
+// Sweden writes dates exactly like that, so its format saves us building the text by hand.
+export function toDateInput(isoDate: string): string {
+  return new Date(isoDate).toLocaleDateString('sv-SE')
+}

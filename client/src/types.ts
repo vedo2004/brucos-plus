@@ -76,6 +76,11 @@ export type Scholarship = {
   createdAt: string
 }
 
+// ADM-05: GET /api/scholarships/:id also sends the programs it is for (empty when open to all)
+export type ScholarshipDetail = Scholarship & {
+  programs: { id: number; name: string }[]
+}
+
 // ADM-06: one user in the admin list (GET /api/admin/users). Never has passwordHash.
 export type AdminUser = {
   id: number
