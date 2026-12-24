@@ -16,6 +16,7 @@ import {
 import { getInstructorRatings } from '../utils/ratings'
 import { BOOKING_DAYS, isInBookingWindow, readDate, weekdayOf } from '../utils/time'
 import { buildDaySlots, sarajevoDayRange } from '../utils/slots'
+import { checkNotHoliday } from '../utils/holidays'
 import type { Prisma, Role } from '../generated/prisma/client'
 
 const router = Router()
@@ -268,6 +269,8 @@ router.get('/:id/slots', requireAuth, async (req, res) => {
   if (!post.isActive) {
     throw new HttpError(409, 'This post is paused and cannot be booked')
   }
+
+  await checkNotHoliday(date) // INS-15: 400 on a holiday
 
   // 3. The instructor's appointments that touch this day, on ALL their posts
   //    (an appointment touches the day when it starts before the day ends and ends after it starts)

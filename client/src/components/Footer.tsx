@@ -40,10 +40,17 @@ export default function Footer() {
             <h2 className="h6 fw-bold mb-3">About</h2>
             <p className="small text-body-secondary mb-2">A course project for CS412 Web Application Development.</p>
             <p className="small text-body-secondary mb-2">Made by Vedad, Husein and Ahmed Behaudin.</p>
-            <p className='small text-body-secondary mb-0'>Map style: "Muted Blue" by Anonymous,{' '}
+            <p className='small text-body-secondary mb-2'>Map style: "Muted Blue" by Anonymous,{' '}
             <a href="https://snazzymaps.com/style/83/muted-blue" target="_blank" rel="noreferrer">
              Snazzy Maps
             </a></p>
+            {/* INS-15: Calendarific's free plan asks for this credit */}
+            <p className="small text-body-secondary mb-0">
+              Holidays:{' '}
+              <a href="https://calendarific.com" target="_blank" rel="noreferrer">
+                Calendarific
+              </a>
+            </p>
           </div>
         </div>
 

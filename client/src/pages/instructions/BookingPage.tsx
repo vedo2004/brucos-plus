@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, ApiError } from '../../api'
-import type { Appointment, BookingInput, DaySlots, PostDetail } from '../../types'
+import type { Appointment, BookingInput, DaySlots, Holiday, PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
 import { formatPrice, formatRating } from '../../utils/posts'
 import {
@@ -56,6 +56,16 @@ export default function BookingPage() {
   // The 31 days of the strip, worked out once when the page opens.
   // useState(bookingDays) with no () runs bookingDays only on the first render.
   const [days] = useState(bookingDays)
+
+  // INS-15: the holidays in those days (GET /api/holidays)
+  const [holidays, setHolidays] = useState<Holiday[]>([])
+
+  useEffect(() => {
+    api
+      .get<Holiday[]>('/holidays')
+      .then((data) => setHolidays(data))
+      .catch(() => {}) // without the list no day is grey, but the server still refuses a holiday
+  }, [])
 
   // Load the post (GET /api/posts/:id): title, owner, price, session length and weekly slots
   useEffect(() => {
@@ -224,6 +234,7 @@ export default function BookingPage() {
                   <DayPicker
                     days={days}
                     availability={post.availability}
+                    holidays={holidays}
                     selected={date}
                     onPick={pickDate}
                     ownerName={post.owner.firstName}

@@ -1,10 +1,11 @@
-import { WEEKDAYS_SHORT, type AvailabilitySlot } from '../types'
+import { WEEKDAYS_SHORT, type AvailabilitySlot, type Holiday } from '../types'
 import { formatLongDate, type BookingDay } from '../utils/booking'
 import { formatAvailability } from '../utils/posts'
 
 type Props = {
   days: BookingDay[] // today and the next 30 days
   availability: AvailabilitySlot[] // the post's weekly slots
+  holidays: Holiday[] // INS-15: holidays in these days
   selected: string | null // the picked date, e.g. "2026-12-24"
   onPick: (date: string) => void
   ownerName: string // the instructor's first name, for the texts
@@ -13,7 +14,8 @@ type Props = {
 // INS-06, step 1 (Day): one button per day. Days whose weekday has no availability slot are
 // greyed out and can't be picked. A sideways strip on a phone, a 7-column calendar on a laptop
 // (the CSS in index.css switches between them).
-export default function DayPicker({ days, availability, selected, onPick, ownerName }: Props) {
+// INS-15: holidays are greyed out too, and listed under the days with their names.
+export default function DayPicker({ days, availability, holidays, selected, onPick, ownerName }: Props) {
   // The post's times on one weekday, e.g. ["09:00–12:00", "16:00–19:00"]
   function timesOn(weekday: number): string[] {
     return availability
@@ -46,7 +48,10 @@ export default function DayPicker({ days, availability, selected, onPick, ownerN
           ))}
 
           {days.map((day) => {
-            const available = timesOn(day.weekday).length > 0
+            const holiday = holidays.find((h) => h.date === day.date) // INS-15
+            const available = timesOn(day.weekday).length > 0 && !holiday
+            // For screen readers: why this day can't be picked
+            const reason = holiday ? `, ${holiday.name}, holiday` : available ? '' : ', not available'
             const isSelected = day.date === selected
             return (
               <button
@@ -55,7 +60,7 @@ export default function DayPicker({ days, availability, selected, onPick, ownerN
                 className={`booking-day${isSelected ? ' selected' : ''}`}
                 disabled={!available}
                 aria-pressed={isSelected}
-                aria-label={`${formatLongDate(day.date)}${available ? '' : ', not available'}`}
+                aria-label={`${formatLongDate(day.date)}${reason}`}
                 onClick={() => onPick(day.date)}
               >
                 <span className="booking-day-weekday">{day.weekdayShort}</span>
@@ -65,6 +70,14 @@ export default function DayPicker({ days, availability, selected, onPick, ownerN
             )
           })}
         </div>
+
+        {/* INS-15: which of the grey days are holidays */}
+        {holidays.length > 0 && (
+          <p className="small text-body-secondary mt-3 mb-0">
+            <span className="fw-bold">Holidays, no booking:</span>{' '}
+            {holidays.map((h) => `${formatLongDate(h.date)} (${h.name})`).join(' · ')}
+          </p>
+        )}
       </div>
 
       <aside className="col-12 col-lg-4">

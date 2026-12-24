@@ -194,6 +194,12 @@ export type DaySlots = {
   slots: DaySlot[] // [] = no availability that day
 }
 
+// INS-15: one holiday, as GET /api/holidays sends it (only today → +30 days)
+export type Holiday = {
+  date: string // "2027-01-01"
+  name: string // "New Year's Day"
+}
+
 // INS-06: what the booking page sends to POST /api/appointments
 export type BookingInput = {
   postId: number

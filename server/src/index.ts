@@ -13,6 +13,7 @@ import postRoutes from './routes/posts'
 import dormitoryRoutes from './routes/dormitories'
 import appointmentRoutes from './routes/appointments'
 import instructorRoutes from './routes/instructors'
+import holidayRoutes from './routes/holidays'
 
 const app = express()
 
@@ -37,6 +38,7 @@ app.use('/api/posts', postRoutes)
 app.use('/api/dormitories', dormitoryRoutes)
 app.use('/api/appointments', appointmentRoutes)
 app.use('/api/instructors', instructorRoutes)
+app.use('/api/holidays', holidayRoutes)
 
 app.use('/api', notFound)
 app.use(errorHandler)
