@@ -20,6 +20,7 @@
   --brucos-glow-gold: rgba(245, 158, 11, 0.3);
   --brucos-skyline: rgba(30, 58, 138, 0.12);
   --brucos-star-empty: #cbd5e1;
+  --brucos-nav-glass: rgba(255, 255, 255, 0.6);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -53,6 +54,7 @@
   --brucos-glow-gold: rgba(251, 191, 36, 0.16);
   --brucos-skyline: rgba(59, 130, 246, 0.2);
   --brucos-star-empty: #475569;
+  --brucos-nav-glass: rgba(15, 23, 42, 0.82);
 
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
@@ -168,9 +170,25 @@ h1, h2, h3, h4, h5, h6,
   border-radius: 1.5rem;
 }
 
+/* UI-04: the navbar is a floating glass pill */
 .navbar.glass {
-  border-width: 0 0 1px 0;
-  box-shadow: 0 4px 24px var(--brucos-shadow);
+  --brucos-glass: var(--brucos-nav-glass); /* denser glass, only inside the navbar */
+  top: 0.75rem;
+  width: calc(100% - 1.5rem);
+  max-width: 70rem;
+  margin: 0.75rem auto 0;
+  padding: 0.375rem 0.5rem;
+  border-radius: 1.75rem;
+}
+
+/* The links are small pills too; the open page's link gets a soft background */
+.navbar .nav-link {
+  border-radius: 1.75rem;
+  white-space: nowrap;
+}
+.navbar .nav-link.active {
+  color: var(--brucos-text);
+  background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
 
