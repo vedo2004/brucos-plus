@@ -108,7 +108,7 @@ body {
   background-color: var(--brucos-bg);
 }
 
-/* Headings, the logo and big titles use Oswald; all other text stays DM Sans */
+/* Headings, the logo and big titles use Oswald; all other text is Manrope */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .display-3,
