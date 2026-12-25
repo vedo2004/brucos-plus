@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation } from 'react-router'
 import PageHeader from '../../components/PageHeader'
+import { useOpenTabInView } from '../../hooks/useOpenTabInView'
 
 // ADM-02: the admin panel. Each tab is its own page with its own URL (requirements §10);
 // the page of the open tab is shown where <Outlet /> is.
@@ -12,41 +13,22 @@ const SECTIONS = [
 ]
 
 export default function AdminLayout() {
-  const location = useLocation()
-  const navigate = useNavigate()
-
-  // The section the open page belongs to. "Starts with", so /admin/guides/new still counts as
-  // Student life guides (the NavLink tabs already work like that).
-  const currentSection = SECTIONS.find((section) => location.pathname.startsWith(section.path))
+  const { pathname } = useLocation()
+  const tabPill = useOpenTabInView(pathname)
 
   return (
     <div className="container py-5">
       <PageHeader title="Admin" subtitle="Manage users and the content students see." />
 
-      {/* Wider screens (768px and up): tabs. NavLink adds "active" to the tab of the open page. */}
-      <ul className="nav nav-tabs mb-4 d-none d-md-flex">
+      {/* One glass pill, like on Student life: on phones it can be swiped sideways.
+          NavLink adds "active" to the tab of the open page, also on /admin/guides/new. */}
+      <nav className="glass tab-switch tab-switch-lg mb-4" aria-label="Admin sections" ref={tabPill}>
         {SECTIONS.map((section) => (
-          <li className="nav-item" key={section.path}>
-            <NavLink to={section.path} className="nav-link">
-              {section.label}
-            </NavLink>
-          </li>
-        ))}
-      </ul>
-
-      {/* Smaller screens: a dropdown, like Student life */}
-      <select
-        className="form-select mb-4 d-md-none"
-        aria-label="Admin section"
-        value={currentSection?.path ?? ''}
-        onChange={(event) => navigate(event.target.value)}
-      >
-        {SECTIONS.map((section) => (
-          <option key={section.path} value={section.path}>
+          <NavLink key={section.path} to={section.path} className="tab-switch-btn">
             {section.label}
-          </option>
+          </NavLink>
         ))}
-      </select>
+      </nav>
 
       <Outlet />
     </div>
