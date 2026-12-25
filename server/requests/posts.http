@@ -469,3 +469,99 @@ Authorization: Bearer {{aminaToken}}
 ### 70. Clean-up: Amina deletes the post WITHOUT email (send 24 and 65 first) → 204
 DELETE {{baseUrl}}/posts/{{aminaNoEmailPost.response.body.id}}
 Authorization: Bearer {{aminaToken}}
+
+### ───────────── Pause / resume (INS-16) ─────────────
+### Send 0, 24 and 28 first, then 71–85 in order.
+
+### 71. Kenan creates a post to pause → 201 with isActive: true
+# @name toPause
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Pause test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 72. Without a token → 401 "Please log in"
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Content-Type: application/json
+
+{ "isActive": false }
+
+### 73. Amina pauses Kenan's post → 403 "You can only change your own posts"
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### 74. The admin pauses Kenan's post → 403 (admins can delete posts, not change them)
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### 75. Empty body → 400 "isActive must be true or false"
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 76. Text instead of true/false → 400 "isActive must be true or false"
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isActive": "false" }
+
+### 77. Post that doesn't exist → 404 "Post not found"
+PATCH {{baseUrl}}/posts/999999/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### 78. Kenan pauses it → 200 with isActive: false (send it twice: still 200 and false)
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isActive": false }
+
+### 79. All posts as Amina → 200, no "Pause test"
+GET {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+
+### 80. Tomorrow's times → 409 "This post is paused and cannot be booked"
+GET {{baseUrl}}/posts/{{toPause.response.body.id}}/slots?date={{$datetime "YYYY-MM-DD" 1 d}}
+Authorization: Bearer {{aminaToken}}
+
+### 81. Amina books it anyway → 409 "This post is paused and cannot be booked"
+POST {{baseUrl}}/appointments
+Authorization: Bearer {{aminaToken}}
+Content-Type: application/json
+
+{ "postId": {{toPause.response.body.id}}, "startTime": "{{$datetime iso8601 1 d}}", "sessions": 1 }
+
+### 82. Editing doesn't resume it → 200, isActive still false
+PUT {{baseUrl}}/posts/{{toPause.response.body.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Pause test (edited)", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "isActive": true, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 83. Kenan resumes it → 200 with isActive: true
+PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "isActive": true }
+
+### 84. All posts as Amina → 200, "Pause test (edited)" is back
+GET {{baseUrl}}/posts
+Authorization: Bearer {{aminaToken}}
+
+### 85. Clean-up: Kenan deletes it → 204
+DELETE {{baseUrl}}/posts/{{toPause.response.body.id}}
+Authorization: Bearer {{token}}
