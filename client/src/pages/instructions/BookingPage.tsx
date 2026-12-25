@@ -222,7 +222,7 @@ export default function BookingPage() {
                   {formatLongDate(date)} at {timeText}. {post.owner.firstName} will approve or decline it.
                 </p>
                 <Link to="/appointments" className="fw-semibold">
-                  Go to My appointments →
+                  Go to Appointments →
                 </Link>
               </div>
             ) : (

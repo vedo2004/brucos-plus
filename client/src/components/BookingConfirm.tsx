@@ -70,7 +70,7 @@ export default function BookingConfirm({
       />
       <div className="d-flex justify-content-between small text-body-secondary mt-2">
         <span>
-          {ownerFirstName} approves or declines your request. You can follow it in My appointments.
+          {ownerFirstName} approves or declines your request. You can follow it in Appointments.
         </span>
         <span>
           {note.length}/{MAX_NOTE_LENGTH}
