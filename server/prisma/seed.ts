@@ -2,6 +2,7 @@ import 'dotenv/config'
 import bcrypt from 'bcrypt'
 import { PrismaClient } from '../src/generated/prisma/client'
 import { universities } from './universities'
+import { scholarships, type ProgramPick } from './scholarships'
 
 const prisma = new PrismaClient()
 
@@ -364,139 +365,6 @@ const guideLocations: Record<string, SeedLocation[]> = {
     { name: 'Student Health Clinic', address: 'Patriotske lige 36, Sarajevo', latitude: 43.869681, longitude: 18.41235 },
   ],
 }
-// Which study programs a scholarship is for.
-// domain = the university's emailDomain; names = program names at that university.
-// No names = every program of that university.
-type ProgramPick = {
-  domain: string
-  names?: string[]
-}
-
-// What a scholarship looks like in the seed (SCH-01–04)
-type SeedScholarship = {
-  name: string
-  provider: string
-  shortDescription: string
-  description: string
-  eligibility: string
-  amount: string
-  deadline: Date
-  applicationUrl: string
-  openToAll: boolean
-  programs: ProgramPick[]
-}
-
-// SCH-01–04: demo scholarships. Providers, links and the ZIRA, Hastor and Klika amounts are real (checked Dec 2026),
-// other amounts and the eligibility lists are simplified, and every deadline except ZIRA's is a DEMO
-// date. ZIRA's deadline is real and already passed, so there is one "Closed" card (SCH-04).
-const scholarships: SeedScholarship[] = [
-  {
-    name: 'ZIRA Scholarships Fund Zijah Rašidagić',
-    provider: 'ZIRA',
-    shortDescription:
-      '20 scholarships for ICT students: 10 for outstanding students and 10 for students from families in need.',
-    description: [
-      'ZIRA, a Sarajevo software company, awards 20 scholarships for the academic year: 10 for outstanding students and 10 for students from socially disadvantaged families.',
-      'You apply online with a motivation letter and a CV. In the letter, say which of the two categories you apply for.',
-      'Scholars also get priority for the ZIRA Talent Academy.',
-    ].join('\n'),
-    eligibility: [
-      '- Citizen of Bosnia and Herzegovina',
-      '- Full-time student of an ICT study program in BiH',
-      '- Average grade of at least 7.5 in the previous year',
-      '- No other scholarship and not employed',
-    ].join('\n'),
-    amount: '300 KM/month',
-    deadline: new Date('2026-10-16T23:59:00'),
-    applicationUrl: 'https://zira.recruitee.com/o/zira-scholarships-fund-zijah-rasidagic',
-    openToAll: false,
-    programs: [
-      { domain: 'unsa.ba', names: ['Computer Science and Informatics'] },
-      { domain: 'ius.edu.ba', names: ['Computer Sciences and Engineering'] },
-      { domain: 'ssst.edu.ba', names: ['Computer Science'] },
-      {
-        domain: 'ibu.edu.ba',
-        names: ['Information Technologies', 'Software Engineering'],
-      },
-    ],
-  },
-  {
-    name: 'Scholarship for Exceptionally Successful Students',
-    provider: 'Ministry for Science, Higher Education and Youth of Sarajevo Canton',
-    shortDescription: 'Yearly scholarship from Sarajevo Canton for students with excellent grades.',
-    description: [
-      'Sarajevo Canton gives scholarships to its most successful students. The ministry publishes a public call on its website, and a commission ranks the applicants.',
-      'After the preliminary list is published, you have a few days to file a complaint before the final list.',
-    ].join('\n'),
-    eligibility: [
-      '- Full-time student at a higher education institution',
-      '- Residence in Sarajevo Canton',
-      "- High average grade (the exact limit is in each year's call)",
-    ].join('\n'),
-    amount: "Set in each year's public call",
-    deadline: new Date('2027-01-15T23:59:00'),
-    applicationUrl: 'https://mon.ks.gov.ba',
-    openToAll: true,
-    programs: [],
-  },
-  {
-    name: 'IUS Scholarship for Successful Students',
-    provider: 'International University of Sarajevo',
-    shortDescription: 'Tuition discount for IUS students with high grades.',
-    description: [
-      'IUS lowers the tuition fee for students with a high grade average. The size of the discount depends on your average.',
-      'Ask the Student Affairs office which documents you need for the current year.',
-    ].join('\n'),
-    eligibility: [
-      '- Enrolled IUS student',
-      '- High grade average in the previous year',
-      '- No failed courses in the previous year',
-    ].join('\n'),
-    amount: 'Tuition discount, depends on your grade average',
-    deadline: new Date('2027-03-01T23:59:00'),
-    applicationUrl: 'https://www.ius.edu.ba',
-    openToAll: false,
-    programs: [{ domain: 'ius.edu.ba' }],
-  },
-  {
-    name: 'Klika Foundation Scholarship',
-    provider: 'Klika',
-    shortDescription: 'One-time scholarship for final-year students of the University of Sarajevo.',
-    description: [
-      'Klika, one of the largest IT companies in BiH, gives one-time scholarships to students of public faculties through the Klika Foundation.',
-      'The call is usually open in summer, for the next academic year.',
-    ].join('\n'),
-    eligibility: [
-      '- Student of a public faculty of the University of Sarajevo',
-      '- In the final year of first or second cycle studies',
-    ].join('\n'),
-    amount: '1000 KM (one-time)',
-    deadline: new Date('2027-08-15T23:59:00'),
-    applicationUrl: 'https://klika.ba',
-    openToAll: false,
-    programs: [{ domain: 'unsa.ba' }],
-  },
-  {
-    name: 'Hastor Foundation Student Scholarship',
-    provider: 'Hastor Foundation',
-    shortDescription: 'Monthly scholarship with mentoring, for students who want to volunteer in their community.',
-    description: [
-      'The Hastor Foundation pays its scholarship every month of the year and adds a 13th payment for students who improve their results.',
-      'Scholars meet once a month for mentoring and workshops, and volunteer in their local community.',
-      'The call for students is usually published in October and you apply online.',
-    ].join('\n'),
-    eligibility: [
-      '- Full-time student at a university in BiH',
-      '- Ready to volunteer every month',
-      '- Good grades and motivation (checked in an interview)',
-    ].join('\n'),
-    amount: '300 KM/month',
-    deadline: new Date('2027-10-31T23:59:00'),
-    applicationUrl: 'https://fondacijahastor.ba/stipendije/',
-    openToAll: true,
-    programs: [],
-  },
-]
 
 // ---------- INS demo data (Phase 0) ----------
 // Demo students who teach. All log in with SEED_DEMO_PASSWORD (default Student12345).
