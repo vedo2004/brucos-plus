@@ -584,6 +584,12 @@ h1, h2, h3, h4, h5, h6,
   color: var(--brucos-btn-text);
   box-shadow: 0 2px 16px var(--brucos-btn-rest-glow);
 }
+/* Dark mode: white is too bright for a tab this big, so a deep blue */
+[data-bs-theme='dark'] .tab-switch-btn.active {
+  background-color: #4e79bc;
+  color: #ffffff;
+  box-shadow: 0 2px 16px rgba(78, 121, 188, 0.35);
+}
 
 /* Keyboard (Tab): the same ring as on buttons */
 .tab-switch-btn:focus-visible {
