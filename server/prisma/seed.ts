@@ -305,6 +305,37 @@ const guides: SeedGuide[] = [
       'https://mojwebshop.bhtelecom.ba/INTERSHOP/web/BOS/BHTelecomWebShop-BHTelecom-Site/bs_BA/-/BAM/ViewProduct-Start?SKU=461600',
     imageUrl: '/images/guides/bhtelecom.png',
   },
+    {
+    title: 'Cineplexx Student Ticket',
+    category: 'Other',
+    summary: 'Cheaper cinema tickets for students at Cineplexx Sarajevo, from 6.50 KM.',
+    content: [
+      'What it is',
+      'A cheaper ticket for students at Cineplexx Sarajevo. The lowest price is for 2D films of up to 120 minutes.',
+      '',
+      'Who can get it',
+      'Every student with a valid student card or index.',
+      '',
+      'Documents you need',
+      'Your student card or index. You show it at the ticket desk when you buy the ticket.',
+      '',
+      'Where to go',
+      'The ticket desk at Cineplexx Sarajevo, Zmaja od Bosne 4.',
+      '',
+      'Cost',
+      'From 6.50 KM. You pay extra, by the cinema price list, for:',
+      '- Films longer than 120 minutes and 3D films',
+      '- VIP and LoveBox seats',
+      '- The Ultimate hall',
+      '',
+      'Important',
+      '- The student ticket is not valid on Wednesdays.',
+      '- It is also not valid for premieres, previews, concerts and special screenings.',
+      '- One student card or index = one ticket, so everyone in your group needs their own.',
+    ].join('\n'),
+    officialUrl: 'https://www.cineplexx.ba/dogadaji/STUDENTSKA-ULAZNICA',
+    imageUrl: '/images/guides/cineplexx.png',
+  },
 ]
 // LIFE-06: places on each guide's map, linked to the guide by its title.
 // Coordinates copied from Google Maps (Dec 2026).
@@ -363,6 +394,9 @@ const guideLocations: Record<string, SeedLocation[]> = {
   ],
   'Student Health Clinic': [
     { name: 'Student Health Clinic', address: 'Patriotske lige 36, Sarajevo', latitude: 43.869681, longitude: 18.41235 },
+  ],
+    'Cineplexx Student Ticket': [
+    { name: 'Cineplexx Sarajevo', address: 'Zmaja od Bosne 4, Sarajevo', latitude: 43.856548, longitude: 18.404609 },
   ],
 }
 
