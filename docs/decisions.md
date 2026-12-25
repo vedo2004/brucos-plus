@@ -871,6 +871,12 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-25 — The numbers 01–04 above the home page bands are removed (Vedad).
 - 2026-12-25 — PRs #74–#78 were merged by their author; a teammate clicks through them on `main`
   afterwards (team-workflow "Before you click Merge"). Safari is not tested yet.
+- 2026-12-25 — INS-16 pause: no "Are you sure?" question, unlike Delete: one more click undoes it.
+  The button is only in My posts, as the requirement says; the detail page keeps its note.
+- 2026-12-25 — INS-16: only the owner pauses or resumes, an admin gets 403 (admins can delete posts,
+  not change them). `isActive` must be sent, so an empty body can't pause a post by accident.
+- 2026-12-25 — INS-16: requests already waiting stay, and the owner can still approve or decline
+  them while the post is paused.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
