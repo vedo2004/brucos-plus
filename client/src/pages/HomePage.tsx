@@ -12,6 +12,7 @@ import NewestTutors from '../components/NewestTutors'
 import { SECTION_INFO, type SectionKey } from '../sections'
 import Reveal from '../components/Reveal'
 import Logo from '../components/Logo'
+import SectionStack from '../components/SectionStack'
 
 // UI-01: the three steps from visitor to logged-in student, shown under the buttons
 const STEPS = [
@@ -77,18 +78,11 @@ function StudentHero({ user }: StudentHeroProps) {
       <p className="lead mb-4">
         Here is what's new for you in Sarajevo today. Jump into a section, or scroll for the highlights.
       </p>
-      <div className="d-flex flex-wrap gap-2 reveal-list reveal-later">
-        {Object.values(SECTION_INFO).map((section) => (
-          <Link key={section.path} to={section.path} className="btn btn-outline-primary">
-            {section.title}
-          </Link>
-        ))}
-        {user.role === 'ADMIN' && (
-          <Link to="/admin" className="btn btn-outline-primary">
-            Admin panel
-          </Link>
-        )}
-      </div>
+      {user.role === 'ADMIN' && (
+        <Link to="/admin" className="btn btn-outline-primary">
+          Admin panel
+        </Link>
+      )}
     </>
   )
 }
@@ -136,10 +130,15 @@ export default function HomePage() {
       <section className="hero">
         <SarajevoSkyline />
         <div className="container py-5 position-relative">
-          <div className="row">
-            <div className="col-lg-8 col-xl-7 reveal-list">
+          <div className="row g-4 align-items-center">
+            <div className={user ? 'col-xl-5 reveal-list' : 'col-lg-8 col-xl-7 reveal-list'}>
               {user ? <StudentHero user={user} /> : <VisitorHero />}
             </div>
+            {user && (
+              <div className="col-xl-7">
+                <SectionStack />
+              </div>
+            )}
           </div>
         </div>
       </section>
