@@ -46,7 +46,6 @@ export default function MyPostsList() {
     }
   }
 
-  if (loading) return <Loading />
 
   // INS-16: pauses an active post, resumes a paused one. No question first: one more click undoes it
   async function togglePause(post: MyPost) {
@@ -62,6 +61,8 @@ export default function MyPostsList() {
       setSavingId(null)
     }
   }
+
+    if (loading) return <Loading />
 
   return (
     <>
