@@ -35,6 +35,9 @@
   --brucos-btn-soft-glow: rgba(59, 130, 246, 0.35);
   --brucos-danger-glow: rgba(220, 53, 69, 0.4);
   --brucos-accent-glow: rgba(245, 158, 11, 0.45);
+  --brucos-stack-glass: rgba(255, 255, 255, 0.3);
+  --brucos-stack-gloss: rgba(255, 255, 255, 0.75);
+  --brucos-stack-edge: rgba(255, 255, 255, 1);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -83,8 +86,10 @@
   --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
   --brucos-danger-glow: rgba(248, 113, 113, 0.45);
   --brucos-accent-glow: rgba(251, 191, 36, 0.4);
+  --brucos-stack-glass: rgba(23, 37, 68, 0.3);
+  --brucos-stack-gloss: rgba(255, 255, 255, 0.06);
+  --brucos-stack-edge: rgba(255, 255, 255, 0.32);
   
-
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
   --bs-secondary-color: var(--brucos-muted);
@@ -549,6 +554,143 @@ h1, h2, h3, h4, h5, h6,
 [data-bs-theme='light'] .logo-dark,
 [data-bs-theme='dark'] .logo-light {
   display: none;
+}
+
+/* ---------- Card stack ---------- */
+/* UI-09, phones: the cards lie on top of each other like in a wallet; every title is visible */
+.section-stack {
+  display: flex;
+  flex-direction: column;
+}
+.stack-card {
+    /* thin glass with a band of light across it */
+  background:
+    linear-gradient(115deg, transparent 28%, var(--brucos-stack-gloss) 40%, transparent 56%),
+    var(--brucos-stack-glass);
+  /* only a little blur (other cards have 24px), so the skyline stays visible through the glass */
+  backdrop-filter: blur(2px) saturate(130%);
+  -webkit-backdrop-filter: blur(2px) saturate(130%);
+  /* a bright line along the top and left edge, where the light hits the glass */
+  box-shadow:
+    inset 0 1px 0 var(--brucos-stack-edge),
+    inset 1px 0 0 var(--brucos-stack-edge),
+    0 12px 40px var(--brucos-shadow);
+
+  flex-direction: row;
+  align-items: center;
+  gap: 1rem;
+  height: 5.25rem;
+  padding: 0 1.25rem 1.25rem;
+  color: var(--brucos-text);
+  text-decoration: none;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    rotate 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+.stack-card + .stack-card {
+  margin-top: -1.25rem;
+}
+.stack-card:last-child {
+  height: 4rem;
+  padding-bottom: 0;
+}
+.stack-title {
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.stack-text {
+  display: none;
+}
+.stack-arrow {
+  margin-left: auto;
+  color: var(--brucos-primary);
+  font-size: 1.25rem;
+}
+.section-icon {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0.45rem;
+  border-radius: 0.75rem;
+  background-color: rgba(var(--brucos-primary-rgb), 0.12);
+  fill: none;
+  stroke: var(--brucos-primary);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stack-card:active {
+  transform: scale(0.98);
+}
+
+/* "Reduce motion": the cards change place at once */
+@media (prefers-reduced-motion: reduce) {
+  .stack-card {
+    transition: none;
+  }
+}
+
+/* From tablets up: a fan, like cards in a hand */
+@media (min-width: 768px) {
+  .section-stack {
+    --stack-step: 7.5rem; /* how much of each card you see */
+    --stack-width: 13.5rem;
+    flex-direction: row;
+    padding: 2rem 0;
+  }
+  .stack-card,
+  .stack-card:last-child {
+    flex: 0 0 var(--stack-width);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    height: 18rem;
+    padding: 1.25rem 1.125rem;
+  }
+  .stack-card + .stack-card {
+    margin-top: 0;
+    margin-left: calc(var(--stack-step) - var(--stack-width));
+  }
+  .stack-card:nth-child(1) { rotate: -5deg; transform: translateY(0.75rem); }
+  .stack-card:nth-child(2) { rotate: -1.5deg; }
+  .stack-card:nth-child(3) { rotate: 1.5deg; }
+  .stack-card:nth-child(4) { rotate: 5deg; transform: translateY(0.75rem); }
+  .stack-text {
+    display: block;
+    font-size: 0.875rem;
+    color: var(--brucos-text);
+    transition: opacity 0.3s ease;
+  }
+  .stack-arrow {
+    margin: auto 0 0;
+  }
+
+  /* The covered cards show only icon, title and arrow; the front card also its text */
+  .stack-card:not(:last-child) .stack-text {
+    opacity: 0;
+  }
+
+  /* The card you point at straightens, rises and shows its text; the ones after it make room */
+  .stack-card:is(:hover, :focus-visible) {
+    rotate: 0deg;
+    transform: translateY(-1rem);
+    border-color: var(--brucos-primary);
+  }
+  .stack-card:is(:hover, :focus-visible) .stack-text {
+    opacity: 1;
+  }
+  .stack-card:is(:hover, :focus-visible) ~ .stack-card {
+    transform: translateX(calc(var(--stack-width) - var(--stack-step) - 0.5rem));
+  }
+  /* An invisible frame around the open card: its edges move while it straightens and rises, and
+     without the frame the mouse would fall off and the card would flicker */
+  .stack-card:hover::after {
+    content: '';
+    position: absolute;
+    inset: -1rem -1.25rem -2.75rem;
+  }
 }
 
 /* ---------- Tilt cards ---------- */
