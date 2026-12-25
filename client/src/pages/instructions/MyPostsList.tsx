@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../../api'
-import type { MyPost } from '../../types'
+import type { LecturePost, MyPost } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
@@ -9,12 +9,13 @@ import { formatPrice } from '../../utils/posts'
 import Tilt from '../../components/Tilt'
 
 // INS-02: the My posts tab. Your own posts, including paused ones (INS-16),
-// each with Edit and Delete. The server sends only your posts (GET /api/posts/mine).
+// each with Edit, Pause / Resume and Delete. The server sends only your posts (GET /api/posts/mine).
 export default function MyPostsList() {
   const [posts, setPosts] = useState<MyPost[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null) // the post being deleted right now
+  const [savingId, setSavingId] = useState<number | null>(null) // INS-16: the post being paused or resumed
 
   useEffect(() => {
     api
@@ -46,6 +47,21 @@ export default function MyPostsList() {
   }
 
   if (loading) return <Loading />
+
+  // INS-16: pauses an active post, resumes a paused one. No question first: one more click undoes it
+  async function togglePause(post: MyPost) {
+    setError(null)
+    setSavingId(post.id)
+    try {
+      const updated = await api.patch<LecturePost>(`/posts/${post.id}/active`, { isActive: !post.isActive })
+      // Change only this card: the label and the button text follow isActive
+      setPosts((previous) => previous.map((p) => (p.id === post.id ? { ...p, isActive: updated.isActive } : p)))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Changing the post failed')
+    } finally {
+      setSavingId(null)
+    }
+  }
 
   return (
     <>
@@ -85,6 +101,15 @@ export default function MyPostsList() {
                   <Link to={`/instructions/${post.id}/edit`} className="btn btn-outline-primary">
                     Edit
                   </Link>
+                  {/* INS-16: one button, its text depends on whether the post is paused now */}
+                  <button
+                    type="button"
+                    className="btn btn-outline-secondary"
+                    onClick={() => togglePause(post)}
+                    disabled={savingId === post.id}
+                  >
+                    {post.isActive ? 'Pause' : 'Resume'}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-outline-danger"
