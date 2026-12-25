@@ -84,7 +84,6 @@ export default function AllPostsList() {
 
   // INS-04, INS-17: load the posts again whenever a filter changes (the list at the end of useEffect).
   // All programs ('') sends no programId, so the server sends every program.
-
   useEffect(() => {
     const query = new URLSearchParams()
     if (selectedProgram !== '') {
