@@ -89,7 +89,7 @@
   --brucos-stack-glass: rgba(23, 37, 68, 0.3);
   --brucos-stack-gloss: rgba(255, 255, 255, 0.06);
   --brucos-stack-edge: rgba(255, 255, 255, 0.32);
-  
+
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
   --bs-secondary-color: var(--brucos-muted);
@@ -108,7 +108,7 @@ body {
   background-color: var(--brucos-bg);
 }
 
-/* Headings, the logo and big titles use Oswald; all other text stays DM Sans */
+/* Headings, the logo and big titles use Oswald; all other text is Manrope */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,
 .display-3,
@@ -536,6 +536,52 @@ h1, h2, h3, h4, h5, h6,
   .btn:not(.btn-link):hover,
   .btn:not(.btn-link):active {
     transform: none;
+  }
+}
+
+/* ---------- Tab switch ---------- */
+/* The tabs on Appointments, as one glass pill. Equal columns for any number of tabs, always one line. */
+.tab-switch {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 0.25rem;
+  max-width: 29rem;
+  padding: 0.25rem;
+  border-radius: 50rem;
+}
+.tab-switch-btn {
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 0;
+  border-radius: 50rem;
+  background-color: transparent;
+  color: var(--brucos-text);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+.tab-switch-btn:hover {
+  background-color: rgba(var(--brucos-primary-rgb), 0.15);
+}
+
+/* The open tab looks like our main button (UI-05): navy, in dark mode white with black text */
+.tab-switch-btn.active {
+  background-color: var(--brucos-btn);
+  color: var(--brucos-btn-text);
+  box-shadow: 0 2px 16px var(--brucos-btn-rest-glow);
+}
+
+/* Keyboard (Tab): the same ring as on buttons */
+.tab-switch-btn:focus-visible {
+  outline: 2px solid var(--brucos-primary);
+  outline-offset: 2px;
+}
+
+/* "Reduce motion": the color changes at once */
+@media (prefers-reduced-motion: reduce) {
+  .tab-switch-btn {
+    transition: none;
   }
 }
 
