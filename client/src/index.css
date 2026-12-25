@@ -35,7 +35,9 @@
   --brucos-btn-soft-glow: rgba(59, 130, 246, 0.35);
   --brucos-danger-glow: rgba(220, 53, 69, 0.4);
   --brucos-accent-glow: rgba(245, 158, 11, 0.45);
-  --brucos-stack-glass: rgba(255, 255, 255, 0.88);
+  --brucos-stack-glass: rgba(255, 255, 255, 0.3);
+  --brucos-stack-gloss: rgba(255, 255, 255, 0.75);
+  --brucos-stack-edge: rgba(255, 255, 255, 1);
 
   /* Bootstrap's own variables, pointed at our colors */
   --bs-body-bg: var(--brucos-bg);
@@ -84,9 +86,10 @@
   --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
   --brucos-danger-glow: rgba(248, 113, 113, 0.45);
   --brucos-accent-glow: rgba(251, 191, 36, 0.4);
-  --brucos-stack-glass: rgba(19, 29, 52, 0.92);
+  --brucos-stack-glass: rgba(23, 37, 68, 0.3);
+  --brucos-stack-gloss: rgba(255, 255, 255, 0.06);
+  --brucos-stack-edge: rgba(255, 255, 255, 0.32);
   
-
   --bs-body-bg: var(--brucos-bg);
   --bs-body-color: var(--brucos-text);
   --bs-secondary-color: var(--brucos-muted);
@@ -560,7 +563,19 @@ h1, h2, h3, h4, h5, h6,
   flex-direction: column;
 }
 .stack-card {
-  --brucos-glass: var(--brucos-stack-glass); /* denser glass: the card below must not show through */
+    /* thin glass with a band of light across it */
+  background:
+    linear-gradient(115deg, transparent 28%, var(--brucos-stack-gloss) 40%, transparent 56%),
+    var(--brucos-stack-glass);
+  /* only a little blur (other cards have 24px), so the skyline stays visible through the glass */
+  backdrop-filter: blur(2px) saturate(130%);
+  -webkit-backdrop-filter: blur(2px) saturate(130%);
+  /* a bright line along the top and left edge, where the light hits the glass */
+  box-shadow:
+    inset 0 1px 0 var(--brucos-stack-edge),
+    inset 1px 0 0 var(--brucos-stack-edge),
+    0 12px 40px var(--brucos-shadow);
+
   flex-direction: row;
   align-items: center;
   gap: 1rem;
@@ -645,7 +660,7 @@ h1, h2, h3, h4, h5, h6,
   .stack-text {
     display: block;
     font-size: 0.875rem;
-    color: var(--brucos-muted);
+    color: var(--brucos-text);
     transition: opacity 0.3s ease;
   }
   .stack-arrow {
