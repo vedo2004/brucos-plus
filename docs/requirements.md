@@ -124,7 +124,7 @@ UniCredit student card, student healthcare.
 | INS-13 | Navbar count of pending requests next to Appointments (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens Requests received. | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays, both Christmases, both Easters and both Eids (not local days such as 9 January) are greyed out in the booking calendar, with their names below, and can't be booked (400). The server fetches them from Calendarific; if that fails, booking works without them. | Should |
-| INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay. | Should |
+| INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
 | INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Both combine with the program filter (INS-04). | Should |
 
 **Server-side rules:** can't book own post, a paused post or a holiday (INS-15); max one PENDING request per
@@ -224,7 +224,7 @@ intro page (AUTH-07).
 | GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail` |
 | POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07; PUT replaces the whole availability list |
-| PATCH | /posts/:id/active | Owner | Pause/resume, body `{ isActive }` (INS-16) |
+| PATCH | /posts/:id/active | Owner | INS-16: pause/resume, body `{ isActive: true or false }`, answers with the post; 400 missing or not true/false, 403 not your post (admins too), 404 no post |
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days or on a holiday (INS-15), 403 own post, 409 paused |
 | POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed, holiday), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). The client splits it: end time passed or request expired → History, the rest → My appointments |

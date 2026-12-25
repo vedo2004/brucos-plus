@@ -220,6 +220,15 @@ export function optionalBoolean(value: unknown, field: string): boolean {
   return value
 }
 
+// INS-16: a true/false field that must be sent. Unlike optionalBoolean, a missing one is an error:
+// an empty body must not pause a post by accident.
+export function requireBoolean(value: unknown, field: string): boolean {
+  if (typeof value !== 'boolean') {
+    throw new HttpError(400, `${field} must be true or false`)
+  }
+  return value
+}
+
 // INS-10: a rating score. Only a real whole number from 1 to 5 is accepted (not "5" as text).
 export function requireScore(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > 5) {
