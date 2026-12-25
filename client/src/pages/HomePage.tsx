@@ -33,8 +33,6 @@ function VisitorHero() {
       <p className="lead mb-4">
         Dormitories, student life, scholarships and peer tutoring: everything a student in Sarajevo
         needs, in one place.
-
-        Become a Brucoš+ member today and enjoy your student life.
       </p>
       <div className="d-flex flex-wrap gap-2 mb-5 reveal-list reveal-later">
         <Link to="/register" className="btn btn-primary btn-lg">
@@ -153,9 +151,9 @@ export default function HomePage() {
       {/* Only visitors need the last call to register */}
       {!user && (
         <Reveal className="container py-5 text-center">
-          <h2 className="display-6 fw-bold mb-2">Start with your university email</h2>
+          <h2 className="display-6 fw-bold mb-2">Begin your Brucoš+ journey today</h2>
           <div className="accent-bar mx-auto mb-3"></div>
-          <p className="text-body-secondary mb-4">For students of UNSA, IUS, SSST and IBU.</p>
+          <p className="text-body-secondary mb-4">For students of IUS, UNSA, SSST and IBU.</p>
           <div className="d-flex flex-wrap justify-content-center gap-2">
             <Link to="/register" className="btn btn-primary btn-lg">
               Register
