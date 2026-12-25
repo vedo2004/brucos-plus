@@ -888,6 +888,19 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-25 — INS-17 known limits: `%` and `_` match anything (as in the Users search); "c" does not
   find "č"; switching to My posts and back, or the Back link on a post, resets the filters (the
   program filter already did).
+- 2026-12-25 — Appointments design (Ahmed, agreed from a mockup): the three Bootstrap tabs are now one
+  glass pill, because on phones the third tab dropped to a second line. Considered: a dropdown with a
+  compact list, and one page without tabs. The cards stay as they are.
+- 2026-12-25 — Appointments design: the open tab has the main button's colors (UI-05): navy, in dark
+  mode white with black text. Closed tabs use the normal text color, because the muted grey gets hard
+  to read when a color cloud is behind the glass (same reason as UI-09).
+- 2026-12-25 — Appointments design: shorter tab names, so all three fit on a phone: My appointments →
+  **Upcoming**, Requests received → **Requests**. The URL keys (`mine`, `received`, `history`) stay, so
+  old links and the navbar link still work. Older entries here keep the old names.
+- 2026-12-25 — Appointments design: the gold number next to Requests is the navbar's number (INS-13), so
+  both always match. No number at 0.
+- 2026-12-25 — Appointments design: only this page for now. Instructions, Profile, Student life and Admin
+  keep Bootstrap tabs; `.tab-switch` works for any number of tabs if we want it there later.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

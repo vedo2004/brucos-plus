@@ -115,13 +115,13 @@ UniCredit student card, student healthcare.
 | INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
 | INS-05 | `/instructions/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
 | INS-06 | Booking: date today → +30 days; only days whose weekday has an availability slot can be picked (others greyed, like holidays). In each slot, start times begin at the slot's start, step = session length, and the last session must end by the slot's end (ending exactly then is allowed; Thu 18:00–20:00 at 60 min: 18:00, 19:00; at 45 min: 18:00, 18:45). The student picks **1–3 back-to-back times** in the same slot (11:00 + 12:00 = one appointment 11:00–13:00); the total price = sessions × price. Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
-| INS-07 | Owner's "Requests received" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
+| INS-07 | Owner's "Requests" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
 | INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
-| INS-09 | Student's "My appointments": upcoming by date with status label; past under History. | Must |
+| INS-09 | Student's "Upcoming" tab: upcoming by date with status label; past under History. | Must |
 | INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
 | INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. You also see your own average in your profile details (`/profile`). | Must |
-| INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in "Requests received", marked Cancelled, with the reason, until its start time. | Should |
-| INS-13 | Navbar count of pending requests next to Appointments (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens Requests received. | Should |
+| INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in the "Requests" tab, marked Cancelled, with the reason, until its start time. | Should |
+| INS-13 | Navbar count of pending requests next to Appointments (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens the Requests tab. | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays, both Christmases, both Easters and both Eids (not local days such as 9 January) are greyed out in the booking calendar, with their names below, and can't be booked (400). The server fetches them from Calendarific; if that fails, booking works without them. | Should |
 | INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
@@ -192,7 +192,7 @@ intro page (AUTH-07).
 | Student life | `/student-life`, `/student-life/:id` |
 | Scholarships | `/scholarships`, `/scholarships/:id` |
 | Instructions | `/instructions`, `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
-| Appointments | `/appointments` (tabs: My appointments, Requests received, History) |
+| Appointments | `/appointments` (tabs: Upcoming, Requests, History) |
 | Profile | `/profile`, `/welcome/photo` |
 | Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` |
 

@@ -16,7 +16,7 @@ laptops for the demo; it is **not** production software.
 - Setup on a new laptop: `docs/setup-guide.md`
 - How the three of us work together: `docs/team-workflow.md`
 
-**Deadlines:** submission and defense **24 Dec 2026**. The 18 Dec feature freeze was **dropped**
+**Deadlines:** submission **Sunday 27 Dec 2026** (was 24 Dec, with the defense). The 18 Dec feature freeze was **dropped**
 (team decision, 18 Dec): new features are allowed until the submission.
 
 ## Team
@@ -66,7 +66,7 @@ client/                      React app, dev server http://localhost:5173
   src/main.tsx               Bootstrap CSS+JS, Manrope + Oswald, index.css, applyTheme() before
                              render, <BrowserRouter>, <AuthProvider>, <App>
   src/index.css              THE theme: --brucos-* palette for light and dark, Bootstrap
-                             variables pointed at it, .glass/.card, buttons (UI-05), logo
+                             variables pointed at it, .glass/.card, buttons (UI-05), .tab-switch, logo
                              (UI-08), card stack (UI-09), tilt (UI-06), scroll reveal (UI-07),
                              helpers, animated .cloud background (stills for reduced motion)
   public/                    images/ (logo/, dorms/, guides/), favicon-light.png and
@@ -246,11 +246,11 @@ client/                      React app, dev server http://localhost:5173
                              BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
                              → "Request sent"; loads the post, the day's slots and holidays, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
-  src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs My appointments |
-                             Requests received | History, ?tab=received), RequestsReceivedList
+  src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs Upcoming |
+                             Requests | History, ?tab=received; glass pill .tab-switch), RequestsReceivedList
                              (INS-07: pending requests on your posts, Approve / Decline with an
                              optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
-                             MyAppointmentsList (INS-09: My appointments and History, one
+                             MyAppointmentsList (INS-09: Upcoming and History, one
                              component with view="upcoming" | "history"; INS-10: rate the
                              instructor on completed lessons; INS-14: Google Calendar link on approved ones; INS-12: cancel)
   src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
@@ -732,6 +732,9 @@ _Keep this short. Update it when merging._
 - INS-17 Search and "Free only" (branch `INS-17-search-free-only`): `GET /api/posts?q=&free=true`;
   search box and "Free only" checkbox in `AllPostsList`, filters kept in the URL. REST Client tests
   86–99 in `posts.http`. No migration, no package.
+- Appointments design (branch `INS-my-appointments-design`): the tabs of `/appointments` are one glass pill
+  (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
+  with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -843,7 +846,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-09. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-09. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
