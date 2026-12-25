@@ -9,6 +9,7 @@ import {
   optionalPrice,
   parseId,
   readAvailability,
+  requireBoolean,
   requireSessionLength,
   requireString,
   type AvailabilityInput,
@@ -321,6 +322,26 @@ router.put('/:id', requireAuth, async (req, res) => {
   })
 
   res.json({ ...post, availability: toPublicSlots(post.availability) })
+})
+
+// INS-16: pause (isActive: false) or resume (true) a post. Only the owner, not an admin.
+// Changes only this one field: appointments and ratings stay as they are.
+// Pausing a post that's already paused is fine: it just stays paused.
+router.patch('/:id/active', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const id = parseId(req.params.id)
+
+  // 1. 404 if the post doesn't exist, 403 if it isn't yours
+  await findPostForOwner(id, req.user)
+
+  // 2. Must be a real true or false (400 otherwise)
+  const isActive = requireBoolean(req.body?.isActive, 'isActive')
+
+  // 3. Save it and send the post back
+  const post = await prisma.lecturePost.update({ where: { id }, data: { isActive } })
+  res.json(post)
 })
 
 // INS-02, ADM-07: delete a post. The owner can, and so can an admin (allowAdmin = true).
