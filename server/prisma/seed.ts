@@ -1,177 +1,10 @@
 import 'dotenv/config'
 import bcrypt from 'bcrypt'
 import { PrismaClient } from '../src/generated/prisma/client'
+import { universities } from './universities'
 
 const prisma = new PrismaClient()
 
-type SeedFaculty = {
-  name: string
-  address: string
-  latitude: number
-  longitude: number
-  programs: string[]
-}
-
-type SeedUniversity = {
-  name: string
-  emailDomain: string
-  faculties: SeedFaculty[]
-}
-
-// One location per campus: every faculty on the campus uses it.
-// Coordinates checked in Google Maps (DORM-06 depends on them).
-const IUS_CAMPUS = { address: 'Hrasnička cesta 15, Sarajevo', latitude: 43.8217, longitude: 18.3090 }
-const SSST_CAMPUS = { address: 'Hrasnička cesta 3a, Sarajevo', latitude: 43.8238, longitude: 18.3083 }
-const IBU_CAMPUS = { address: 'Francuske revolucije bb, Ilidža', latitude: 43.8186, longitude: 18.3120 }
-const universities: SeedUniversity[] = [
-  {
-    name: 'University of Sarajevo (UNSA)',
-    emailDomain: 'unsa.ba',
-    faculties: [
-      {
-        name: 'Faculty of Electrical Engineering (ETF)',
-        address: 'Zmaja od Bosne bb, Sarajevo',
-        latitude: 43.8566,
-        longitude: 18.3983,
-        programs: ['Computer Science and Informatics', 'Automatic Control and Electronics'],
-      },
-      {
-        name: 'School of Economics and Business (SEBS)',
-        address: 'Trg oslobođenja – Alija Izetbegović 1, Sarajevo',
-        latitude: 43.8587,
-        longitude: 18.4247,
-        programs: ['Management', 'Finance'],
-      },
-      {
-        name: 'Faculty of Science (PMF)',
-        address: 'Zmaja od Bosne 33-35, Sarajevo',
-        latitude: 43.8542,
-        longitude: 18.3946,
-        programs: ['Mathematics', 'Biology'],
-      },
-    ],
-  },
-  {
-    name: 'International University of Sarajevo (IUS)',
-    emailDomain: 'ius.edu.ba',
-    faculties: [
-      {
-        name: 'Faculty of Engineering and Natural Sciences',
-        ...IUS_CAMPUS,
-        programs: [
-          'Computer Sciences and Engineering',
-          'Electrical and Electronics Engineering',
-          'Software Engineering',
-          'Artificial Intelligence and Data Engineering',
-          'Genetics and Bioengineering',
-          'Mechanical Engineering',
-          'Architecture',
-        ],
-      },
-      {
-        name: 'Faculty of Business and Administration',
-        ...IUS_CAMPUS,
-        programs: [
-          'Management',
-          'Economics',
-          'International Business and Finance',
-          'Political Science and International Relations',
-          'Hospitality and Tourism Management',
-        ],
-      },
-      {
-        name: 'Faculty of Arts and Social Sciences',
-        ...IUS_CAMPUS,
-        programs: ['Psychology', 'Visual Arts and Visual Communications Design', 'English Language and Literature'],
-      },
-      {
-        name: 'Faculty of Law',
-        ...IUS_CAMPUS,
-        programs: ['Law'],
-      },
-      {
-        name: 'Faculty of Education',
-        ...IUS_CAMPUS,
-        programs: [
-          'English Language and Literature Teaching',
-          'Computer Education and Instructional Technology',
-          'Turkish Language and Literature Teaching',
-        ],
-      },
-    ],
-  },
-  {
-    name: 'Sarajevo School of Science and Technology (SSST)',
-    emailDomain: 'ssst.edu.ba',
-    // SSST's website lists programmes without faculty names; the grouping below is ours.
-    faculties: [
-      {
-        name: 'Faculty of Computer Science',
-        ...SSST_CAMPUS,
-        programs: ['Computer Science', 'Game Development and Design', 'Information Systems'],
-      },
-      {
-        name: 'Faculty of Economics',
-        ...SSST_CAMPUS,
-        programs: ['Economics'],
-      },
-      {
-        name: 'Faculty of Political Science and International Relations',
-        ...SSST_CAMPUS,
-        programs: ['Political Science and International Relations'],
-      },
-      {
-        name: 'Faculty of Modern Languages',
-        ...SSST_CAMPUS,
-        programs: ['English Language', 'German Language'],
-      },
-      {
-        name: 'Sarajevo Medical School',
-        ...SSST_CAMPUS,
-        programs: ['Medicine', 'Dentistry', 'Pharmacy', 'Physiotherapy', 'Health Care'],
-      },
-      {
-        name: 'Sarajevo Film Academy',
-        ...SSST_CAMPUS,
-        programs: ['Film Making'],
-      },
-    ],
-  },
-  {
-    name: 'International Burch University (IBU)',
-    emailDomain: 'ibu.edu.ba',
-    faculties: [
-      {
-        name: 'Faculty of Engineering, Natural and Medical Sciences',
-        ...IBU_CAMPUS,
-        programs: [
-          'Information Technologies',
-          'Software Engineering',
-          'Electrical and Electronics Engineering',
-          'Genetics and Bioengineering',
-          'Architecture',
-          'Civil Engineering',
-        ],
-      },
-      {
-        name: 'Faculty of Economics and Social Sciences',
-        ...IBU_CAMPUS,
-        programs: ['Management', 'International Relations and European Studies', 'Banking and Finance'],
-      },
-      {
-        name: 'Faculty of Education and Humanities',
-        ...IBU_CAMPUS,
-        programs: [
-          'English Language and Literature',
-          'Oriental Philology',
-          'Graphic Design and Multimedia',
-          'Digital Communications and Public Relations',
-          'Film and Video Production',
-        ],
-      },
-    ],
-  },
-]
 //what a guide should look like in the seed
 type SeedGuide = {
   title: string
@@ -695,7 +528,7 @@ const demoStudents: SeedStudent[] = [
     email: 'lejla.demo@unsa.ba',
     firstName: 'Lejla',
     lastName: 'Mehić',
-    program: { domain: 'unsa.ba', name: 'Finance' },
+    program: { domain: 'unsa.ba', name: 'Management' },
   },
 ]
 
@@ -819,7 +652,7 @@ const demoPosts: SeedPost[] = [
     title: 'Accounting basics in 30 minutes',
     course: 'Financial Accounting',
     description: 'Short focused sessions: the balance sheet, journal entries and the most common exam mistakes.',
-    experience: '3rd year Finance student, accounting demonstrator.',
+    experience: '3rd year Management student, accounting demonstrator.',
     skills: 'Balance sheet, journal entries, Excel',
     sessionLength: 30,
     pricePerSession: 10,
