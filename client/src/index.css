@@ -578,7 +578,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
-/* The open tab looks like our main button (UI-05): navy, in dark mode white with black text */
+/* The open tab looks like our main button (UI-05): navy. In dark mode the logo's blue, see below */
 .tab-switch-btn.active {
   background-color: var(--brucos-btn);
   color: var(--brucos-btn-text);
