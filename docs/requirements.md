@@ -125,7 +125,7 @@ UniCredit student card, student healthcare.
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays, both Christmases, both Easters and both Eids (not local days such as 9 January) are greyed out in the booking calendar, with their names below, and can't be booked (400). The server fetches them from Calendarific; if that fails, booking works without them. | Should |
 | INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
-| INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Both combine with the program filter (INS-04). | Should |
+| INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Every word must match; the text is applied on Search or Enter. Both combine with the program filter (INS-04). | Should |
 
 **Server-side rules:** can't book own post, a paused post or a holiday (INS-15); max one PENDING request per
 student per post; the start time must be one of the post's start times for that day, all
@@ -219,7 +219,7 @@ intro page (AUTH-07).
 | GET | /scholarships?all=true | Login | SCH-02 |
 | GET | /scholarships/:id | Login | SCH-03; also returns `programs: [{ id, name }]` (ADM-05, empty when open to all) |
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05; body `{ name, provider, shortDescription, description, eligibility, amount, deadline: "2027-01-15", applicationUrl, openToAll, programIds: [3, 8] }`; 400 missing field, a day that doesn't exist, link not http(s), no or unknown programs when not open to all; 404 no such scholarship |
-| GET | /posts?programId=&q=&free=true | Login | All posts without own and paused; with average rating (INS-03, 04, 17) |
+| GET | /posts?programId=&q=&free=true | Login | All posts without own and paused, newest first; with average rating (INS-03, 04, 17). `q`: every word must be in the title or course; `free=true`: only posts without a price; missing or empty = no filter |
 | GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
 | GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail` |
 | POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |

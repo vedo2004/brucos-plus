@@ -565,3 +565,62 @@ Authorization: Bearer {{aminaToken}}
 ### 85. Clean-up: Kenan deletes it → 204
 DELETE {{baseUrl}}/posts/{{toPause.response.body.id}}
 Authorization: Bearer {{token}}
+
+### ───────────── Search and Free only (INS-17) ─────────────
+### Seed again first (posts from 1–20 would change the lists). Then send 0, 24 and 37, then 86–99.
+
+### 86. Kenan searches "programming" → 200: only Amina's "Programming 1 exam prep (C++)"
+###     (not his own "Python from zero", even though its course is Introduction to Programming)
+GET {{baseUrl}}/posts?q=programming
+Authorization: Bearer {{token}}
+
+### 87. Capital letters don't matter → 200: only "Discrete math without panic"
+GET {{baseUrl}}/posts?q=MATH
+Authorization: Bearer {{token}}
+
+### 88. A word that is only in the course → 200: only Lejla's "Accounting basics in 30 minutes"
+GET {{baseUrl}}/posts?q=financial
+Authorization: Bearer {{token}}
+
+### 89. Two words, one from the title and one from the course (%20 is a space) → 200: the same post as 88
+GET {{baseUrl}}/posts?q=minutes%20financial
+Authorization: Bearer {{token}}
+
+### 90. Two words, one of them nowhere → 200 with []
+GET {{baseUrl}}/posts?q=accounting%20physics
+Authorization: Bearer {{token}}
+
+### 91. "c++" (%2B is a plus; a plain + means a space) → 200: only "Programming 1 exam prep (C++)"
+GET {{baseUrl}}/posts?q=c%2B%2B
+Authorization: Bearer {{token}}
+
+### 92. A word that is only in the description → 200 with [] (only title and course are searched)
+GET {{baseUrl}}/posts?q=induction
+Authorization: Bearer {{token}}
+
+### 93. Amina's paused "Data structures crash course" → 200 with [] (paused posts stay hidden)
+GET {{baseUrl}}/posts?q=structures
+Authorization: Bearer {{token}}
+
+### 94. Only spaces → 200: all three posts, the same list as 33
+GET {{baseUrl}}/posts?q=%20%20
+Authorization: Bearer {{token}}
+
+### 95. Free only, as Kenan → 200: only "Discrete math without panic", pricePerSession: null
+GET {{baseUrl}}/posts?free=true
+Authorization: Bearer {{token}}
+
+### 96. Free only, as Amina → 200: only Kenan's "Python from zero"
+GET {{baseUrl}}/posts?free=true
+Authorization: Bearer {{aminaToken}}
+
+### 97. All three filters, Kenan's program → 200: only "Discrete math without panic"
+GET {{baseUrl}}/posts?programId={{programId}}&q=math&free=true
+Authorization: Bearer {{token}}
+
+### 98. The same in Lejla's program → 200 with []
+GET {{baseUrl}}/posts?programId={{lejlaProgramId}}&q=math&free=true
+Authorization: Bearer {{token}}
+
+### 99. Search without a token → 401 "Please log in"
+GET {{baseUrl}}/posts?q=math

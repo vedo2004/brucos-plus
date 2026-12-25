@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../../api'
 import type { PublicPost } from '../../types'
@@ -13,7 +13,8 @@ import StudyProgramSelect from '../../components/StudyProgramSelect'
 import Tilt from '../../components/Tilt'
 
 
-// INS-03, INS-04: the All posts tab. Other students' active posts, newest first.
+// INS-03, INS-04, INS-17: the All posts tab. Other students' active posts, newest first,
+// with a program filter, a search box and "Free only".
 // The server already leaves out your own posts and paused ones (GET /api/posts),
 // so this component just shows what it gets.
 export default function AllPostsList() {
@@ -44,14 +45,57 @@ export default function AllPostsList() {
   const selectedProgram =
     programParam === 'all' ? '' : (programParam ?? String(user?.studyProgramId ?? ''))
 
-  // INS-04: load the posts again whenever the chosen program changes ([selectedProgram] at the end).
+  // INS-17: the applied search text and "Free only", also from the URL (?q=python&free=true)
+  const search = searchParams.get('q') ?? ''
+  const freeOnly = searchParams.get('free') === 'true'
+
+  // INS-17: what is typed in the box right now. It is applied only on Search or Enter.
+  const [searchInput, setSearchInput] = useState(search)
+
+  // INS-17: when the applied text changes (Search, Clear, or a click on Instructions in the navbar),
+  // the box shows the same text
+  useEffect(() => {
+    setSearchInput(search)
+  }, [search])
+
+  // INS-17: writes one filter to the URL and keeps the others. An empty value takes it out.
+  function setFilter(name: string, value: string) {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous)
+        if (value === '') {
+          next.delete(name)
+        } else {
+          next.set(name, value)
+        }
+        return next
+      },
+      { replace: true },
+    )
+  }
+
+  // INS-17: Search or Enter
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault() // a form would otherwise reload the whole page
+    const text = searchInput.trim()
+    setSearchInput(text) // show the text without extra spaces in the box too
+    setFilter('q', text)
+  }
+
+  // INS-04, INS-17: load the posts again whenever a filter changes (the list at the end of useEffect).
   // All programs ('') sends no programId, so the server sends every program.
   useEffect(() => {
     const query = new URLSearchParams()
     if (selectedProgram !== '') {
       query.set('programId', selectedProgram)
     }
-    const queryText = query.toString() // e.g. "programId=5", or "" for All programs
+    if (search !== '') {
+      query.set('q', search) // INS-17
+    }
+    if (freeOnly) {
+      query.set('free', 'true') // INS-17
+    }
+    const queryText = query.toString() // e.g. "programId=5&q=python&free=true", or "" for no filters
     const path = queryText === '' ? '/posts' : `/posts?${queryText}`
 
     let ignore = false // becomes true if the filter changes before this answer arrives
@@ -76,12 +120,23 @@ export default function AllPostsList() {
     return () => {
       ignore = true
     }
-  }, [selectedProgram])
+  }, [selectedProgram, search, freeOnly])
+
+  // INS-17: the text for an empty list depends on which filters are on
+  let emptyText = 'No posts yet. Check back later, or click "New post" to offer tutoring.'
+  if (search !== '' || freeOnly) {
+    emptyText =
+      selectedProgram === ''
+        ? 'No posts match these filters. Change or clear them to see more posts.'
+        : 'No posts in this study program match these filters. Choose "All programs" to look in every program.'
+  } else if (selectedProgram !== '') {
+    emptyText = 'No posts for this study program yet. Choose "All programs" above to see every program.'
+  }
 
   return (
     <>
-      {/* INS-04: program filter. INS-17 will add the search box and "Free only" to this row. */}
-      <div className="row mb-4">
+      {/* INS-04, INS-17: the filters. The program and "Free only" work at once; the text on Search or Enter */}
+      <form className="row g-3 align-items-end mb-4" onSubmit={handleSearch} role="search">
         <div className="col-md-6 col-lg-4">
           <label htmlFor="programFilter" className="form-label">Study program</label>
           <StudyProgramSelect
@@ -91,22 +146,47 @@ export default function AllPostsList() {
             emptyLabel="All programs"
           />
         </div>
-      </div>
+        <div className="col-md-6 col-lg-5">
+          <label htmlFor="postSearch" className="form-label">Title or course</label>
+          <div className="d-flex gap-2">
+            <input
+              id="postSearch"
+              type="search"
+              className="form-control"
+              placeholder="e.g. Programming"
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+            />
+            <button type="submit" className="btn btn-primary">
+              Search
+            </button>
+            {search !== '' && (
+              <button type="button" className="btn btn-outline-primary" onClick={() => setFilter('q', '')}>
+                Clear
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="col-lg-3">
+          <div className="form-check mb-lg-2">
+            <input
+              id="freeOnly"
+              type="checkbox"
+              className="form-check-input"
+              checked={freeOnly}
+              onChange={(event) => setFilter('free', event.target.checked ? 'true' : '')}
+            />
+            <label htmlFor="freeOnly" className="form-check-label">Free only</label>
+          </div>
+        </div>
+      </form>
       <ErrorMessage message={error} />
 
       {/* INS-04: while posts load, the filter stays and the spinner shows instead of the cards */}
       {loading && <Loading />}
 
-      {/* INS-04: with a program chosen, say that this program is empty, not that there are no posts at all */}
-      {!loading && posts.length === 0 && !error && (
-        <EmptyState
-          text={
-            selectedProgram === ''
-              ? 'No posts yet. Check back later, or click "New post" to offer tutoring.'
-              : 'No posts for this study program yet. Choose "All programs" above to see every program.'
-          }
-        />
-      )}
+      {/* INS-04, INS-17: say why the list is empty, and what to change to see more */}
+      {!loading && posts.length === 0 && !error && <EmptyState text={emptyText} />}
 
       <div className="row g-3">
         {!loading && posts.map((post) => (

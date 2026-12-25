@@ -877,6 +877,17 @@ decision written here won't be "forgotten" in a teammate's session.
   not change them). `isActive` must be sent, so an empty body can't pause a post by accident.
 - 2026-12-25 — INS-16: requests already waiting stay, and the owner can still approve or decline
   them while the post is paused.
+- 2026-12-25 — INS-17 search: every word must be in the title or the course, in any order (same rule
+  as the Users search). The text is applied on Search or Enter, not on every key; "Free only" and the
+  program work at once.
+- 2026-12-25 — INS-17: all filters are in the URL, so Refresh and Back keep them. Search stays inside
+  the chosen program (your own by default), because the filters combine; an empty list points to
+  "All programs".
+- 2026-12-25 — INS-17: the server filters, not the browser: `q` and `free` were already listed for
+  the route, and posts can become many.
+- 2026-12-25 — INS-17 known limits: `%` and `_` match anything (as in the Users search); "c" does not
+  find "č"; switching to My posts and back, or the Back link on a post, resets the filters (the
+  program filter already did).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

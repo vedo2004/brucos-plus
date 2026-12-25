@@ -132,6 +132,7 @@ router.post('/', requireAuth, async (req, res) => {
 // INS-03, INS-04, INS-11: the All posts tab. Every active post except the user's own, newest first,
 // with the owner's name and picture, the program's name, and the owner's average rating.
 // Optional ?programId=5 shows only that program's posts (INS-04); without it, all programs.
+// INS-17: optional ?q=python (title or course) and ?free=true (no price). All filters work together.
 router.get('/', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -147,6 +148,22 @@ router.get('/', requireAuth, async (req, res) => {
   const programId = optionalId(req.query.programId, 'Study program')
   if (programId !== undefined) {
     where.studyProgramId = programId
+  }
+
+  // INS-17: ?q=python basics → every word must be in the title or the course, in any order.
+  // mode: 'insensitive' = upper and lower case count as the same. No words → AND is empty → no filter.
+  const search = typeof req.query.q === 'string' ? req.query.q : ''
+  const words = search.split(' ').filter((word) => word !== '')
+  where.AND = words.map((word) => ({
+    OR: [
+      { title: { contains: word, mode: 'insensitive' } },
+      { course: { contains: word, mode: 'insensitive' } },
+    ],
+  }))
+
+  // INS-17: ?free=true → only posts without a price (a price of 0 is saved as null too, see optionalPrice)
+  if (req.query.free === 'true') {
+    where.pricePerSession = null
   }
 
   // 2. Load the posts that match

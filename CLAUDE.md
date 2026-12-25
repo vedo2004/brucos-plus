@@ -239,7 +239,7 @@ client/                      React app, dev server http://localhost:5173
   src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts, ?tab=mine),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
                              program filter ?program= — default own program, "all" = All
-                             programs), MyPostsList (INS-02: own posts incl. paused, View /
+                             programs; INS-17: search ?q= and "Free only" ?free=true), MyPostsList (INS-02: own posts incl. paused, View /
                              Edit / Pause or Resume (INS-16) / Delete), NewPostPage + EditPostPage (both use PostForm),
                              PostDetailPage (INS-05: full post, Availability line, "Email
                              <first name>" link when allowed, Book or Edit, "Paused" note),
@@ -283,8 +283,8 @@ server/                      Express API, http://localhost:3000
                              SEED_DEMO_PASSWORD), 6 posts (1 paused; each with weekly slots,
                              2 open to other times by email), 6 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
-  requests/posts.http        REST Client tests for INS-01–05, INS-16 (send request 0, the login, first;
-                             availability 48–63, ownerEmail 64–70, pause 71–85)
+  requests/posts.http        REST Client tests for INS-01–05, INS-16, INS-17 (send request 0, the login, first;
+                             availability 48–63, ownerEmail 64–70, pause 71–85, search 86–99)
   requests/appointments.http REST Client tests for INS-06 to INS-12, INS-15 (send 0 and 1 first; slots
                              2–15, booking 16–34, clean-up 35, received 36–38, approve 39–45,
                              decline 46–53, mine 54–58, rating 59–75, cancel 76–91, holidays 92–97; seed again
@@ -358,7 +358,7 @@ server/                      Express API, http://localhost:3000
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; GET /users?search=, DELETE /users/:id (ADM-06,
                              also deletes the user's picture file)
-  src/routes/posts.ts        INS-01–05 (requireAuth per route): POST /, GET / (?programId=;
+  src/routes/posts.ts        INS-01–05 (requireAuth per route): POST /, GET / (?programId=, ?q=, ?free=true (INS-17);
                              others' active posts + owner + rating), GET /mine (must stay
                              above /:id), GET /:id (owner + rating + availability + ownerEmail
                              only when contactByEmail), PUT /:id (owner; replaces all slots),
@@ -729,6 +729,9 @@ _Keep this short. Update it when merging._
 - INS-16 Pause a post (branch `INS-16-pause-post`): `PATCH /api/posts/:id/active` (owner only;
   `requireBoolean`), Pause / Resume button in `MyPostsList`. REST Client tests 71–85 in
   `posts.http`. No migration, no package.
+- INS-17 Search and "Free only" (branch `INS-17-search-free-only`): `GET /api/posts?q=&free=true`;
+  search box and "Free only" checkbox in `AllPostsList`, filters kept in the URL. REST Client tests
+  86–99 in `posts.http`. No migration, no package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -824,9 +827,7 @@ _Keep this short. Update it when merging._
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
 Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
-Also open: ADM-08, INS-17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
-appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count, INS-14
-Google Calendar, INS-15 holidays and INS-16 pause done; code still to come: search), SCH-05 and SCH-07
+All INS tasks are done (Ahmed). Also open: ADM-08, SCH-05 and SCH-07
 (Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
 decides if it's still needed), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).
