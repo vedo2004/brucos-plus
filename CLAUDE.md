@@ -120,6 +120,7 @@ client/                      React app, dev server http://localhost:5173
                              refreshPendingCount } (INS-13)
   src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
                              then true for good (IntersectionObserver); used by Reveal and Tilt
+  src/hooks/useOpenTabInView.ts  useOpenTabInView(openTab) → ref for a tab pill; keeps the open tab in view
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections,
                              Appointments, Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
@@ -199,19 +200,19 @@ client/                      React app, dev server http://localhost:5173
                              photo, address, distance, "from … KM / month"), DormitoryDetailPage
                              (DORM-02/03/04: rooms and amenities as lists, map + Show route,
                              Apply opens the official page in a new tab),
-                             StudentLifePage (category tabs / dropdown, ?tab= in URL),
+                             StudentLifePage (category tabs, swiped on phones, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
                              ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
                              ?all=true, DeadlineBadge), ScholarshipDetailPage (SCH-03/06:
                              description, eligibility list, back link keeps Show all),
-                             ProfilePage (AUTH-08/09: tabs Profile | Change password,
+                             ProfilePage (AUTH-08/09: glass pill tabs Profile | Change password,
                              open tab in the URL ?tab=password; Profile = details +
                              Edit profile form; names found in the /api/universities tree;
                              AvatarUpload at the top of the Profile card; INS-11: your rating
                              as instructor in the details)
   src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
-                             life guides / Scholarships as NavLinks, dropdown on phones that
-                             picks the section the URL starts with, so sub-pages like
+                             life guides / Scholarships as NavLinks in a glass pill, swiped on
+                             phones, so sub-pages likestarts with, so sub-pages like
                              /admin/guides/new work too; <Outlet /> for the open tab;
                              /admin → /admin/users),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
@@ -236,7 +237,7 @@ client/                      React app, dev server http://localhost:5173
                              the Dormitories tab), AdminScholarshipFormPage (ADM-05: one form for
                              /admin/scholarships/new and /admin/scholarships/:id/edit; deadline
                              as a day with its badge, "Open to all" or ProgramPicker)
-  src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts, ?tab=mine),
+  src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts in a glass pill, ?tab=mine),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
                              program filter ?program= — default own program, "all" = All
                              programs; INS-17: search ?q= and "Free only" ?free=true), MyPostsList (INS-02: own posts incl. paused, View /
@@ -735,6 +736,9 @@ _Keep this short. Update it when merging._
 - Appointments design (branch `INS-my-appointments-design`): the tabs of `/appointments` are one glass pill
   (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
   with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
+- One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
+  glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five, swiped on phones),
+  new hook `useOpenTabInView`, logo blue for the open tab in dark mode. Client only: no migration, no package.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official

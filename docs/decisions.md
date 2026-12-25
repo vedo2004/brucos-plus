@@ -901,6 +901,14 @@ decision written here won't be "forgotten" in a teammate's session.
   both always match. No number at 0.
 - 2026-12-25 — Appointments design: only this page for now. Instructions, Profile, Student life and Admin
   keep Bootstrap tabs; `.tab-switch` works for any number of tabs if we want it there later.
+- 2026-12-25 — One tab design (Ahmed): Instructions, Profile, Student life and Admin use the
+  Appointments glass pill (`.tab-switch`). Replaces "only this page for now" above.
+- 2026-12-25 — Tabs on phones (Student life, Admin): the pill is swiped sideways instead of turning
+  into a dropdown. A cut-off tab shows there is more, and the open tab is scrolled to the middle.
+  Thin lines separate the closed tabs.
+- 2026-12-25 — Dark mode open tab: the logo's blue (`#4e79bc`) with white text, because white was
+  too bright on such a big shape (contrast 4.4:1, just under 4.5:1). Replaces "white with black
+  text" above. Buttons stay white.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
