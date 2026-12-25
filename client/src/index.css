@@ -604,6 +604,25 @@ h1, h2, h3, h4, h5, h6,
     flex: 0 0 auto; /* never narrower than its text */
     min-width: 40%;
   }
+  /* A thin line between two tabs, so they are easy to tell apart while swiping */
+  .tab-switch-lg .tab-switch-btn {
+    position: relative;
+  }
+  .tab-switch-lg .tab-switch-btn + .tab-switch-btn::before {
+    content: '';
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: calc(-0.125rem - 0.5px); /* in the middle of the gap between two tabs */
+    width: 1px;
+    background-color: var(--brucos-text);
+    opacity: 0.3;
+  }
+  /* No line next to the open tab: its color already separates it */
+  .tab-switch-lg .tab-switch-btn.active::before,
+  .tab-switch-lg .tab-switch-btn.active + .tab-switch-btn::before {
+    opacity: 0;
+  }
 }
 
 /* "Reduce motion": the color changes at once, and the pill jumps instead of gliding */
