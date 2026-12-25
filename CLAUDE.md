@@ -66,8 +66,11 @@ client/                      React app, dev server http://localhost:5173
   src/main.tsx               Bootstrap CSS+JS, Manrope + Oswald, index.css, applyTheme() before
                              render, <BrowserRouter>, <AuthProvider>, <App>
   src/index.css              THE theme: --brucos-* palette for light and dark, Bootstrap
-                             variables pointed at it, .glass/.card, buttons, helpers,
-                             animated .cloud background (stills for reduced motion)
+                             variables pointed at it, .glass/.card, buttons (UI-05), logo
+                             (UI-08), card stack (UI-09), tilt (UI-06), scroll reveal (UI-07),
+                             helpers, animated .cloud background (stills for reduced motion)
+  public/                    images/ (logo/, dorms/, guides/), favicon-light.png and
+                             favicon-dark.png (UI-08, chosen in index.html by the browser's mode)
   src/theme/theme.ts         getInitialTheme() (saved choice or OS setting), applyTheme()
                              (sets <html data-bs-theme>, saves to localStorage brucos_theme),
                              switchTheme() (UI-04: applyTheme inside a View Transition = page fade)
@@ -115,6 +118,8 @@ client/                      React app, dev server http://localhost:5173
                              updateUser(user) after a profile save (navbar name updates)
   src/context/PendingRequestsContext.tsx  usePendingRequests() → { pendingCount,
                              refreshPendingCount } (INS-13)
+  src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
+                             then true for good (IntersectionObserver); used by Reveal and Tilt
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections,
                              Appointments, Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
@@ -150,9 +155,9 @@ client/                      React app, dev server http://localhost:5173
                              UI-01 home page parts: SarajevoSkyline (faint SVG line drawing of
                              Vijećnica, čaršija, Sahat-kula, Gazi Husrev-beg, Sebilj, Cathedral,
                              pigeons, drawn once by a glowing line; CSS in index.css),
-                             SectionBand (one band per section: number, title, description,
-                             "Open … →", children on the other side; even bands are glass and
-                             mirrored), and the logged-in highlights ClosestDorms (3 closest
+                             SectionBand (one band per section: title, description, "Open … →",
+                             children on the other side; both sides are a Reveal; even bands are
+                             glass and mirrored), and the logged-in highlights ClosestDorms (3 closest
                              dorms), GuideHighlights (one guide per category), NextDeadlines
                              (3 open scholarships, date block + DeadlineBadge + days left),
                              NewestTutors (3 posts for the student's program) — each loads its
@@ -170,10 +175,18 @@ client/                      React app, dev server http://localhost:5173
                              subtitle; children; optional footer line under a divider — used by
                              the login flow, 404 and Coming soon), StatusIcon (name mail | check |
                              alert | wait: round SVG icon that draws itself once, alert then shakes
-                             once, wait's three dots keep pulsing; CSS `.status-icon` in index.css)
+                             once, wait's three dots keep pulsing; CSS `.status-icon` in index.css),
+                             UI-05 to UI-09 design parts: Tilt (a card that leans up to 6° with the
+                             mouse and rises in on scroll; takes the place of the card's own div:
+                             <Tilt className="card h-100">), Reveal (a box whose children rise and
+                             fade in one by one when scrolled into view), Logo (both logo versions,
+                             CSS shows the one for the theme; className = size: none = navbar,
+                             logo-footer, logo-hero), SectionStack (the logged-in home page's
+                             sections as a card stack: a fan from 768 px, one over the other on
+                             phones), SectionIcon (line drawing per SectionKey)
   src/pages/                 HomePage (UI-01: hero with SarajevoSkyline — visitors: intro,
                              Register / Log in, "How to become a member" steps; students: "Hi,
-                             <name>", buttons into the sections (+ Admin panel for admins) —
+                             <name>" + SectionStack (UI-09; + Admin panel button for admins) —
                              then one SectionBand per section: visitors see the section's
                              points, students its highlight component; visitors also get a
                              closing Register / Log in band),
@@ -412,12 +425,14 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 
 - **Colors only through the theme.** No hex/rgb colors and no inline `style={{...}}` in
   components (one exception: `Avatar` sets its width/height/font size from its `size` prop —
-  sizes only, never colors). Use Bootstrap classes (`btn-primary`, `btn-outline-primary`,
+  sizes only, never colors; `Tilt` sets its two angles as CSS variables from JavaScript). Use
+  Bootstrap classes (`btn-primary`, `btn-outline-primary`,
   `text-body-secondary`, `card`, `alert-*`) and our classes: `btn-accent` (gold, dark text — use rarely),
   `text-brand`, `badge-accent`, `accent-bar`, `glass`. Need a new color? Add a `--brucos-*`
   variable to **both** mode blocks in `index.css`.
 - **Every page starts with `<PageHeader title subtitle? actions? />`** inside a
-  `container py-4`/`py-5`. Lists use Bootstrap `card`s in a `row g-3` grid. Exceptions: the
+  `container py-4`/`py-5`. Lists use cards in a `row g-3` grid, each one a
+  `<Tilt className="card h-100">` (UI-06). Exceptions: the
   **small one-card pages** — the login flow (login, register, check email, verify email, forgot
   and reset password, welcome photo), 404 and Coming soon — use
   `<CenteredCard title subtitle? icon? footer?>` (UI-03: it has the container, the width and the
@@ -429,11 +444,22 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 - **Cards are glass automatically.** Don't add `shadow-*` or `bg-*` utility classes to cards
   or `.glass` elements — Bootstrap utilities are `!important` and break the glass effect.
 - **Contrast:** never white text on the gold accent; don't use gold (`text-accent`) for small
-  text in light mode. Bootstrap's red *outline* buttons/text (`btn-outline-danger`) are below
-  4.5:1 on the glass — use `btn-outline-primary` for a first "Delete" and the filled
-  `btn-danger` only for the final "Yes, delete". Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
-- **Display name is "Brucoš+"** (with š) in everything users see: page text, titles, emails,
-  the navbar logo. Internal names stay `brucos` without š: localStorage keys `brucos_token` /
+  text in light mode. A first "Delete" is `btn-outline-danger` (readable since UI-05: our own
+  `--brucos-danger`), the filled `btn-danger` is only for the final "Yes, delete". Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
+- **Buttons (UI-05):** the look comes from `index.css` alone, so use only Bootstrap's classes (no
+  `rounded-pill`, no shadows). `btn-primary` = the main button (navy; white with black text in dark
+  mode), `btn-outline-primary` / `btn-outline-secondary` = the second one (white with black text;
+  see-through in dark mode). Colors: `--brucos-btn-*`.
+- **Tilt (UI-06):** for cards in lists. **Not** for forms, maps, or cards people type in (e.g. the
+  appointment cards with their reason box).
+- **Scroll reveal (UI-07):** `className="reveal-list"` = the children rise in one by one when the page
+  opens; `<Reveal>` = the same, but only once scrolled into view. `reveal-later` / `reveal-last` start
+  a list later. `PageHeader`, `CenteredCard` and `Tilt` already do it. Don't fade a box *around* a
+  glass card (its blur jumps at the end): the card must fade itself, like `Tilt`. Move with
+  `translate`, because `transform` belongs to the tilt.
+- **Logo (UI-08):** always `<Logo />`, never the name as styled text or an `<img>` of your own.
+- **Display name is "Brucoš+"** (with š) in everything users see: page text, titles, emails.
+  Internal names stay `brucos` without š: localStorage keys `brucos_token` /
   `brucos_theme` (renaming them would log everyone out), `--brucos-*` CSS variables, the
   database name.
 - **Status icons and animations (UI-03):** a message card's icon is `<StatusIcon name="…" />` in
@@ -444,9 +470,10 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   one like `.status-icon *` loses on specificity, and the icon keeps moving).
 - **Navbar (UI-04):** a new link goes into the middle list, needs `onClick={closeMenu}`, and must
   still fit at 992 px as admin with pending requests (the row is almost full there).
-- **Polish (19–24 Dec):** the footer (UI-02), the home page (UI-01), the auth pages + 404 +
-  Coming soon (UI-03) and the navbar (UI-04) are done; next are visual polish redesigns of Vedad's
-  admin panel and profile page, each agreed from a mockup before code. The intro pages, the footer and the home
+- **Polish (19–25 Dec):** the footer (UI-02), the home page (UI-01), the auth pages + 404 +
+  Coming soon (UI-03), the navbar (UI-04), buttons (UI-05), tilt cards (UI-06), scroll reveal
+  (UI-07), logo (UI-08) and the section card stack (UI-09) are done. Still possible: redesigns of
+  Vedad's admin panel and profile page, each agreed from a mockup before code. The intro pages, the footer and the home
   page read the section texts from `client/src/sections.ts` — change a section's title or text
   there, once.
 
@@ -775,6 +802,19 @@ _Keep this short. Update it when merging._
   /api/scholarships/:id` (admin only, per route, at the bottom of `routes/scholarships.ts`); `GET
   /:id` also sends `programs`. Admin tab **Scholarships** and one New/Edit form with `ProgramPicker`.
   No schema change. **A teammate still has to click through it** (merged by its author).
+- UI-05 buttons (PR #74): every button is a pill that rises and glows on hover; new colors for the main
+  and the second button; main buttons outside cards glow softly all the time; red Delete in the admin tabs.
+- UI-06 tilt cards (PR #75): `Tilt`, used for the cards on Dormitories, Student life, Scholarships,
+  Instructions (both tabs), the four admin tabs and the home page's closest dorms.
+- UI-07 scroll reveal (PR #76): `useReveal` + `Reveal`; home page bands, page titles, small one-card pages
+  and all tilt cards rise in. This also covers LIFE-04.
+- UI-08 official logo (PR #77): `Logo` in the navbar, footer and visitors' home page, our own icon in the
+  browser tab (Vite's default `favicon.svg` is gone).
+- UI-09 section card stack (PR #78, 25 Dec): `SectionStack` + `SectionIcon` replace the section buttons
+  on the logged-in home page. The bands no longer show a number (01–04).
+- UI-05 to UI-09 are client only (no server change, no package, no migration) and were agreed from
+  mockups. Tested in Chrome, **not in Safari**. **A teammate still has to click through #74–#78** (they
+  were merged by their author).
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
@@ -783,8 +823,8 @@ Ahmed finishes the Instructions pages (or earlier, only in the admin files, if A
 Also open: ADM-08, INS-16–17 (Ahmed; INS-06 booking, INS-07 Requests received, INS-09 My
 appointments, INS-10 ratings, INS-11 rating stars, INS-12 cancel, INS-13 navbar count, INS-14
 Google Calendar and INS-15 holidays done; code still to come: pause, search), SCH-05 and SCH-07
-(Should), LIFE-04, LIFE-05
-(animations, hover; Husein, at the end for all sections), place fields in the ADM-04 form
+(Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
+decides if it's still needed), place fields in the ADM-04 form
 (LIFE-06 places are seed-only until then).
 
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
@@ -798,7 +838,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-04. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission 24 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-09. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture

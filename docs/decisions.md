@@ -841,6 +841,36 @@ decision written here won't be "forgotten" in a teammate's session.
   Use their JSON (`/wp-json/wp/v2/posts`) instead of RSS: no XML package. It needs a new field
   `sourceUrl` and the credit "Source: Stipendije.ba" (their terms allow non-commercial reuse with
   the source named).
+- 2026-12-24 — UI-05 buttons (PR #74, agreed from a mockup): pills everywhere, through
+  `--bs-btn-border-radius` on `.btn` instead of a class on every button. **White with black text** is the
+  second button in light mode but the main button in dark mode: white stands out most on the dark page
+  and least on the light one. Colors only in `index.css`, so the teammates' buttons changed without
+  touching their files.
+- 2026-12-24 — UI-05 **red Delete**: the first "Delete" in the admin tabs is `btn-outline-danger` now.
+  This replaces the 11 Dec rule (`btn-outline-primary`, because Bootstrap's red was only 3.7–4.1:1 on
+  the glass): our own `--brucos-danger` measures at least 6.4:1 in both modes.
+- 2026-12-24 — UI-05 **soft glow without hover** only on main buttons outside cards and not on small
+  ones: inside cards and in the navbar it would distract.
+- 2026-12-24 — UI-06 tilt cards (PR #75): own component, about 40 lines, no library. It takes the
+  place of the card's `<div>`, so a page changes by three lines. The angles are set with
+  `style.setProperty` on a ref (allowed next to `Avatar`'s size: angles, never colors). Appointment
+  cards stay flat, because people type a reason in them.
+- 2026-12-24 — UI-07 scroll reveal (PR #76): `IntersectionObserver` instead of CSS scroll animations
+  (`animation-timeline`), which not every browser supports yet. Plays once: content that hides again
+  while scrolling up is annoying. 1 s long, 0.12 s between parts (0.7 s felt too fast). A glass card
+  fades itself, never a box around it, or its blur jumps at the end. Found in testing: with the Tab key
+  a link could be focused while still invisible → `:focus-within` rule. Covers LIFE-04.
+- 2026-12-24 — UI-08 logo (PR #77): PNG files cut from the official artwork (an SVG export would be
+  sharper at any size and can replace them later). Both versions are in the page and CSS shows one, so
+  no component needs to know the theme. "Brucoš+" stays text inside sentences, titles and emails.
+- 2026-12-25 — UI-09 card stack (PR #78): replaces the four section buttons on the logged-in home page
+  (looked plain). Considered: four equal tiles (works, but ordinary). On phones the cards lie on top of
+  each other with every title visible, because there is no hover. Clear glass with only 2px blur, so the
+  skyline shows through; the short text uses the normal text color, because the muted grey dropped to
+  3.4:1 when a color cloud moved behind it. Visitors keep Register / Log in without the stack.
+- 2026-12-25 — The numbers 01–04 above the home page bands are removed (Vedad).
+- 2026-12-25 — PRs #74–#78 were merged by their author; a teammate clicks through them on `main`
+  afterwards (team-workflow "Before you click Merge"). Safari is not tested yet.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.
