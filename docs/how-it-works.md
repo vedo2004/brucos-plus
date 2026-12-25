@@ -446,7 +446,7 @@ the section the URL **starts with**
    for a new tab one line in `SECTIONS` in `AdminLayout.tsx`. Nothing else: `ProtectedRoute adminOnly` on the `/admin/*` line in `App.tsx` already protects every tab.
 3. The server routes need `requireAuth, requireAdmin` (see the admin recipe in section 3).
 4. Destructive buttons: ask first inside the page (see ADM-06's "Are you sure?" in the card),
-   first button `btn-outline-primary`, only the final confirm `btn-danger` (contrast).
+   first button `btn-outline-danger`, only the final confirm the filled `btn-danger`.
 
 ### Recipe: admin CRUD for a module (copy ADM-03 dormitories, ADM-04 guides or ADM-05 scholarships)
 Three finished examples. **ADM-03** is the closer one when the module has numbers or many fields:
@@ -672,6 +672,7 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
 - **Hero** (`<section className="hero">`): `<SarajevoSkyline />` behind the text, then
   `user ? <StudentHero user={user} /> : <VisitorHero />`. While `useAuth()` is still `loading`
   the page returns `<Loading />`, so a logged-in student never sees the visitor version flash.
+  Logged-in students also get `<SectionStack />` next to the greeting (UI-09, see "Card stack").
 - **One band per section:** `(Object.keys(SECTION_INFO) as SectionKey[]).map(...)` →
   `<SectionBand number section>{bandContent(key, user !== null)}</SectionBand>`. `bandContent`
   returns the section's points for visitors and a highlight component for students
@@ -691,6 +692,49 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
   `forwards` keeps the finished drawing; "Reduce motion" shows it finished, without the glow.
   On phones the drawing is wider than the screen (`.hero` has `overflow: hidden`) and starts
   near Sebilj.
+
+### Tilt cards (UI-06)
+`<Tilt className="card h-100">…</Tilt>` takes the place of a card's own `<div>`.
+- **Two boxes:** the outer one stays still and measures the mouse, only the inner one turns. If the
+  same box did both, its size would change while turning and the card would shake at its edges.
+- `getBoundingClientRect()` gives the box's position; the mouse position becomes −1…1 (0 = middle),
+  times `MAX_ANGLE` (6°). JavaScript only sets `--tilt-x` / `--tilt-y`; `.tilt` in `index.css` turns the
+  card (`perspective` + `rotateX` / `rotateY`) and makes it smooth.
+- `useRef`, not `useState`: the mouse moves many times a second, and state would re-render the card
+  every time. Touch is ignored (`pointerType !== 'mouse'`).
+- Not for forms, maps or cards with text fields: they shouldn't move while someone types or drags.
+
+### Scroll reveal (UI-07)
+Three parts: the hook `useReveal(ref)` says if the element has been scrolled into view, `Reveal` / `Tilt`
+put the class `waiting` on it until then, and `index.css` hides and animates.
+- **`IntersectionObserver`** (built into the browser) calls us when the element enters the window, so no
+  positions are calculated on scroll. After the first time it's disconnected: nothing hides again.
+- **`.reveal-list`** animates its children one after the other (`nth-child` delays of 0.12 s);
+  **`.reveal-card`** (set by `Tilt`) animates the element itself, left to right in a row.
+- **A list in a list:** `.reveal-list > .reveal-list` doesn't move itself, only its children do.
+  `reveal-later` (0.45 s) and `reveal-last` (0.9 s) make it start after the rest.
+- **At the top of a page** the class alone is enough; further down use `<Reveal>`, or the animation
+  is over before anyone sees it. Content that loads later is animated when it appears.
+- **Why the card fades itself:** while a box around a glass card is half transparent, the browser
+  can't blur the page behind the card, so the glass would jump at the end.
+- **`translate` for the reveal, `transform` for the tilt:** two separate CSS properties, so they
+  don't overwrite each other.
+- **Tab key:** a link that gets the focus must be visible even if it's still `waiting`, so there is a
+  `:focus-within` rule. "Reduce motion" shows everything at once.
+- The order of the rules in that section matters: some are equally strong and the later one wins.
+
+### Card stack (UI-09)
+`SectionStack` draws one link per entry in `SECTION_INFO`; a new section needs only a drawing in
+`SectionIcon`. Everything else is CSS (`.section-stack`, `.stack-card`).
+- **Phones:** a column; a negative `margin-top` pulls every card over the one before it. All titles
+  stay visible, because a phone has no hover.
+- **From 768 px:** a row with a negative `margin-left`; `nth-child` gives each card its angle.
+  `--stack-step` = how much of a card you see, `--stack-width` = its width.
+- **Hover / Tab:** the card straightens, rises and shows its text; `~` moves all cards after it aside.
+- **No flicker:** the open card gets an invisible frame (`::after`). Without it the card's edge
+  moves away from under the mouse, it closes, and opens again.
+- **Clear glass:** only `blur(2px)` (other cards have 24px), so the skyline shows through.
+  `--brucos-stack-glass` = how solid the glass is, `-gloss` = the band of light, `-edge` = the bright line.
 
 ### Small one-card pages: `CenteredCard` and `StatusIcon` (UI-03)
 Login, register, check email, verify email, forgot / reset password, welcome photo, 404 and
@@ -793,10 +837,16 @@ on purpose.
 - **Navbar** (UI-04): `.navbar.glass` is a pill: a bit narrower than the page, `top: 0.75rem` with
   `sticky-top`, round ends. It gives `--brucos-glass` a denser value (`--brucos-nav-glass`) only for
   itself.
-- **Buttons** need their own rules (`.btn-primary`, `.btn-outline-primary`, `.btn-accent`)
-  because Bootstrap's button colors are fixed in its CSS; they set `--bs-btn-*` variables.
-  `--brucos-on-primary` / `--brucos-on-accent` are the text colors on top (chosen for contrast:
-  dark text on gold; dark text on the bright blue in dark mode).
+- **Buttons** (UI-05) need their own rules because Bootstrap's button colors are fixed in its CSS;
+  they set `--bs-btn-*` variables. The main button uses `--brucos-btn` / `--brucos-btn-text` (navy with
+  white text; white with black text in dark mode), all outline buttons `--brucos-btn-soft*` (white with
+  black text; see-through in dark mode), `btn-outline-danger` adds the red `--brucos-danger`.
+  Every kind stores its glow color in `--btn-glow`, so one hover rule (rise 2 px + `box-shadow`) works
+  for all. It's inside `@media (hover: hover)`: on a phone the hover look would stay on after a tap.
+- **Logo** (UI-08): `<Logo />` always contains both images (`public/images/logo/`), and CSS hides the
+  wrong one by `data-bs-theme`, so it swaps with the theme without any React code. Only the height is
+  set (`.logo`, `.logo-footer`, `.logo-hero`). The icon in the browser tab follows the browser's own light
+  or dark mode (`media="(prefers-color-scheme: …)"` in `index.html`), not our theme button.
 - **Fonts:** Oswald (`'Oswald Variable'`) for `h1`–`h6`, `.h1`–`.h6`, `.display-3`, `.display-5`
   and `.navbar-brand`; Manrope (`'Manrope Variable'`) for everything else (`body`). Both come from
   npm (`@fontsource-variable/...`, imported in `main.tsx`), so no request to Google Fonts.
@@ -807,9 +857,9 @@ on purpose.
 - **`.avatar`** (index.css): circle with `object-fit: cover` (photos fill it without
   stretching) and the initials on `--brucos-primary`. `background-clip: padding-box` keeps that
   blue out of the semi-transparent ring (it showed in dark mode). `Avatar` sets only the size
-  inline — the one exception to "no inline styles".
+  inline — the one exception to "no inline styles" (`Tilt` sets two angles from JavaScript, no colors).
 - **Footer** (UI-02): `.footer.glass` keeps only the **top** border and casts its shadow upwards
-  (the mirror of `.navbar.glass`); `.footer-brand` gives the logo Oswald; `.footer ul a` makes the
+  (the mirror of `.navbar.glass`); `.footer ul a` makes the
   section links muted grey with the brand color on hover — through `--brucos-*` variables, so dark
   mode needs nothing extra. It sits at the window's bottom via the `App.tsx` column (section 5).
 - **Home page classes** (UI-01): `.eyebrow` (small uppercase muted label above a title),
@@ -833,6 +883,7 @@ on purpose.
 ### Recipe: a new page that looks right
 ```tsx
 import PageHeader from '../components/PageHeader'
+import Tilt from '../components/Tilt'
 
 export default function ScholarshipsPage() {
   return (
@@ -844,16 +895,16 @@ export default function ScholarshipsPage() {
       />
       <div className="row g-3">
         <div className="col-md-6 col-lg-4">
-          <div className="card h-100">
+          <Tilt className="card h-100">
             <div className="card-body">…</div>
-          </div>
+          </Tilt>
         </div>
       </div>
     </div>
   )
 }
 ```
-Then look at it in light **and** dark mode and at phone width. A **small one-card page** (a
+`PageHeader` and `Tilt` bring the scroll reveal with them. Then look at it in light **and** dark mode and at phone width. A **small one-card page** (a
 message, a short form) uses `<CenteredCard>` instead of this (see "Small one-card pages" in
 section 5).
 
