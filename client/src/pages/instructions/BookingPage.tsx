@@ -221,8 +221,8 @@ export default function BookingPage() {
                 <p className="text-body-secondary mb-4">
                   {formatLongDate(date)} at {timeText}. {post.owner.firstName} will approve or decline it.
                 </p>
-                <Link to="/appointments" className="fw-semibold">
-                  Go to Appointments →
+                <Link to="/instructions?tab=upcoming" className="fw-semibold">
+                  Go to Upcoming →
                 </Link>
               </div>
             ) : (

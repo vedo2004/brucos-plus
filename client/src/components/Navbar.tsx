@@ -56,26 +56,21 @@ export default function Navbar(){
                 <NavLink className="nav-link" to="/scholarships" onClick={closeMenu}>Scholarships</NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className="nav-link" to="/instructions" onClick={closeMenu}>Instructions</NavLink>
+                {/* INS-13: with requests waiting, the link shows how many and opens that tab */}
+                <NavLink
+                  className="nav-link"
+                  to={pendingCount > 0 ? '/instructions?tab=received' : '/instructions'}
+                  onClick={closeMenu}
+                >
+                  Instructions
+                  {pendingCount > 0 && (
+                    <span className="badge rounded-pill badge-accent ms-1">
+                      {pendingCount}
+                      <span className="visually-hidden"> waiting for your answer</span>
+                    </span>
+                  )}
+                </NavLink>
               </li>
-              {user && (
-                <li className="nav-item">
-                  {/* INS-13: with requests waiting, the link shows how many and opens that tab */}
-                  <NavLink
-                    className="nav-link"
-                    to={pendingCount > 0 ? '/appointments?tab=received' : '/appointments'}
-                    onClick={closeMenu}
-                  >
-                    Appointments
-                    {pendingCount > 0 && (
-                      <span className="badge rounded-pill badge-accent ms-1">
-                        {pendingCount}
-                        <span className="visually-hidden"> waiting for your answer</span>
-                      </span>
-                    )}
-                  </NavLink>
-                </li>
-              )}
               {user?.role === 'ADMIN' && (
                 <li className="nav-item">
                   <NavLink className="nav-link" to="/admin" onClick={closeMenu}>Admin</NavLink>

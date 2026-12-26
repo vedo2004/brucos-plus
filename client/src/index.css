@@ -292,6 +292,10 @@ h1, h2, h3, h4, h5, h6,
     justify-content: flex-end;
     padding: 0;
   }
+  /* More room between the section links */
+  .navbar-menu .navbar-nav:not(.navbar-account) {
+    column-gap: 1rem;
+  }
 }
 
 /* Small laptops: not enough room for the name, so only the picture */
@@ -558,11 +562,11 @@ h1, h2, h3, h4, h5, h6,
   padding: 0.25rem;
   border-radius: 50rem;
 }
-/* Two short tabs (Instructions, Profile) */
+/* Two short tabs (Profile) */
 .tab-switch-sm {
   max-width: 22rem;
 }
-/* Four or five tabs (Student life, Admin) */
+/* Four or five tabs (Instructions, Student life, Admin) */
 .tab-switch-lg {
   max-width: 44rem;
 }
