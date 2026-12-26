@@ -558,11 +558,11 @@ h1, h2, h3, h4, h5, h6,
   padding: 0.25rem;
   border-radius: 50rem;
 }
-/* Two short tabs (Instructions, Profile) */
+/* Two short tabs (Profile) */
 .tab-switch-sm {
   max-width: 22rem;
 }
-/* Four or five tabs (Student life, Admin) */
+/* Four or five tabs (Instructions, Student life, Admin) */
 .tab-switch-lg {
   max-width: 44rem;
 }
