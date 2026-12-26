@@ -945,3 +945,11 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-26 — Cineplexx guide (PR #86): it was first added in the admin panel, but moved into the seed, so
   the whole team has it and the next seed doesn't delete it. Guide pictures are logos, not posters: a poster
   is unreadable at card size, and its text and price get old.
+- 2026-12-26 — Appointments is no longer a page of its own (Ahmed): Upcoming, Requests and History are tabs of
+  Instructions, next to All posts and My posts, so everything about tutoring is in one place. Below
+  768 px they are a dropdown, like on Student life. Older entries that say "Appointments page" mean these tabs.
+- 2026-12-26 — Appointments merge: Upcoming has the URL key `upcoming`, because `mine` already means My posts.
+  `/appointments` redirects to Upcoming, so old links still work. A visitor there now sees the intro page of
+  Instructions, not `/login` (AUTH-07).
+- 2026-12-26 — Appointments merge: the pending number (INS-13) is next to Instructions in the navbar. With
+  requests waiting, that link opens Requests; All posts is then one more click away.

@@ -80,7 +80,7 @@ client/                      React app, dev server http://localhost:5173
                              public pages one by one; **one line per section** (NFR-07),
                              e.g. `/dormitories/*` → <ProtectedRoute section="dormitories">
                              <DormitoryRoutes/>; `/admin/*` → <ProtectedRoute adminOnly>
-                             <AdminRoutes/>; single pages (/appointments = AppointmentsPage,
+                             <AdminRoutes/>; single pages (/appointments → /instructions?tab=upcoming,
                              /profile, /welcome/photo); `*` → NotFoundPage
   src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
                              to the section and its own `path="*"` → NotFoundPage:
@@ -121,8 +121,8 @@ client/                      React app, dev server http://localhost:5173
   src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
                              then true for good (IntersectionObserver); used by Reveal and Tilt
   src/hooks/useOpenTabInView.ts  useOpenTabInView(openTab) → ref for a tab pill; keeps the open tab in view
-  src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections,
-                             Appointments, Admin; right: picture + name, Log out / Log in,
+  src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections
+                             (pending number on Instructions), Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
                              1200 px; phone menu opened/closed by React state `menuOpen`, not
                              Bootstrap's JS, slides with CSS — every link, the logo and Log out
@@ -239,7 +239,9 @@ client/                      React app, dev server http://localhost:5173
                              the Dormitories tab), AdminScholarshipFormPage (ADM-05: one form for
                              /admin/scholarships/new and /admin/scholarships/:id/edit; deadline
                              as a day with its badge, "Open to all" or ProgramPicker)
-  src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts in a glass pill, ?tab=mine),
+  src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts | Upcoming |
+                             Requests | History in a glass pill, a dropdown below 768 px; ?tab=mine, upcoming,
+                             received, history),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
                              program filter ?program= — default own program, "all" = All
                              programs; INS-17: search ?q= and "Free only" ?free=true), MyPostsList (INS-02: own posts incl. paused, View /
@@ -249,8 +251,7 @@ client/                      React app, dev server http://localhost:5173
                              BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
                              → "Request sent"; loads the post, the day's slots and holidays, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
-  src/pages/appointments/    AppointmentsPage (INS-07/09: /appointments, tabs Upcoming |
-                             Requests | History, ?tab=received; glass pill .tab-switch), RequestsReceivedList
+  src/pages/appointments/    The lists of three /instructions tabs (no page of its own): RequestsReceivedList
                              (INS-07: pending requests on your posts, Approve / Decline with an
                              optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
                              MyAppointmentsList (INS-09: Upcoming and History, one
@@ -502,7 +503,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   deletes all of the user's email tokens.
 - Logged out (AUTH-07, changed 18 Dec): any address inside a **section** (Dormitories, Student
   life, Scholarships, Instructions) shows that section's **intro page** with Log in / Register;
-  Profile, Appointments, the welcome page and Admin still redirect to `/login`.
+  Profile, the welcome page and Admin still redirect to `/login`.
 - After login (LoginPage's guard is the only redirect) the app goes back to `state.from` — the
   address an intro page's Log in sent, e.g. `/scholarships?all=true` — or to `/` without one. Only
   an address starting with a single `/` is followed (no open redirect: `//evil.com` and
@@ -742,6 +743,9 @@ _Keep this short. Update it when merging._
 - Appointments design (branch `INS-my-appointments-design`): the tabs of `/appointments` are one glass pill
   (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
   with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
+- Appointments inside Instructions (branch `INS-merge-appointments`, 26 Dec): `AppointmentsPage` is gone; Upcoming |
+  Requests | History are tabs of `/instructions` (`?tab=upcoming`, `received`, `history`), the pending number is next
+  to Instructions in the navbar, `/appointments` redirects to Upcoming. Client only: no migration, no package.
 - One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
   glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; on phones Admin is swiped
   and Student life has a dropdown), new hook `useOpenTabInView`, logo blue in dark mode. Client only.
