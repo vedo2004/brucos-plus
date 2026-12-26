@@ -863,8 +863,8 @@ _Keep this short. Update it when merging._
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, next.
-The Instructions pages are finished; start after `UI-tabs-one-design` is merged, because the new tab goes
-into `AdminLayout.tsx`, which that branch also changes.
+The Instructions pages are finished and `UI-tabs-one-design` is merged, so it can start (the new tab goes
+into `AdminLayout.tsx`).
 All INS tasks are done (Ahmed). Also open: ADM-08, SCH-05 and SCH-07
 (Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
 decides if it's still needed), place fields in the ADM-04 form
@@ -882,7 +882,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-09. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-10. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
