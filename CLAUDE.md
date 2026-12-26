@@ -126,7 +126,9 @@ client/                      React app, dev server http://localhost:5173
                              Register, ThemeToggle; full from 992 px, only the picture below
                              1200 px; phone menu opened/closed by React state `menuOpen`, not
                              Bootstrap's JS, slides with CSS — every link, the logo and Log out
-                             close it, the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
+                             close it, the theme toggle doesn't; a tap outside the navbar closes it too; 1rem between the
+                             section links from 992 px), ScrollToTop (in App.tsx: a new path starts at the top;
+                             tabs and filters don't scroll), ProtectedRoute (adminOnly prop; section prop →
                              logged out shows that section's SectionIntroPage instead of
                              redirecting to /login, AUTH-07), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
@@ -854,12 +856,15 @@ _Keep this short. Update it when merging._
 - UI-10 dropdowns (branch `UI-10-dropdowns`, 26 Dec): `DropdownShell`, `Dropdown`, `DropdownRow` and a new
   `StudyProgramSelect` replace every `<select>` (`.dd-…` in `index.css`); text fields and form buttons are
   48 px pills; "From" in time slots stops at 21. Client only: no migration, no package.
+- UI bug fixes (branch `UI-bug-fixes`, 26 Dec): new `ScrollToTop`; the phone menu closes on a tap outside it;
+  an empty required field is scrolled to the middle so its popup shows (`main.tsx`). Client only: no
+  migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
 the server already lets admins delete any post — only an admin page is missing): **Vedad**, next.
-The Instructions pages are finished; start after `UI-tabs-one-design` is merged, because the new tab goes
-into `AdminLayout.tsx`, which that branch also changes.
+The Instructions pages are finished and `UI-tabs-one-design` is merged, so it can start (the new tab goes
+into `AdminLayout.tsx`).
 All INS tasks are done (Ahmed). Also open: ADM-08, SCH-05 and SCH-07
 (Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
 decides if it's still needed), place fields in the ADM-04 form
@@ -877,7 +882,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-09. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-10. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
