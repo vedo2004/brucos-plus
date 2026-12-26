@@ -108,6 +108,12 @@ body {
   background-color: var(--brucos-bg);
 }
 
+/* No underlined text: Bootstrap underlines every link and .btn-link by default */
+a,
+.btn-link {
+  text-decoration: none;
+}
+
 /* Headings, the logo and big titles use Oswald; all other text is Manrope */
 h1, h2, h3, h4, h5, h6,
 .h1, .h2, .h3, .h4, .h5, .h6,

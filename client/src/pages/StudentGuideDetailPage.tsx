@@ -82,7 +82,7 @@ export default function StudentGuideDetailPage() {
 
               return (
                 <section key={index} className="mb-4">
-                  <h2 className="h5 fw-bold text-brand text-decoration-underline">{section.heading}</h2>
+                  <h2 className="h5 fw-bold text-brand">{section.heading}</h2>
                   {paragraphs.map((line, i) => (
                     <p key={i} className="mb-2">{line}</p>
                   ))}
@@ -99,7 +99,7 @@ export default function StudentGuideDetailPage() {
             {/* LIFE-06: where to go, on a map (only for guides that have places) */}
             {mapPlaces.length > 0 && (
               <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand text-decoration-underline">On the map</h2>
+                <h2 className="h5 fw-bold text-brand">On the map</h2>
                 <PlacesMap places={mapPlaces} />
                 <p className="small text-body-secondary mt-2 mb-0">Click a pin for the address and directions.</p>
               </section>
