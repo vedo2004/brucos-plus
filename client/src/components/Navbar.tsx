@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { usePendingRequests } from '../context/PendingRequestsContext'
@@ -16,28 +16,15 @@ export default function Navbar(){
     setMenuOpen(false)
   }
 
-  // On phones, a tap anywhere outside the navbar closes the open menu
-  const navRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-
-    function closeOnOutsideTap(event: PointerEvent) {
-      if (!navRef.current?.contains(event.target as Node)) setMenuOpen(false)
-    }
-
-    document.addEventListener('pointerdown', closeOnOutsideTap)
-    return () => document.removeEventListener('pointerdown', closeOnOutsideTap)
-  }, [menuOpen])
-
   function handleLogout() {
     closeMenu()
     logout()
     navigate('/login')
   }
 
-    return (
-    <nav ref={navRef} className="navbar navbar-expand-lg sticky-top glass">
+  return (
+    <>
+    <nav className="navbar navbar-expand-lg sticky-top glass">
       <div className="container">
         <Link className="navbar-brand" to="/" onClick={closeMenu}>
             <Logo />
@@ -126,5 +113,8 @@ export default function Navbar(){
         </div>
       </div>
     </nav>
+    {/* Phones: an invisible layer under the open menu. A tap on it only closes the menu */}
+    {menuOpen && <div className="navbar-backdrop d-lg-none" onClick={closeMenu}></div>}
+    </>
   )
 }
