@@ -6,16 +6,17 @@ const MAX_ANGLE = 6 // degrees, reached at the edge of the card
 type Props = {
   className: string // the look of the part that leans, e.g. "card h-100"
   children: ReactNode
+  flat?: boolean // true = the card lies still, e.g. while someone types in it
 }
 
 // UI-06: a card that leans gently with the mouse. The outer box stays still and measures where the
 // mouse is; only the inner box turns (.tilt in index.css).
-export default function Tilt({ className, children }: Props) {
+export default function Tilt({ className, children, flat=false }: Props) {
   const inner = useRef<HTMLDivElement>(null)
   const seen = useReveal(inner) // UI-07: the card rises in once it is scrolled into view
 
   function handleMove(event: PointerEvent<HTMLDivElement>) {
-    if (event.pointerType !== 'mouse') return // a finger doesn't hover
+    if (flat || event.pointerType !== 'mouse') return // a finger doesn't hover
 
     // Where the mouse is: -1 = left / top edge, 0 = middle, 1 = right / bottom edge
     const box = event.currentTarget.getBoundingClientRect()
@@ -34,7 +35,7 @@ export default function Tilt({ className, children }: Props) {
 
   return (
     <div className="h-100" onPointerMove={handleMove} onPointerLeave={handleLeave}>
-      <div className={`tilt reveal-card ${seen ? '' : 'waiting'} ${className}`} ref={inner}>
+      <div className={`tilt reveal-card ${flat ? 'tilt-flat' : ''} ${seen ? '' : 'waiting'} ${className}`} ref={inner}>
         {children}
       </div>
     </div>

@@ -815,6 +815,11 @@ h1, h2, h3, h4, h5, h6,
   transition: transform 0.3s ease-out;
 }
 
+/* Tilt's flat prop: no angle while someone types in the card */
+.tilt-flat {
+  transform: none;
+}
+
 /* "Reduce motion": the card stays flat */
 @media (prefers-reduced-motion: reduce) {
   .tilt {

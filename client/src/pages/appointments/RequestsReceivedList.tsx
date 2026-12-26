@@ -5,6 +5,7 @@ import { usePendingRequests } from '../../context/PendingRequestsContext'
 import type { ReceivedRequest } from '../../types'
 import Avatar from '../../components/Avatar'
 import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
+import Tilt from '../../components/Tilt'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
@@ -84,7 +85,7 @@ export default function RequestsReceivedList() {
           const isBusy = busyId === request.id
           return (
             <div className="col-12 col-lg-6" key={request.id}>
-              <div className="card h-100">
+              <Tilt className="card h-100" flat={decliningId === request.id}>
                 <div className="card-body d-flex flex-column">
                   {/* Who is asking */}
                   <div className="d-flex align-items-center gap-3 mb-3">
@@ -175,7 +176,7 @@ export default function RequestsReceivedList() {
                     </div>
                   )}
                 </div>
-              </div>
+              </Tilt>
             </div>
           )
         })}
@@ -188,7 +189,7 @@ export default function RequestsReceivedList() {
           <div className="row g-3">
             {cancelled.map((request) => (
               <div className="col-12 col-lg-6" key={request.id}>
-                <div className="card h-100">
+                <Tilt className="card h-100">
                   <div className="card-body">
                     <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
                       <div className="d-flex align-items-center gap-2">
@@ -212,7 +213,7 @@ export default function RequestsReceivedList() {
                       </blockquote>
                     )}
                   </div>
-                </div>
+                </Tilt>
               </div>
             ))}
           </div>
