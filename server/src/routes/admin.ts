@@ -84,4 +84,35 @@ router.delete('/users/:id', async (req, res) => {
   res.json({ message: 'User deleted' })
 })
 
+
+// ADM-07: every instruction post, newest first, or search them (?search=python amina).
+// Not GET /api/posts: that one hides paused posts and the admin's own. Deleting uses
+// DELETE /api/posts/:id, which already lets admins through.
+router.get('/posts', async (req, res) => {
+  // 1. The search text, split into words (same as /users above)
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : ''
+  const words = search.split(' ').filter((word) => word !== '')
+
+  // 2. Every word must appear in the title, the course or the owner's name
+  const posts = await prisma.lecturePost.findMany({
+    where: {
+      AND: words.map((word) => ({
+        OR: [
+          { title: { contains: word, mode: 'insensitive' } },
+          { course: { contains: word, mode: 'insensitive' } },
+          { owner: { firstName: { contains: word, mode: 'insensitive' } } },
+          { owner: { lastName: { contains: word, mode: 'insensitive' } } },
+        ],
+      })),
+    },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      studyProgram: { select: { name: true } },
+      owner: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } },
+    },
+  })
+
+  res.json(posts)
+})
+
 export default router
