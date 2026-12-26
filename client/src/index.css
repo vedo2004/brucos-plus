@@ -74,15 +74,15 @@
   --brucos-nav-glass: rgba(15, 23, 42, 0.82);
 
   /* UI-05: button colors */
-  --brucos-btn: #ffffff;
-  --brucos-btn-text: #0b1120;
+  --brucos-btn: #4c77b8;
+  --brucos-btn-text: #ffffff;
   --brucos-btn-soft: rgba(255, 255, 255, 0.08);
   --brucos-btn-soft-hover: rgba(255, 255, 255, 0.16);
   --brucos-btn-soft-text: #f1f5f9;
   --brucos-btn-soft-border: rgba(255, 255, 255, 0.28);
   --brucos-danger: #fca5a5;
-  --brucos-btn-rest-glow: rgba(191, 219, 254, 0.25);
-  --brucos-btn-glow: rgba(191, 219, 254, 0.45);
+  --brucos-btn-rest-glow: rgba(76, 119, 184, 0.35);
+  --brucos-btn-glow: rgba(76, 119, 184, 0.55);
   --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
   --brucos-danger-glow: rgba(248, 113, 113, 0.45);
   --brucos-accent-glow: rgba(251, 191, 36, 0.4);
@@ -414,7 +414,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ---------- Buttons ---------- */
-/* UI-05: the main button: blue in light mode, white with black text in dark mode */
+/* UI-05: the main button: navy in light mode, the logo's blue in dark mode */
 .btn-primary {
   --bs-btn-bg: var(--brucos-btn);
   --bs-btn-border-color: var(--brucos-btn);
@@ -584,7 +584,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
-/* The open tab looks like our main button (UI-05): navy. In dark mode the logo's blue, see below */
+/* The open tab looks like our main button (UI-05): navy, in dark mode the logo's blue */
 .tab-switch-btn.active {
   background-color: var(--brucos-btn);
   color: var(--brucos-btn-text);

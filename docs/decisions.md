@@ -905,9 +905,8 @@ decision written here won't be "forgotten" in a teammate's session.
   Appointments glass pill (`.tab-switch`). Replaces "only this page for now" above.
 - 2026-12-26 — Tabs on phones: Admin's pill is swiped sideways, with thin lines between the tabs.
   Student life keeps its dropdown below 768 px (Ahmed, after trying the swipe).
-- 2026-12-25 — Dark mode open tab: the logo's blue (`#4e79bc`) with white text, because white was
-  too bright on such a big shape (contrast 4.4:1, just under 4.5:1). Replaces "white with black
-  text" above. Buttons stay white.
+- 2026-12-26 — Dark mode main buttons and open tabs: the logo's blue with white text instead of white,
+  which was too bright. A shade darker than the logo (`#4c77b8`) to keep 4.5:1 contrast (UI-05).
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

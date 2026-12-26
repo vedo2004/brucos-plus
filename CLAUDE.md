@@ -449,7 +449,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   text in light mode. A first "Delete" is `btn-outline-danger` (readable since UI-05: our own
   `--brucos-danger`), the filled `btn-danger` is only for the final "Yes, delete". Check new pages in **both** light and dark mode (🌙/☀️ in the navbar).
 - **Buttons (UI-05):** the look comes from `index.css` alone, so use only Bootstrap's classes (no
-  `rounded-pill`, no shadows). `btn-primary` = the main button (navy; white with black text in dark
+  `rounded-pill`, no shadows). `btn-primary` = the main button (navy; logo blue with white text in dark
   mode), `btn-outline-primary` / `btn-outline-secondary` = the second one (white with black text;
   see-through in dark mode). Colors: `--brucos-btn-*`.
 - **Tilt (UI-06):** for cards in lists. **Not** for forms, maps, or cards people type in (e.g. the
