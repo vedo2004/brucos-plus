@@ -1,3 +1,4 @@
+import Dropdown from './Dropdown'
 import TimePicker from './TimePicker'
 import { MAX_SLOTS, WEEKDAYS, type AvailabilitySlot } from '../types'
 import { findSlotProblems, newSlot } from '../utils/availability'
@@ -35,23 +36,20 @@ export default function AvailabilityEditor({ slots, sessionLength, onChange }: P
               <label htmlFor={`slot-${index}-day`} className="form-label small mb-1">
                 Day
               </label>
-              <select
+              <Dropdown
                 id={`slot-${index}-day`}
-                className="form-select form-select-sm"
-                value={slot.weekday}
-                onChange={(event) => updateSlot(index, { weekday: Number(event.target.value) })}
-              >
-                {WEEKDAYS.map((name, i) => (
-                  <option key={name} value={i + 1}>
-                    {name}
-                  </option>
-                ))}
-              </select>
+                className="dd-sm dd-day"
+                label="Day"
+                value={String(slot.weekday)}
+                onChange={(value) => updateSlot(index, { weekday: Number(value) })}
+                options={WEEKDAYS.map((name, i) => ({ value: String(i + 1), label: name }))}
+              />
             </div>
 
             <TimePicker
               id={`slot-${index}-from`}
               label="From"
+              lastHour={21}
               value={slot.start}
               onChange={(time) => updateSlot(index, { start: time })}
             />

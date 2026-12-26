@@ -4,6 +4,7 @@ import { SESSION_LENGTHS, type AvailabilitySlot, type PostInput } from '../types
 import ErrorMessage from './ErrorMessage'
 import StudyProgramSelect from './StudyProgramSelect'
 import AvailabilityEditor from './AvailabilityEditor'
+import Dropdown from './Dropdown'
 import { findSlotProblems, newSlot } from '../utils/availability'
 
 type Props = {
@@ -53,10 +54,14 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // One handler for every field: the input's name says which field to update
-  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
-    const { name, value } = event.target
+  // Changes one field and keeps the rest. The dropdowns call it directly.
+  function setField(name: keyof PostFormState, value: string) {
     setForm((previous) => ({ ...previous, [name]: value }))
+  }
+
+  // One handler for every text field: the input's name says which field to update
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+    setField(event.target.name as keyof PostFormState, event.target.value)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -126,9 +131,8 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         <label htmlFor="studyProgramId" className="form-label">Study program</label>
         <StudyProgramSelect
           id="studyProgramId"
-          name="studyProgramId"
           value={form.studyProgramId}
-          onChange={handleChange}
+          onChange={(value) => setField('studyProgramId', value)}
           emptyLabel="Choose a study program"
           required
         />
@@ -178,20 +182,13 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       <div className="row">
         <div className="col-sm-6 mb-3">
           <label htmlFor="sessionLength" className="form-label">Session length</label>
-          <select
+          <Dropdown
             id="sessionLength"
-            name="sessionLength"
-            className="form-select"
+            label="Session length"
             value={form.sessionLength}
-            onChange={handleChange}
-            required
-          >
-            {SESSION_LENGTHS.map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes} minutes
-              </option>
-            ))}
-          </select>
+            onChange={(value) => setField('sessionLength', value)}
+            options={SESSION_LENGTHS.map((minutes) => ({ value: String(minutes), label: `${minutes} minutes` }))}
+          />
         </div>
 
         <div className="col-sm-6 mb-3">

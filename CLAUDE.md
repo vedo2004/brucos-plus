@@ -144,8 +144,10 @@ client/                      React app, dev server http://localhost:5173
                              StarPicker (INS-10: five clickable stars to choose a score),
                              StarRating (INS-11: the average as stars, on post cards and detail),
                              PostForm (INS-01/02: one form for New and Edit post),
-                             StudyProgramSelect (INS-01/04: programs grouped by university
-                             and faculty; used by the post form and the All posts filter),
+                             StudyProgramSelect (INS-01/04, UI-10: universities fold open, search
+                             box; gives the value, not an event; post form and All posts filter),
+                             Dropdown (UI-10: use it instead of <select>), DropdownShell (field +
+                             panel, a <dialog>), DropdownRow,
                              ProgramPicker (ADM-05: choose several programs, checkboxes per
                              university, Choose all / Clear all; the form keeps the ids),
                              PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers
@@ -845,6 +847,9 @@ _Keep this short. Update it when merging._
   `StudentGuideDetailPage.tsx` line 102).
 - After pulling #84–#86 run `npx prisma db seed` (it deletes registered users and content added in the
   admin panel). No migration, no package.
+- UI-10 dropdowns (branch `UI-10-dropdowns`, 26 Dec): `DropdownShell`, `Dropdown`, `DropdownRow` and a new
+  `StudyProgramSelect` replace every `<select>` (`.dd-…` in `index.css`); text fields and form buttons are
+  48 px pills; "From" in time slots stops at 21. Client only: no migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { api } from '../../api'
 import type { PublicPost } from '../../types'
@@ -27,8 +27,7 @@ export default function AllPostsList() {
 
   // INS-04: choosing a program writes it to the URL. "All programs" ('') is written as "all",
   // because "nothing in the URL" already means "my own program".
-  function selectProgram(event: ChangeEvent<HTMLSelectElement>) {
-    const value = event.target.value
+  function selectProgram(value: string) {
     setSearchParams(
       (previous) => {
         const next = new URLSearchParams(previous)

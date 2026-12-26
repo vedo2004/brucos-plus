@@ -5,6 +5,7 @@ import type { University } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import CenteredCard from '../../components/CenteredCard'
+import Dropdown from '../../components/Dropdown'
 
 type RegisterForm = {
   email: string
@@ -60,12 +61,8 @@ const selectedFaculty = faculties.find((f) => f.id === Number(form.facultyId))
 const programs = selectedFaculty?.programs ?? []
 
 
-// One handler for every input
-// Every input gets name attribute equal to its field in form. When something changes, event.target is the element that changes.
-// 
-  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    // Destructing (same as props)
-    const { name, value } = event.target
+  // Changes one field of the form. The dropdowns call it directly, the text fields through handleChange below.
+  function setField(name: keyof RegisterForm, value: string) {
 
     // Key idea: we creste new object each time to trigger React re-render. If we only change old object,
     // there will be no visible changes (no re-rendering)
@@ -81,6 +78,12 @@ const programs = selectedFaculty?.programs ?? []
       }
       return next
     })
+  }
+
+  // One handler for every text field
+  // Every input gets name attribute equal to its field in form. When something changes, event.target is the element that changes.
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setField(event.target.name as keyof RegisterForm, event.target.value)
   }
 
   //
@@ -133,61 +136,43 @@ if (loadingUniversities) return <Loading />
 
           <div className="mb-3">
             <label htmlFor="universityId" className="form-label">University</label>
-            <select
+            <Dropdown
               id="universityId"
-              name="universityId"
-              className="form-select"
+              label="University"
+              placeholder="Choose your university"
               value={form.universityId}
-              onChange={handleChange}
+              onChange={(value) => setField('universityId', value)}
+              options={universities.map((university) => ({ value: String(university.id), label: university.name }))}
               required
-            >
-              <option value="">Choose your university</option>
-              {universities.map((university) => (
-                <option key={university.id} value={university.id}>
-                  {university.name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="mb-3">
             <label htmlFor="facultyId" className="form-label">Faculty</label>
-            <select
+            <Dropdown
               id="facultyId"
-              name="facultyId"
-              className="form-select"
+              label="Faculty"
+              placeholder="Choose your faculty"
               value={form.facultyId}
-              onChange={handleChange}
+              onChange={(value) => setField('facultyId', value)}
+              options={faculties.map((faculty) => ({ value: String(faculty.id), label: faculty.name }))}
               disabled={!selectedUniversity}
               required
-            >
-              <option value="">Choose your faculty</option>
-              {faculties.map((faculty) => (
-                <option key={faculty.id} value={faculty.id}>
-                  {faculty.name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
 
           <div className="mb-3">
             <label htmlFor="studyProgramId" className="form-label">Study program</label>
-            <select
+            <Dropdown
               id="studyProgramId"
-              name="studyProgramId"
-              className="form-select"
+              label="Study program"
+              placeholder="Choose your study program"
               value={form.studyProgramId}
-              onChange={handleChange}
+              onChange={(value) => setField('studyProgramId', value)}
+              options={programs.map((program) => ({ value: String(program.id), label: program.name }))}
               disabled={!selectedFaculty}
               required
-            >
-              <option value="">Choose your study program</option>
-              {programs.map((program) => (
-                <option key={program.id} value={program.id}>
-                  {program.name}
-                </option>
-              ))}
-            </select>
+            />
           </div>
         </fieldset>
 

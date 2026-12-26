@@ -907,6 +907,19 @@ decision written here won't be "forgotten" in a teammate's session.
   Student life keeps its dropdown below 768 px (Ahmed, after trying the swipe).
 - 2026-12-26 — Dark mode main buttons and open tabs: the logo's blue with white text instead of white,
   which was too bright. A shade darker than the logo (`#4c77b8`) to keep 4.5:1 contrast (UI-05).
+- 2026-12-26 — UI-10: every `<select>` (13) is replaced by our own dropdown. `DropdownShell` is the field and
+  the panel, `Dropdown` shows a plain list, `StudyProgramSelect` shows universities and a search box.
+- 2026-12-26 — UI-10: the panel is a `<dialog>` opened with `showModal()`, because a blurred glass card would
+  trap a fixed panel inside it. Escape and giving the focus back come with it.
+- 2026-12-26 — UI-10: `onChange` gives the value, not an event, so the forms have `setField(name, value)`.
+  Required still works through an invisible text field with the same value.
+- 2026-12-26 — UI-10: the university is shown under the program's name, so long names aren't cut off.
+  Universities stay open until you close them, so the list doesn't jump.
+- 2026-12-26 — UI-10: keyboard works with Enter or Space, arrows and Escape. Lost compared with `<select>`:
+  typing a letter to jump to a row.
+- 2026-12-26 — UI-10: text fields and normal buttons in forms are 48 px pills like the dropdowns. Small and
+  large buttons are unchanged.
+- 2026-12-26 — UI-10: "From" in a time slot offers 07–21, because a slot can't start at 22:00.
 <!-- Example:
 - 2026-12-05 — Store dorm roomTypes and amenities as plain text, one per line. Reason: no
   filtering on them is required; simpler admin form.

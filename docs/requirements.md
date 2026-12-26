@@ -157,6 +157,7 @@ Editing a post's availability never changes existing appointments.
 | UI-07 | Scroll reveal: home page bands, page titles, the small one-card pages, the section intro pages and list cards rise and fade in once, one part after the other, when they are scrolled into view. Links reached with the Tab key are always visible. With reduced motion everything is there at once. | Should |
 | UI-08 | The official logo (a light and a dark version) in the navbar, in the footer and on the visitors' home page, matching the theme; our icon in the browser tab. | Should |
 | UI-09 | Logged-in home page: the four sections are a stack of cards with an icon and a title. From 768 px a fan: the card under the mouse (or focused with Tab) straightens, rises and shows its text. On phones the cards lie on top of each other with all titles visible, and one tap opens a section. | Should |
+| UI-10 | Every dropdown has the app's own design: a glass pill; on a computer the list drops down under it, on phones it slides up from the bottom. Study programs: universities fold open and closed, with a search box. Text fields and form buttons are pills of a matching size. | Should |
 
 ## 9. Data model (13 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
