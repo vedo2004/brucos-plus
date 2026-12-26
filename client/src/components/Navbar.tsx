@@ -140,8 +140,6 @@ export default function Navbar(){
         </div>
       </div>
     </nav>
-    {/* Phones: an invisible layer under the open menu. A tap on it only closes the menu */}
-    {menuOpen && <div className="navbar-backdrop d-lg-none" onClick={closeMenu}></div>}
     </>
   )
 }
