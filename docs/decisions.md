@@ -4,8 +4,8 @@ Append new entries at the bottom: date, decision, reason. Claude reads this file
 decision written here won't be "forgotten" in a teammate's session.
 
 ## Confirmed 3 Dec 2026 (from requirements)
-- Submission and defense: Thursday 24 Dec 2026. Feature freeze: 18 Dec 2026 (*dropped 18 Dec —
-  see the log*).
+- Submission and defense: Thursday 24 Dec 2026 (*submission now Sunday 27 Dec*). Feature freeze:
+  18 Dec 2026 (*dropped 18 Dec — see the log*).
 - Interface language: English.
 - Allowed universities: UNSA, IUS, SSST, IBU.
 - Styling: Bootstrap 5.
@@ -906,3 +906,23 @@ decision written here won't be "forgotten" in a teammate's session.
   filtering on them is required; simpler admin form.
 -->
 
+- 2026-12-26 — NFR-06 programs (PR #84): the seed has every faculty of the four universities, but only
+  **bachelor and integrated** programs, because the app is for new students. UNSA comes from its official
+  enrolment plan 2026/27 (English names are our translation), IUS and SSST from their admission notices and
+  websites, IBU from its website and learning platform.
+- 2026-12-26 — NFR-06: the university list moved out of `seed.ts` into `prisma/universities.ts` (and the
+  scholarships into `prisma/scholarships.ts`). Reason: `seed.ts` had 1,275 lines, data and logic mixed.
+- 2026-12-26 — NFR-06: at UNSA's Faculty of Philosophy many students combine two subjects; each subject is
+  listed once, not every combination. Programs that Husein had but that aren't in the IUS notice 2026/27
+  (Hospitality and Tourism Management, Computer Education) stay.
+- 2026-12-26 — NFR-06, still to check: the map position and address of UNSA's Faculty of Dentistry (Google
+  Maps doesn't list it; we used Bolnička 4), and IBU's list (its faculty pages didn't load).
+- 2026-12-26 — Scholarships (PR #85): only real calls with real deadlines. Sarajevo Canton, IUS and Klika
+  were removed, because their deadlines were invented. ZIRA stays as the example of a Closed card.
+- 2026-12-26 — Scholarships only for students from one place (e.g. Doboj, Lopare) are included: students in
+  Sarajevo come from all over BiH. The place is in the name and in "Who can apply"; the app doesn't filter by
+  it. Four Apply links (Doboj, Donji Žabar, Nevesinje, Heidelberg) open an article about the call, and
+  Hastor's 300 KM/month is from our older data, not from this year's call.
+- 2026-12-26 — Cineplexx guide (PR #86): it was first added in the admin panel, but moved into the seed, so
+  the whole team has it and the next seed doesn't delete it. Guide pictures are logos, not posters: a poster
+  is unreadable at card size, and its text and price get old.

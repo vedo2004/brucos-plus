@@ -305,6 +305,20 @@ register until PR #11.
 4. Commit the new `prisma/migrations/...` folder. Teammates run `npx prisma migrate dev`
    after pulling.
 
+### Recipe: add data to the seed (NFR-06)
+Content added in the admin panel is only in **your** database: teammates don't get it, and the next
+seed deletes it. Anything everyone should have goes into the seed:
+
+| What | File | Watch out for |
+|---|---|---|
+| Faculty or study program | `prisma/universities.ts` | Scholarships and demo students find a program by university + **exact name**, so a renamed program must be renamed there too (otherwise the seed stops) |
+| Scholarship | `prisma/scholarships.ts` | `openToAll: true`, or `programs: [{ domain, names }]`; without `names` = every program of that university |
+| Guide | `guides` in `prisma/seed.ts` | `''` = empty line = new section; the section's first line is its heading; `- ` = bullet. Logo in `client/public/images/guides/` |
+| Place on a guide's map | `guideLocations` in `prisma/seed.ts` | The key is exactly the guide's title |
+
+The two data files only `export` a list; `seed.ts` imports it and writes it to the database. Then
+`npx prisma db seed` — it wipes **everything** first, also registered users.
+
 ## 5. Frontend
 - `main.tsx` wraps the app: `BrowserRouter` (routing) → `AuthProvider` (logged-in user) → `App`.
 - `App.tsx` is the map of the site: public pages one by one, **one line per section**, a few

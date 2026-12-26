@@ -5,7 +5,7 @@ version: when a requirement changes, edit it here and note it in `docs/decisions
 
 **IDs:** use them in task titles, branch names and commit messages.
 **Priority:** *Must* = needed to pass, build first. *Should* = only if every Must works. (The
-18 December feature freeze was dropped on 18 Dec; work continues until the 24 Dec submission.)
+18 December feature freeze was dropped on 18 Dec; work continues until the submission on Sunday 27 Dec.)
 
 ## 1. Scope
 In scope: (1) Accounts — registration, login, profile, admin panel; (2) Dormitories;
