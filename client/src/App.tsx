@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import AnimatedBackground from './components/AnimatedBackground'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -23,7 +23,6 @@ import AdminRoutes from './routes/AdminRoutes'
 // Single pages for logged-in users
 import ProfilePage from './pages/ProfilePage'
 import WelcomePhotoPage from './pages/auth/WelcomePhotoPage'
-import AppointmentsPage from './pages/appointments/AppointmentsPage'
 import NotFoundPage from './pages/NotFoundPage'
 
 export default function App() {
@@ -53,8 +52,10 @@ export default function App() {
             <Route path="/instructions/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
             <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
 
-            {/* Appointments and profile */}
-            <Route path="/appointments" element={<ProtectedRoute><AppointmentsPage /></ProtectedRoute>} />
+            {/* Appointments are tabs of Instructions now; old links to them still work */}
+            <Route path="/appointments" element={<Navigate to="/instructions?tab=upcoming" replace />} />
+
+            {/* Profile */}
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />
             <Route path="/welcome/photo" element={<ProtectedRoute><WelcomePhotoPage /></ProtectedRoute>} />
 
