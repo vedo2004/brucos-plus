@@ -86,7 +86,7 @@ UniCredit student card, student healthcare.
 
 | ID | Requirement | Pri |
 |---|---|---|
-| LIFE-01 | `/student-life`: tabbed panel, one tab per category (one glass pill; on phones it is swiped sideways). The selected category shows its guides as cards — title, image, one-line summary. Empty category → "No guides in this category yet". | Must |Empty category → "No guides in this category yet". | Must |
+| LIFE-01 | `/student-life`: tabbed panel, one tab per category (one glass pill on screens ≥ 768 px, a dropdown on smaller screens). The selected category shows its guides as cards — title, image, one-line summary. Empty category → "No guides in this category yet". | Must |
 | LIFE-02 | `/student-life/:id`: what it is, who can get it, documents, where to go, cost, official link. | Must |
 | LIFE-03 | *Merged into LIFE-01 (category tabs), 8 Dec 2026.* | – |
 | LIFE-04 | Guide cards fade/slide in when the page or a tab loads (short, staggered). No animation when the user's system has "Reduce motion" on. *Done with UI-07.* | Should |

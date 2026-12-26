@@ -903,9 +903,8 @@ decision written here won't be "forgotten" in a teammate's session.
   keep Bootstrap tabs; `.tab-switch` works for any number of tabs if we want it there later.
 - 2026-12-25 — One tab design (Ahmed): Instructions, Profile, Student life and Admin use the
   Appointments glass pill (`.tab-switch`). Replaces "only this page for now" above.
-- 2026-12-25 — Tabs on phones (Student life, Admin): the pill is swiped sideways instead of turning
-  into a dropdown. A cut-off tab shows there is more, and the open tab is scrolled to the middle.
-  Thin lines separate the closed tabs.
+- 2026-12-26 — Tabs on phones: Admin's pill is swiped sideways, with thin lines between the tabs.
+  Student life keeps its dropdown below 768 px (Ahmed, after trying the swipe).
 - 2026-12-25 — Dark mode open tab: the logo's blue (`#4e79bc`) with white text, because white was
   too bright on such a big shape (contrast 4.4:1, just under 4.5:1). Replaces "white with black
   text" above. Buttons stay white.

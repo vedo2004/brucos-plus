@@ -7,7 +7,6 @@ import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import Tilt from '../components/Tilt'
-import { useOpenTabInView } from '../hooks/useOpenTabInView'
 
 // LIFE-01: Student life, guides grouped into category tabs
 export default function StudentLifePage() {
@@ -18,7 +17,6 @@ export default function StudentLifePage() {
     const [searchParams, setSearchParams] = useSearchParams()
     const tab = searchParams.get('tab')
     const activeCategory = tab && GUIDE_CATEGORIES.includes(tab) ? tab : GUIDE_CATEGORIES[0]
-    const tabPill = useOpenTabInView(activeCategory)
 
     //function to change the selected tab and update the URL query parameter
     function selectCategory(category: string) {
@@ -38,8 +36,8 @@ export default function StudentLifePage() {
     <div className="container py-5">
       <PageHeader title="Student life" subtitle="Practical guides for everyday student life in Sarajevo." />
 
-      {/* One glass pill, like on Appointments. On phones it can be swiped sideways */}
-      <div className="glass tab-switch tab-switch-lg mb-4" role="group" aria-label="Guide category" ref={tabPill}>
+      {/* Wider screens (768px and up): the glass pill */}
+      <div className="glass tab-switch tab-switch-lg mb-4 d-none d-md-grid" role="group" aria-label="Guide category">
         {GUIDE_CATEGORIES.map((category) => (
           <button
             key={category}
@@ -52,6 +50,20 @@ export default function StudentLifePage() {
           </button>
         ))}
       </div>
+
+      {/* Smaller screens: a dropdown */}
+      <select
+        className="form-select mb-4 d-md-none"
+        aria-label="Guide category"
+        value={activeCategory}
+        onChange={(e) => selectCategory(e.target.value)}
+      >
+        {GUIDE_CATEGORIES.map((category) => (
+          <option key={category} value={category}>
+            {category}
+          </option>
+        ))}
+      </select>
 
       {loading && <Loading />}
       <ErrorMessage message={error} />

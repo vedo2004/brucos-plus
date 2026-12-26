@@ -200,7 +200,7 @@ client/                      React app, dev server http://localhost:5173
                              photo, address, distance, "from … KM / month"), DormitoryDetailPage
                              (DORM-02/03/04: rooms and amenities as lists, map + Show route,
                              Apply opens the official page in a new tab),
-                             StudentLifePage (category tabs, swiped on phones, ?tab= in URL),
+                             StudentLifePage (category tabs / dropdown, ?tab= in URL),
                              StudentGuideDetailPage (content as headings and lists),
                              ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
                              ?all=true, DeadlineBadge), ScholarshipDetailPage (SCH-03/06:
@@ -737,8 +737,8 @@ _Keep this short. Update it when merging._
   (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
   with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
 - One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
-  glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five, swiped on phones),
-  new hook `useOpenTabInView`, logo blue for the open tab in dark mode. Client only: no migration, no package.
+  glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; on phones Admin is swiped
+  and Student life has a dropdown), new hook `useOpenTabInView`, logo blue in dark mode. Client only.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
