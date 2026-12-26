@@ -123,9 +123,11 @@ client/                      React app, dev server http://localhost:5173
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections
                              (pending number on Instructions), Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
-                             1200 px; phone menu opened/closed by React state `menuOpen`, not
-                             Bootstrap's JS, slides with CSS — every link, the logo and Log out
-                             close it, the theme toggle doesn't; a tap outside the navbar closes it too; 1rem between the
+                             1200 px; phone menu: a panel from the right over a dark layer, opened/closed by
+                             React state `menuOpen`, not Bootstrap's JS, slides with CSS — X, Escape,
+                             a tap on the dark layer, every link, the logo and Log out close it, the
+                             theme toggle doesn't; below 992 px the navbar's glass is on `::before`,
+                             or the fixed panel would be stuck inside the pill; 1rem between the
                              section links from 992 px), ScrollToTop (in App.tsx: a new path starts at the top;
                              tabs and filters don't scroll), ProtectedRoute (adminOnly prop; section prop →
                              logged out shows that section's SectionIntroPage instead of
@@ -865,6 +867,8 @@ _Keep this short. Update it when merging._
   `routes/admin.ts` (paused posts and the admin's own too) and the admin tab **Instructions**
   (`AdminPostsPage`); deleting uses the existing `DELETE /api/posts/:id`. The admin sections are a dropdown
   on phones; the hook `useOpenTabInView` and the swipe CSS are gone. No migration, no package.
+- UI-04 phone menu from the right (branch `UI-phone-menu`, 27 Dec): `.menu-backdrop` replaces
+  `.navbar-backdrop`; the panel reuses `--brucos-panel`. Client only: no migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it).
