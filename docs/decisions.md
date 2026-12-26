@@ -960,3 +960,14 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-26 — UI-10: on an empty required field we scroll it to the middle ourselves, without smooth
   scrolling, because smooth scrolling made Chrome lose the popup and the navbar could cover the field. In
   Firefox the first scroll closes the popup.
+- 2026-12-26 — UI-06 (PR #92): the appointment cards tilt too, but lie flat while their decline, cancel or
+  rating box is open (`flat` prop on `Tilt`). Replaces "appointment cards stay flat" (24 Dec): only typing in
+  a moving card is annoying, not the card itself.
+- 2026-12-26 — ADM-07: own route `GET /api/admin/posts` instead of a switch on `GET /api/posts`, because the
+  students' route hides paused posts and your own, and a moderator must see everything. It lives in
+  `routes/admin.ts`, which is guarded as a whole. Deleting stays `DELETE /api/posts/:id`.
+- 2026-12-26 — ADM-07: students with a booked lesson on a deleted post get no message (their appointment is
+  deleted with it). The question in the card says so to the admin. Accepted for this project.
+- 2026-12-26 — Admin sections on phones are a dropdown now, like Instructions and Student life (Vedad).
+  Replaces "Admin's pill is swiped sideways" above: with a fifth tab the pill no longer fit between 576 and
+  767 px, and one way on all pages is easier to learn.

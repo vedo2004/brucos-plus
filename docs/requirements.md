@@ -60,7 +60,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | ADM-04 | CRUD student life guides. | Must |
 | ADM-05 | CRUD scholarships incl. which study programs each is for. | Must |
 | ADM-06 | List users, search by name/email, delete user. | Must |
-| ADM-07 | Delete any instruction post (moderation). | Should |
+| ADM-07 | Delete any instruction post (moderation): the admin tab **Instructions** lists every post, paused ones too, with search by title, course or owner's name, View and Delete. Admins can't edit posts. | Should |
 | ADM-08 | Manage universities/faculties/programs in panel (until then: seed). | Should |
 
 ## 5. Dormitories (DORM)
@@ -153,7 +153,7 @@ Editing a post's availability never changes existing appointments.
 | UI-03 | The small one-card pages (log in, register, check email, verify email, forgot and reset password, welcome photo, 404, coming soon) look the same: one card width and a centered header (title, accent bar, short explanation). Message pages show an icon that draws itself once (shown finished when the computer asks for reduced motion). Design agreed from a mockup before code. | Should |
 | UI-04 | The navbar is a floating frosted glass pill that stays on top while scrolling. Section links and Admin are centered; on the right: profile picture + first name (link to `/profile`), Log out and the theme button. Visitors get Log in and Register as buttons. Below 992 px a menu button opens the menu with a slide, and Log in / Register are under each other. A tap outside the open menu closes it. From 992 px there is extra space between the section links. Opening another page starts at the top; changing a tab or filter doesn't scroll. The theme button has animated moon / sun icons, and the page fades between light and dark mode. No animations when the computer asks for reduced motion. Design agreed from a mockup before code. | Should |
 | UI-05 | All buttons are pills that rise a little and glow in their own color on hover. The main button is navy with white text, in dark mode the logo's blue with white text; the second button is white with black text, in dark mode see-through. Main buttons outside cards glow softly all the time. A first "Delete" has red text. Text on buttons has a contrast of at least 4.5:1. Phones have no hover effect; nothing moves with reduced motion. | Should |
-| UI-06 | Cards in lists (dormitories, guides, scholarships, instruction posts, admin tabs, closest dorms on the home page) lean gently with the mouse, at most 6°, and settle back when it leaves. Not for forms, maps and cards with text fields. No tilt on phones and with reduced motion. | Should |
+| UI-06 | Cards in lists (dormitories, guides, scholarships, instruction posts, admin tabs, appointments, closest dorms on the home page) lean gently with the mouse, at most 6°, and settle back when it leaves. A card lies flat while a text or rating box is open in it. Not for forms and maps. No tilt on phones and with reduced motion. | Should |
 | UI-07 | Scroll reveal: home page bands, page titles, the small one-card pages, the section intro pages and list cards rise and fade in once, one part after the other, when they are scrolled into view. Links reached with the Tab key are always visible. With reduced motion everything is there at once. | Should |
 | UI-08 | The official logo (a light and a dark version) in the navbar, in the footer and on the visitors' home page, matching the theme; our icon in the browser tab. | Should |
 | UI-09 | Logged-in home page: the four sections are a stack of cards with an icon and a title. From 768 px a fan: the card under the mouse (or focused with Tab) straightens, rises and shows its text. On phones the cards lie on top of each other with all titles visible, and one tap opens a section. | Should |
@@ -194,7 +194,7 @@ intro page (AUTH-07).
 | Scholarships | `/scholarships`, `/scholarships/:id` |
 | Instructions | `/instructions` (tabs: All posts, My posts, Upcoming, Requests, History), `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
 | Profile | `/profile`, `/welcome/photo` |
-| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` (ADM-06), `/admin/instructions` (ADM-07) |
 
 ### Endpoints (all under `/api`)
 | Method | Path | Access | Purpose |
@@ -237,6 +237,7 @@ intro page (AUTH-07).
 | GET | /holidays | Login | INS-15: holidays from today → +30 days, `[{ date, name }]`; `[]` when there are none, there's no key or Calendarific doesn't answer |
 | GET | /admin/users?search= | Admin | ADM-06 |
 | DELETE | /admin/users/:id | Admin | ADM-06 |
+| GET | /admin/posts?search= | Admin | ADM-07: every post, paused ones and the admin's own too, newest first, each with `studyProgram.name` and `owner` (id, firstName, lastName, avatarUrl; no email). `search`: every word must be in the title, the course or the owner's name. Deleting: DELETE /posts/:id |
 
 Uploaded pictures are plain files at `/uploads/<file name>` (not under `/api`, no login
 needed, cached by the browser for a year); `avatarUrl` holds that path.
