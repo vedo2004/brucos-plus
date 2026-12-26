@@ -9,6 +9,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import ChangePasswordForm from '../components/ChangePasswordForm'
 import AvatarUpload from '../components/AvatarUpload'
 import StarRating from '../components/StarRating'
+import Dropdown from '../components/Dropdown'
 
 // AUTH-08: the user only stores studyProgramId. Find the program, its faculty and its
 // university in the tree from GET /api/universities.
@@ -97,8 +98,8 @@ export default function ProfilePage() {
     setEditing(true)
   }
 
-  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    const { name, value } = event.target
+  // Changes one field. The dropdowns call it directly, the text fields through handleChange.
+  function setField(name: keyof ProfileForm, value: string) {
     setForm((previous) => {
       if (!previous) return previous
       const next = { ...previous, [name]: value }
@@ -107,6 +108,10 @@ export default function ProfilePage() {
       }
       return next
     })
+  }
+
+  function handleChange(event: ChangeEvent<HTMLInputElement>) {
+    setField(event.target.name as keyof ProfileForm, event.target.value)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -209,24 +214,17 @@ export default function ProfilePage() {
 
                       <div className="mb-3">
                         <label htmlFor="facultyId" className="form-label">Faculty</label>
-                        <select id="facultyId" name="facultyId" className="form-select"
-                          value={form.facultyId} onChange={handleChange} required>
-                          <option value="">Choose your faculty</option>
-                          {faculties.map((faculty) => (
-                            <option key={faculty.id} value={faculty.id}>{faculty.name}</option>
-                          ))}
-                        </select>
+                        <Dropdown id="facultyId" label="Faculty" placeholder="Choose your faculty"
+                          value={form.facultyId} onChange={(value) => setField('facultyId', value)} required
+                          options={faculties.map((faculty) => ({ value: String(faculty.id), label: faculty.name }))} />
                       </div>
 
                       <div className="mb-4">
                         <label htmlFor="studyProgramId" className="form-label">Study program</label>
-                        <select id="studyProgramId" name="studyProgramId" className="form-select"
-                          value={form.studyProgramId} onChange={handleChange} disabled={!selectedFaculty} required>
-                          <option value="">Choose your study program</option>
-                          {programs.map((program) => (
-                            <option key={program.id} value={program.id}>{program.name}</option>
-                          ))}
-                        </select>
+                        <Dropdown id="studyProgramId" label="Study program" placeholder="Choose your study program"
+                          value={form.studyProgramId} onChange={(value) => setField('studyProgramId', value)}
+                          disabled={!selectedFaculty} required
+                          options={programs.map((program) => ({ value: String(program.id), label: program.name }))} />
                       </div>
 
                       <div className="d-flex flex-wrap gap-2">
