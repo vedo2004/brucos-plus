@@ -255,13 +255,6 @@ h1, h2, h3, h4, h5, h6,
   background-color: var(--brucos-accent);
 }
 
-/* Covers the whole screen, just under the navbar (Bootstrap's sticky-top is 1020) */
-.navbar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1019;
-}
-
 /* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
 .navbar-account {
   flex-direction: row;
