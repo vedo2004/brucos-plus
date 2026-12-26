@@ -956,7 +956,7 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-26 — UI-04: more space (1rem) between the section links from 992 px (Ahmed).
 - 2026-12-26 — A new page starts at the top (`ScrollToTop`), the Back button too. Only the path counts, so
   changing tabs or filters doesn't scroll.
-- 2026-12-26 — UI-04: a tap outside the open phone menu closes it. The tap also reaches whatever is under it.
+- 2026-12-26 — UI-04: a tap outside the open phone menu closes it. An invisible layer under the menu catches the tap, so nothing under it is pressed.
 - 2026-12-26 — UI-10: on an empty required field we scroll it to the middle ourselves, without smooth
   scrolling, because smooth scrolling made Chrome lose the popup and the navbar could cover the field. In
   Firefox the first scroll closes the popup.
