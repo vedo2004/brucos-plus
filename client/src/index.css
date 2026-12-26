@@ -74,15 +74,15 @@
   --brucos-nav-glass: rgba(15, 23, 42, 0.82);
 
   /* UI-05: button colors */
-  --brucos-btn: #ffffff;
-  --brucos-btn-text: #0b1120;
+  --brucos-btn: #4c77b8;
+  --brucos-btn-text: #ffffff;
   --brucos-btn-soft: rgba(255, 255, 255, 0.08);
   --brucos-btn-soft-hover: rgba(255, 255, 255, 0.16);
   --brucos-btn-soft-text: #f1f5f9;
   --brucos-btn-soft-border: rgba(255, 255, 255, 0.28);
   --brucos-danger: #fca5a5;
-  --brucos-btn-rest-glow: rgba(191, 219, 254, 0.25);
-  --brucos-btn-glow: rgba(191, 219, 254, 0.45);
+  --brucos-btn-rest-glow: rgba(76, 119, 184, 0.35);
+  --brucos-btn-glow: rgba(76, 119, 184, 0.55);
   --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
   --brucos-danger-glow: rgba(248, 113, 113, 0.45);
   --brucos-accent-glow: rgba(251, 191, 36, 0.4);
@@ -106,6 +106,12 @@ body {
   font-family: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   min-height: 100vh;
   background-color: var(--brucos-bg);
+}
+
+/* No underlined text: Bootstrap underlines every link and .btn-link by default */
+a,
+.btn-link {
+  text-decoration: none;
 }
 
 /* Headings, the logo and big titles use Oswald; all other text is Manrope */
@@ -408,7 +414,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ---------- Buttons ---------- */
-/* UI-05: the main button: blue in light mode, white with black text in dark mode */
+/* UI-05: the main button: navy in light mode, the logo's blue in dark mode */
 .btn-primary {
   --bs-btn-bg: var(--brucos-btn);
   --bs-btn-border-color: var(--brucos-btn);
@@ -540,7 +546,7 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ---------- Tab switch ---------- */
-/* The tabs on Appointments, as one glass pill. Equal columns for any number of tabs, always one line. */
+/* The tabs of a page, as one glass pill. Equal columns for any number of tabs, always one line. */
 .tab-switch {
   display: grid;
   grid-auto-flow: column;
@@ -550,7 +556,19 @@ h1, h2, h3, h4, h5, h6,
   padding: 0.25rem;
   border-radius: 50rem;
 }
+/* Two short tabs (Instructions, Profile) */
+.tab-switch-sm {
+  max-width: 22rem;
+}
+/* Four or five tabs (Student life, Admin) */
+.tab-switch-lg {
+  max-width: 44rem;
+}
 .tab-switch-btn {
+  display: flex; /* centers the text, also when the tab is a link (Admin) */
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
   min-height: 2.75rem;
   padding: 0 0.5rem;
   border: 0;
@@ -562,10 +580,11 @@ h1, h2, h3, h4, h5, h6,
   transition: background-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
 }
 .tab-switch-btn:hover {
+  color: var(--brucos-text);
   background-color: rgba(var(--brucos-primary-rgb), 0.15);
 }
 
-/* The open tab looks like our main button (UI-05): navy, in dark mode white with black text */
+/* The open tab looks like our main button (UI-05): navy, in dark mode the logo's blue */
 .tab-switch-btn.active {
   background-color: var(--brucos-btn);
   color: var(--brucos-btn-text);
@@ -578,10 +597,47 @@ h1, h2, h3, h4, h5, h6,
   outline-offset: 2px;
 }
 
-/* "Reduce motion": the color changes at once */
+/* Phones: four or five tabs don't fit, so the pill can be swiped sideways. A tab takes 40% of the
+   pill, so two and a half are visible: the cut one shows that there is more. */
+@media (max-width: 575.98px) {
+  .tab-switch-lg {
+    display: flex;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+  }
+  .tab-switch-lg .tab-switch-btn {
+    flex: 0 0 auto; /* never narrower than its text */
+    min-width: 40%;
+  }
+  /* A thin line between two tabs, so they are easy to tell apart while swiping */
+  .tab-switch-lg .tab-switch-btn {
+    position: relative;
+  }
+  .tab-switch-lg .tab-switch-btn + .tab-switch-btn::before {
+    content: '';
+    position: absolute;
+    top: 25%;
+    bottom: 25%;
+    left: calc(-0.125rem - 0.5px); /* in the middle of the gap between two tabs */
+    width: 1px;
+    background-color: var(--brucos-text);
+    opacity: 0.3;
+  }
+  /* No line next to the open tab: its color already separates it */
+  .tab-switch-lg .tab-switch-btn.active::before,
+  .tab-switch-lg .tab-switch-btn.active + .tab-switch-btn::before {
+    opacity: 0;
+  }
+}
+
+/* "Reduce motion": the color changes at once, and the pill jumps instead of gliding */
 @media (prefers-reduced-motion: reduce) {
   .tab-switch-btn {
     transition: none;
+  }
+  .tab-switch-lg {
+    scroll-behavior: auto;
   }
 }
 

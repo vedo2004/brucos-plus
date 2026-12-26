@@ -32,19 +32,20 @@ export default function InstructionsPage() {
         }
       />
 
-      <ul className="nav nav-tabs mb-4">
+      {/* The same glass pill as on Appointments */}
+      <div className="glass tab-switch tab-switch-sm mb-4" role="group" aria-label="Instructions">
         {TABS.map((tab) => (
-          <li className="nav-item" key={tab.key}>
-            <button
-              type="button"
-              className={tab.key === activeTab ? 'nav-link active' : 'nav-link'}
-              onClick={() => selectTab(tab.key)}
-            >
-              {tab.label}
-            </button>
-          </li>
+          <button
+            key={tab.key}
+            type="button"
+            className={tab.key === activeTab ? 'tab-switch-btn active' : 'tab-switch-btn'}
+            aria-pressed={tab.key === activeTab}
+            onClick={() => selectTab(tab.key)}
+          >
+            {tab.label}
+          </button>
         ))}
-      </ul>
+      </div>
 
       {activeTab === 'all' && <AllPostsList />}
       {activeTab === 'mine' && <MyPostsList />}

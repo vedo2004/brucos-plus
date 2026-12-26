@@ -138,26 +138,24 @@ export default function ProfilePage() {
           <PageHeader title="My profile" subtitle="Your Brucoš+ account" />
           <ErrorMessage message={error} />
 
-          <ul className="nav nav-tabs mb-4">
-            <li className="nav-item">
-              <button
-                type="button"
-                className={activeTab === 'profile' ? 'nav-link active' : 'nav-link'}
-                onClick={() => selectTab('profile')}
-              >
-                Profile
-              </button>
-            </li>
-            <li className="nav-item">
-              <button
-                type="button"
-                className={activeTab === 'password' ? 'nav-link active' : 'nav-link'}
-                onClick={() => selectTab('password')}
-              >
-                Change password
-              </button>
-            </li>
-          </ul>
+          <div className="glass tab-switch tab-switch-sm mb-4" role="group" aria-label="My profile">
+            <button
+              type="button"
+              className={activeTab === 'profile' ? 'tab-switch-btn active' : 'tab-switch-btn'}
+              aria-pressed={activeTab === 'profile'}
+              onClick={() => selectTab('profile')}
+            >
+              Profile
+            </button>
+            <button
+              type="button"
+              className={activeTab === 'password' ? 'tab-switch-btn active' : 'tab-switch-btn'}
+              aria-pressed={activeTab === 'password'}
+              onClick={() => selectTab('password')}
+            >
+              Change password
+            </button>
+          </div>
 
           {activeTab === 'password' && <ChangePasswordForm />}
 

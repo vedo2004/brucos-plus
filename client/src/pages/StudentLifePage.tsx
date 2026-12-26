@@ -21,7 +21,7 @@ export default function StudentLifePage() {
     //function to change the selected tab and update the URL query parameter
     function selectCategory(category: string) {
     setSearchParams({ tab: category }, { replace: true })
-    } 
+    }
     useEffect(() => {
             api
             .get<StudentGuide[]>('/guides')//call the endpoint that returns all guides, the type of the response is StudentGuide[]
@@ -36,40 +36,40 @@ export default function StudentLifePage() {
     <div className="container py-5">
       <PageHeader title="Student life" subtitle="Practical guides for everyday student life in Sarajevo." />
 
+      {/* Wider screens (768px and up): the glass pill */}
+      <div className="glass tab-switch tab-switch-lg mb-4 d-none d-md-grid" role="group" aria-label="Guide category">
+        {GUIDE_CATEGORIES.map((category) => (
+          <button
+            key={category}
+            type="button"
+            className={category === activeCategory ? 'tab-switch-btn active' : 'tab-switch-btn'}
+            aria-pressed={category === activeCategory}
+            onClick={() => selectCategory(category)}
+          >
+            {category}
+          </button>
+        ))}
+      </div>
+
+      {/* Smaller screens: a dropdown */}
+      <select
+        className="form-select mb-4 d-md-none"
+        aria-label="Guide category"
+        value={activeCategory}
+        onChange={(e) => selectCategory(e.target.value)}
+      >
+        {GUIDE_CATEGORIES.map((category) => (
+          <option key={category} value={category}>
+            {category}
+          </option>
+        ))}
+      </select>
+
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
       {!loading && !error && (
         <>
-          {/* Wider screens (768px and up): tabs */}
-          <ul className="nav nav-tabs mb-4 d-none d-md-flex"> 
-            {GUIDE_CATEGORIES.map((category) => (
-              <li className="nav-item" key={category}>
-                <button
-                  type="button"
-                  className={category === activeCategory ? 'nav-link active' : 'nav-link'}
-                  onClick={() => selectCategory(category)}
-                >
-                  {category}
-                </button>
-              </li>
-            ))}
-          </ul>
-
-          {/* Smaller screens: a dropdown */}
-          <select
-            className="form-select mb-4 d-md-none"
-            aria-label="Guide category"
-            value={activeCategory}
-            onChange={(e) => selectCategory(e.target.value)}
-          >
-            {GUIDE_CATEGORIES.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
-          </select>
-
           {/* The cards of the selected category */}
           {visibleGuides.length === 0 && <EmptyState text="No guides in this category yet." />}
 
