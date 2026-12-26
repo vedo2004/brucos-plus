@@ -126,7 +126,9 @@ client/                      React app, dev server http://localhost:5173
                              Register, ThemeToggle; full from 992 px, only the picture below
                              1200 px; phone menu opened/closed by React state `menuOpen`, not
                              Bootstrap's JS, slides with CSS — every link, the logo and Log out
-                             close it, the theme toggle doesn't), ProtectedRoute (adminOnly prop; section prop →
+                             close it, the theme toggle doesn't; a tap outside the navbar closes it too; 1rem between the
+                             section links from 992 px), ScrollToTop (in App.tsx: a new path starts at the top;
+                             tabs and filters don't scroll), ProtectedRoute (adminOnly prop; section prop →
                              logged out shows that section's SectionIntroPage instead of
                              redirecting to /login, AUTH-07), Loading,
                              ErrorMessage, EmptyState, PageHeader (title, gold accent bar,
@@ -854,6 +856,9 @@ _Keep this short. Update it when merging._
 - UI-10 dropdowns (branch `UI-10-dropdowns`, 26 Dec): `DropdownShell`, `Dropdown`, `DropdownRow` and a new
   `StudyProgramSelect` replace every `<select>` (`.dd-…` in `index.css`); text fields and form buttons are
   48 px pills; "From" in time slots stops at 21. Client only: no migration, no package.
+- UI bug fixes (branch `UI-bug-fixes`, 26 Dec): new `ScrollToTop`; the phone menu closes on a tap outside it;
+  an empty required field is scrolled to the middle so its popup shows (`main.tsx`). Client only: no
+  migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
