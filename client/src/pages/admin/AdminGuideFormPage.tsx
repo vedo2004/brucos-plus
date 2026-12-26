@@ -4,6 +4,7 @@ import { api } from '../../api'
 import { GUIDE_CATEGORIES, type StudentGuide } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
+import Dropdown from '../../components/Dropdown'
 
 // ADM-04: the fields an admin fills in (everything of a guide except id and createdAt)
 type GuideForm = {
@@ -56,7 +57,7 @@ export default function AdminGuideFormPage() {
       .finally(() => setLoading(false))
   }, [id, isEdit])
 
-  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) {
+  function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     const { name, value } = event.target
     setForm((previous) => ({ ...previous, [name]: value }))
   }
@@ -115,15 +116,10 @@ export default function AdminGuideFormPage() {
 
               <div className="mb-3">
                 <label htmlFor="category" className="form-label">Category</label>
-                <select id="category" name="category" className="form-select"
-                  value={form.category} onChange={handleChange} required>
-                  <option value="">Choose a category</option>
-                  {GUIDE_CATEGORIES.map((category) => (
-                    <option key={category} value={category}>
-                      {category}
-                    </option>
-                  ))}
-                </select>
+                <Dropdown id="category" label="Category" placeholder="Choose a category"
+                  value={form.category} required
+                  onChange={(value) => setForm((previous) => ({ ...previous, category: value }))}
+                  options={GUIDE_CATEGORIES.map((category) => ({ value: category, label: category }))} />
               </div>
 
               <div className="mb-3">

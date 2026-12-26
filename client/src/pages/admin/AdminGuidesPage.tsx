@@ -6,6 +6,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 import Tilt from '../../components/Tilt'
+import Dropdown from '../../components/Dropdown'
 
 // What the New/Edit form sends along when it comes back here after saving.
 // null when the page was opened any other way (tab, link, typed URL).
@@ -108,19 +109,16 @@ export default function AdminGuidesPage() {
       {!error && (
         <>
           <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-            <select
-              className="form-select w-auto"
-              aria-label="Filter by category"
+            <Dropdown
+              className="dd-auto"
+              label="Category"
               value={category}
-              onChange={(event) => selectCategory(event.target.value)}
-            >
-              <option value="">All categories</option>
-              {GUIDE_CATEGORIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+              onChange={selectCategory}
+              options={[
+                { value: '', label: 'All categories' },
+                ...GUIDE_CATEGORIES.map((c) => ({ value: c, label: c })),
+              ]}
+            />
             <Link to="/admin/guides/new" className="btn btn-primary">
               New guide
             </Link>
@@ -179,7 +177,7 @@ export default function AdminGuidesPage() {
                           </Link>
                           <Link to={`/admin/guides/${guide.id}/edit`} className="btn btn-outline-primary btn-sm">
                             Edit
-                          </Link>                          
+                          </Link>
                           <button
                             type="button"
                             className="btn btn-outline-danger btn-sm"
