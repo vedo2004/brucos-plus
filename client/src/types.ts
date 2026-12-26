@@ -152,6 +152,9 @@ export type PublicPost = LecturePost & {
   rating: InstructorRating | null
 }
 
+// ADM-07: one post in the admin panel, as GET /api/admin/posts sends it (paused ones too, no rating)
+export type AdminPost = Omit<PublicPost, 'rating'>
+
 // INS-01, INS-05: one post as GET /api/posts/:id sends it: a PublicPost plus its weekly slots
 // and ownerEmail. Only the detail answer has these (the All posts and My posts lists don't).
 export type PostDetail = PublicPost & {

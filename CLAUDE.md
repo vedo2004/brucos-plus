@@ -120,7 +120,6 @@ client/                      React app, dev server http://localhost:5173
                              refreshPendingCount } (INS-13)
   src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
                              then true for good (IntersectionObserver); used by Reveal and Tilt
-  src/hooks/useOpenTabInView.ts  useOpenTabInView(openTab) → ref for a tab pill; keeps the open tab in view
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections
                              (pending number on Instructions), Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
@@ -215,10 +214,12 @@ client/                      React app, dev server http://localhost:5173
                              AvatarUpload at the top of the Profile card; INS-11: your rating
                              as instructor in the details)
   src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
-                             life guides / Scholarships as NavLinks in a glass pill, swiped on
-                             phones, so sub-pages likestarts with, so sub-pages like
-                             /admin/guides/new work too; <Outlet /> for the open tab;
-                             /admin → /admin/users),
+                             life guides / Scholarships / Instructions as NavLinks in a glass pill,
+                             below 768 px a Dropdown; the open tab is the one the URL starts
+                             with, so sub-pages like /admin/guides/new work too; <Outlet /> for
+                             the open tab; /admin → /admin/users),
+                             AdminPostsPage (ADM-07: the Instructions tab: every post, paused
+                             too; search ?search=, View, Delete with the question in the card),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
                              Delete with "Are you sure?" and its error in the card),
                              AdminDormitoriesPage (ADM-03: dorm cards with photo, sorted by
@@ -368,6 +369,7 @@ server/                      Express API, http://localhost:3000
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; GET /users?search=, DELETE /users/:id (ADM-06,
                              also deletes the user's picture file)
+                             + ADM-07: GET /posts?search= (every post, paused too, newest first)
   src/routes/posts.ts        INS-01–05 (requireAuth per route): POST /, GET / (?programId=, ?q=, ?free=true (INS-17);
                              others' active posts + owner + rating), GET /mine (must stay
                              above /:id), GET /:id (owner + rating + availability + ownerEmail
@@ -461,8 +463,8 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   `rounded-pill`, no shadows). `btn-primary` = the main button (navy; logo blue with white text in dark
   mode), `btn-outline-primary` / `btn-outline-secondary` = the second one (white with black text;
   see-through in dark mode). Colors: `--brucos-btn-*`.
-- **Tilt (UI-06):** for cards in lists. **Not** for forms, maps, or cards people type in (e.g. the
-  appointment cards with their reason box).
+- **Tilt (UI-06):** for cards in lists. **Not** for forms and maps. A list card with a text box that opens
+  in it (the appointment cards) gets `flat={…}`: it lies still while the box is open.
 - **Scroll reveal (UI-07):** `className="reveal-list"` = the children rise in one by one when the page
   opens; `<Reveal>` = the same, but only once scrolled into view. `reveal-later` / `reveal-last` start
   a list later. `PageHeader`, `CenteredCard` and `Tilt` already do it. Don't fade a box *around* a
@@ -749,8 +751,8 @@ _Keep this short. Update it when merging._
   Requests | History are tabs of `/instructions` (`?tab=upcoming`, `received`, `history`), the pending number is next
   to Instructions in the navbar, `/appointments` redirects to Upcoming. Client only: no migration, no package.
 - One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
-  glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; on phones Admin is swiped
-  and Student life has a dropdown), new hook `useOpenTabInView`, logo blue in dark mode. Client only.
+  glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; below 768 px a dropdown,
+  Admin too since ADM-07), logo blue in dark mode. Client only.
 - DORM-01, DORM-02, DORM-04: `GET /api/dormitories`, `GET /api/dormitories/:id` (`requireAuth`,
   reuses `parseId`). DormitoriesPage (cards with photo, price "from … KM", address) and
   DormitoryDetailPage (description, room types and amenities as lists, Apply opens the official
@@ -831,7 +833,8 @@ _Keep this short. Update it when merging._
 - UI-05 buttons (PR #74): every button is a pill that rises and glows on hover; new colors for the main
   and the second button; main buttons outside cards glow softly all the time; red Delete in the admin tabs.
 - UI-06 tilt cards (PR #75): `Tilt`, used for the cards on Dormitories, Student life, Scholarships,
-  Instructions (both tabs), the four admin tabs and the home page's closest dorms.
+  Instructions (all tabs), the admin tabs and the home page's closest dorms. PR #92 (26 Dec) added the
+  appointment cards and the `flat` prop.
 - UI-07 scroll reveal (PR #76): `useReveal` + `Reveal`; home page bands, page titles, small one-card pages
   and all tilt cards rise in. This also covers LIFE-04.
 - UI-08 official logo (PR #77): `Logo` in the navbar, footer and visitors' home page, our own icon in the
@@ -849,8 +852,7 @@ _Keep this short. Update it when merging._
   open call only for medicine, arts or languages.
 - LIFE-01 Cineplexx guide (PR #86, 26 Dec): "Cineplexx Student Ticket", the first guide in the category
   Other, with its place on the map.
-- Guide page (PR #87, 26 Dec): the section headings are no longer underlined ("On the map" still is,
-  `StudentGuideDetailPage.tsx` line 102).
+- Guide page (PR #87, 26 Dec): the section headings are no longer underlined.
 - After pulling #84–#86 run `npx prisma db seed` (it deletes registered users and content added in the
   admin panel). No migration, no package.
 - UI-10 dropdowns (branch `UI-10-dropdowns`, 26 Dec): `DropdownShell`, `Dropdown`, `DropdownRow` and a new
@@ -859,12 +861,13 @@ _Keep this short. Update it when merging._
 - UI bug fixes (branch `UI-bug-fixes`, 26 Dec): new `ScrollToTop`; the phone menu closes on a tap outside it;
   an empty required field is scrolled to the middle so its popup shows (`main.tsx`). Client only: no
   migration, no package.
+- ADM-07 delete any post (Vedad, branch `ADM-07-delete-posts`, 26 Dec): new `GET /api/admin/posts?search=` in
+  `routes/admin.ts` (paused posts and the admin's own too) and the admin tab **Instructions**
+  (`AdminPostsPage`); deleting uses the existing `DELETE /api/posts/:id`. The admin sections are a dropdown
+  on phones; the hook `useOpenTabInView` and the swipe CSS are gone. No migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
-RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
-the server already lets admins delete any post — only an admin page is missing): **Vedad**, next.
-The Instructions pages are finished and `UI-tabs-one-design` is merged, so it can start (the new tab goes
-into `AdminLayout.tsx`).
+RSS question to the professor is still open, but ADM-05 doesn't depend on it).
 All INS tasks are done (Ahmed). Also open: ADM-08, SCH-05 and SCH-07
 (Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
 decides if it's still needed), place fields in the ADM-04 form
@@ -882,8 +885,8 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–06 are done, and so are UI-01 to UI-10. Vedad: polish redesigns of his own pages (admin
-panel next, then profile — mockup first, one branch each), ADM-07 (see "Not done yet"), ADM-08
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-10. Vedad: polish redesigns of his own pages (admin
+panel next, then profile — mockup first, one branch each), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
 with `<Avatar user={...} />` (e.g. post owners in Instructions: select `firstName`, `lastName`,

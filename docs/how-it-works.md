@@ -445,13 +445,14 @@ route has children between its tags; the parent's component draws what all tabs 
   <Route path="*" element={<NotFoundPage />} />
 </Routes>
 ```
-The tabs in `AdminLayout` are `<NavLink to=... className="nav-link">` — NavLink adds `active` by
-itself, also on pages below the tab (`/admin/guides/new`). Phones get a `<select>` whose value is
-the section the URL **starts with**
-(`SECTIONS.find((section) => location.pathname.startsWith(section.path))`) — with the exact
-`location.pathname`, a sub-page matched no option and the dropdown showed "Users".
+The tabs in `AdminLayout` are `<NavLink to=... className="tab-switch-btn">` — NavLink adds `active` by
+itself, also on pages below the tab (`/admin/guides/new`). Phones get our `<Dropdown>` (UI-10) whose
+value is the section the URL **starts with**
+(`SECTIONS.find((section) => pathname.startsWith(section.path))`) — with the exact `pathname`, a
+sub-page would match no option. Both are always drawn; CSS shows one: `d-none d-md-grid` on the pill,
+`d-md-none` on the dropdown. Both read `SECTIONS`, so a new tab is one line there.
 
-### Recipe: an admin page in the admin panel (ADM-03–05)
+### Recipe: an admin page in the admin panel (ADM-03–07)
 1. Write the page in `src/pages/admin/` (e.g. `AdminDormitoriesPage.tsx`). It's shown **inside**
    `AdminLayout`, which already has the `container`, the "Admin" PageHeader and the tabs — so
    the page returns its content directly, wrapped in a Fragment `<>…</>`, no container, no
@@ -716,7 +717,10 @@ Then: put the page in `src/pages/`, add or replace its line in the section's fil
   card (`perspective` + `rotateX` / `rotateY`) and makes it smooth.
 - `useRef`, not `useState`: the mouse moves many times a second, and state would re-render the card
   every time. Touch is ignored (`pointerType !== 'mouse'`).
-- Not for forms, maps or cards with text fields: they shouldn't move while someone types or drags.
+- Not for forms and maps: they shouldn't move while someone types or drags.
+- **`flat`:** a card where a text box can open gets e.g. `flat={decliningId === request.id}`. While it's true
+  the mouse is ignored and the class `tilt-flat` (`transform: none`) lays the card down. It stands below
+  `.tilt` in `index.css`, because both rules are equally strong and the later one wins.
 
 ### Scroll reveal (UI-07)
 Three parts: the hook `useReveal(ref)` says if the element has been scrolled into view, `Reveal` / `Tilt`
