@@ -5,6 +5,7 @@ import type { Appointment, MyAppointment, Rating } from '../../types'
 import Avatar from '../../components/Avatar'
 import AppointmentStatusBadge from '../../components/AppointmentStatusBadge'
 import StarPicker from '../../components/StarPicker'
+import Tilt from '../../components/Tilt'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
@@ -143,7 +144,7 @@ export default function MyAppointmentsList({ view }: Props) {
           const count = sessionCount(appointment.startTime, appointment.endTime, appointment.post.sessionLength)
           return (
             <div className="col-12 col-lg-6" key={appointment.id}>
-              <div className="card h-100">
+              <Tilt className="card h-100" flat={confirmId === appointment.id || ratingId === appointment.id}>
                 <div className="card-body">
                   {/* The lesson and its status */}
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
@@ -328,7 +329,7 @@ export default function MyAppointmentsList({ view }: Props) {
                     </div>
                   )}
                 </div>
-              </div>
+              </Tilt>
             </div>
           )
         })}
