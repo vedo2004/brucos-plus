@@ -911,15 +911,35 @@ h1, h2, h3, h4, h5, h6,
 }
 
 /* ---------- Form fields ---------- */
-.form-control,
-.form-select {
+.form-control {
   background-color: var(--brucos-glass);
   border-color: var(--brucos-glass-border);
 }
-.form-control:focus,
-.form-select:focus {
+.form-control:focus {
   border-color: var(--brucos-primary);
   box-shadow: 0 0 0 0.2rem rgba(var(--brucos-primary-rgb), 0.2);
+}
+
+/* Text fields: pills like the buttons and the dropdowns; a big text box gets round corners */
+.form-control {
+  border-radius: 1.5rem;
+}
+input.form-control {
+  min-height: 3rem;
+  padding-inline: 1.5rem;
+}
+textarea.form-control {
+  padding: 0.75rem 1.25rem;
+}
+.input-group-text {
+  padding-inline: 1.25rem;
+  border-color: var(--brucos-glass-border);
+  border-radius: 1.5rem;
+}
+
+/* Buttons in forms: as tall as the fields */
+form .btn:not(.btn-sm, .btn-lg) {
+  --bs-btn-padding-y: 0.6875rem;
 }
 
 /* ---------- Dropdowns ---------- */
@@ -939,7 +959,7 @@ h1, h2, h3, h4, h5, h6,
   gap: 0.5rem;
   width: 100%;
   min-height: 3rem;
-  padding: 0.375rem 1.125rem 0.375rem 1.5rem;
+  padding: 0.25rem 1.125rem 0.25rem 1.5rem;
   border: 1px solid var(--brucos-glass-border);
   border-radius: 1.75rem;
   background-color: var(--brucos-glass);
