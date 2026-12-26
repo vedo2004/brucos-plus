@@ -273,11 +273,15 @@ server/                      Express API, http://localhost:3000
                              20261212..._ins_requirements_update (INS-08 removed, ratings
                              per instructor, LecturePost.isActive)
                              20261219..._guide_locations (LIFE-06)
-  prisma/seed.ts             wipes and refills: 4 universities, 9 faculties, 16 programs,
+  prisma/universities.ts     seed data (NFR-06): 4 universities, 41 faculties, 197 bachelor and
+                             integrated programs, each faculty with its address and coordinates
+  prisma/scholarships.ts     seed data (NFR-06): 13 real scholarships with real deadlines (12 open on
+                             26 Dec 2026, ZIRA closed), programs linked by university domain + name;
+                             exports the type ProgramPick, which seed.ts uses
+  prisma/seed.ts             wipes and refills: the two files above,
                              1 admin (admin@unsa.ba / SEED_ADMIN_PASSWORD, first name
-                             "Brucoš"), 10 student guides (logos in client/public/images/guides/),
-                             29 guide places (LIFE-06)
-                             5 demo scholarships (programs linked by university domain + name),
+                             "Brucoš"), 11 student guides (logos in client/public/images/guides/),
+                             30 guide places (LIFE-06)
                              6 dorms with coordinates (photos in client/public/images/dorms/)
                              INS demo data: students amina / kenan / lejla (.demo@unsa.ba,
                              SEED_DEMO_PASSWORD), 6 posts (1 paused; each with weekly slots,
@@ -637,7 +641,7 @@ _Keep this short. Update it when merging._
 - SCH-01–04 scholarships (one PR): `GET /api/scholarships` (default: own program + open to all;
   `?all=true` for all; open first by nearest deadline, closed last) + `GET /api/scholarships/:id`.
   `/scholarships` cards with Details and Apply, Show all switch, Closed badge and disabled
-  button; `/scholarships/:id` detail page. Seed: 5 demo scholarships.
+  button; `/scholarships/:id` detail page. (Seed: real calls since PR #85, see NFR-06.)
 - SCH-05–07 added to the requirements (PR #30, Should; code not merged yet).
 - ADM-06 admin users (PR #31): `GET /api/admin/users?search=` (every word must match first
   name, last name or email, case-insensitive) and `DELETE /api/admin/users/:id` (403 for admins,
@@ -752,9 +756,9 @@ _Keep this short. Update it when merging._
   "^3.22.6" }` in `server/package.json` — patched `effect` inside the Prisma CLI. Run
   `cd server && npm install` after pulling. `npm audit` still shows 3 high warnings, all inside the
   Prisma CLI and not reachable from the app (decisions.md, 17 Dec). Don't run `npm audit fix --force`.
-- NFR-06: the seed already has everything the requirement lists (1 admin, 3 verified demo
-  students, 6 dorms, 10 guides, 5 scholarships, 6 posts, 6 appointments, 2 ratings). Husein's branch
-  `DORM-06-distance` (merged) adds every bachelor programme of IUS, SSST and IBU.
+- NFR-06: the seed has everything the requirement lists (1 admin, 3 verified demo students,
+  41 faculties, 197 programs, 6 dorms, 11 guides, 13 scholarships, 6 posts, 6 appointments,
+  2 ratings). See PRs #84–#86 at the end of this list.
 - DORM-06, DORM-08: `distanceKm` on both dorm endpoints, calculated on the server with
   `haversineKm` (`utils/distance.ts`) from the user's faculty (user → study program →
   faculty, `getUserFaculty` in `routes/dormitories.ts`). Shown on cards and detail page. The
@@ -825,15 +829,29 @@ _Keep this short. Update it when merging._
 - UI-05 to UI-09 are client only (no server change, no package, no migration) and were agreed from
   mockups. Tested in Chrome, **not in Safari**. **A teammate still has to click through #74–#78** (they
   were merged by their author).
+- NFR-06 all faculties and programs (PR #84, 26 Dec): new `server/prisma/universities.ts`, 17 → 41
+  faculties and 52 → 197 programs; UNSA now has all 26 faculties and academies. Demo student Lejla studies
+  Management (UNSA has no program called "Finance").
+- NFR-06 real scholarships (PR #85, 26 Dec): new `server/prisma/scholarships.ts`. Every program has at
+  least 7 open calls on 26 Dec, but some are only for students from one city or municipality. There was no
+  open call only for medicine, arts or languages.
+- LIFE-01 Cineplexx guide (PR #86, 26 Dec): "Cineplexx Student Ticket", the first guide in the category
+  Other, with its place on the map.
+- Guide page (PR #87, 26 Dec): the section headings are no longer underlined ("On the map" still is,
+  `StudentGuideDetailPage.tsx` line 102).
+- After pulling #84–#86 run `npx prisma db seed` (it deletes registered users and content added in the
+  admin panel). No migration, no package.
 
 **Not done yet:** import of scholarships from stipendije.ba (only a plan, decisions.md 24 Dec; the
 RSS question to the professor is still open, but ADM-05 doesn't depend on it). ADM-07 (Should:
-the server already lets admins delete any post — only an admin page is missing): **Vedad**, after
-Ahmed finishes the Instructions pages (or earlier, only in the admin files, if Ahmed agrees).
+the server already lets admins delete any post — only an admin page is missing): **Vedad**, next.
+The Instructions pages are finished; start after `UI-tabs-one-design` is merged, because the new tab goes
+into `AdminLayout.tsx`, which that branch also changes.
 All INS tasks are done (Ahmed). Also open: ADM-08, SCH-05 and SCH-07
 (Should), LIFE-05 (hover lift on guide cards; Husein: the cards already tilt since UI-06, so he
 decides if it's still needed), place fields in the ADM-04 form
-(LIFE-06 places are seed-only until then).
+(LIFE-06 places are seed-only until then). In the New scholarship form an open UNSA box is very tall
+now (146 programs): foldable faculties are an idea for the admin redesign.
 
 Known limitations (accepted, in decisions.md): JWTs from before a password reset stay valid
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
