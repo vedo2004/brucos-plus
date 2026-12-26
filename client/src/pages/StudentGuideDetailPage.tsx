@@ -82,7 +82,7 @@ export default function StudentGuideDetailPage() {
 
               return (
                 <section key={index} className="mb-4">
-                  <h2 className="h5 fw-bold text-brand text-decoration-underline">{section.heading}</h2>
+                  <h2 className="h5 fw-bold text-brand">{section.heading}</h2>
                   {paragraphs.map((line, i) => (
                     <p key={i} className="mb-2">{line}</p>
                   ))}
