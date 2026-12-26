@@ -7,6 +7,7 @@ import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import Tilt from '../components/Tilt'
+import Dropdown from '../components/Dropdown'
 
 // LIFE-01: Student life, guides grouped into category tabs
 export default function StudentLifePage() {
@@ -52,18 +53,13 @@ export default function StudentLifePage() {
       </div>
 
       {/* Smaller screens: a dropdown */}
-      <select
-        className="form-select mb-4 d-md-none"
-        aria-label="Guide category"
+      <Dropdown
+        className="mb-4 d-md-none"
+        label="Guide category"
         value={activeCategory}
-        onChange={(e) => selectCategory(e.target.value)}
-      >
-        {GUIDE_CATEGORIES.map((category) => (
-          <option key={category} value={category}>
-            {category}
-          </option>
-        ))}
-      </select>
+        onChange={selectCategory}
+        options={GUIDE_CATEGORIES.map((category) => ({ value: category, label: category }))}
+      />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />

@@ -1136,27 +1136,6 @@ h1, h2, h3, h4, h5, h6,
   padding-left: 1.5rem;
 }
 
-/* LIFE-01, LIFE-02: guide logos — shown whole on a white panel, also in dark mode */
-.guide-logo {
-  height: 160px;
-  object-fit: contain;
-  background: #ffffff;
-  padding: 1.5rem;
-}
-
-.guide-logo-lg {
-  height: 220px;
-}
-
-/* UI-01: a small square logo next to a guide on the home page */
-.guide-logo-sm {
-  width: 3.5rem;
-  height: 3.5rem;
-  flex-shrink: 0;
-  padding: 0.5rem;
-  border-radius: 0.75rem;
-}
-
 /* Phones: the panel slides up from the bottom, over the darkened page */
 @media (max-width: 767.98px) {
   .dd-panel,
@@ -1240,6 +1219,28 @@ h1, h2, h3, h4, h5, h6,
   .dd-fold {
     transition: none;
   }
+}
+
+
+/* LIFE-01, LIFE-02: guide logos — shown whole on a white panel, also in dark mode */
+.guide-logo {
+  height: 160px;
+  object-fit: contain;
+  background: #ffffff;
+  padding: 1.5rem;
+}
+
+.guide-logo-lg {
+  height: 220px;
+}
+
+/* UI-01: a small square logo next to a guide on the home page */
+.guide-logo-sm {
+  width: 3.5rem;
+  height: 3.5rem;
+  flex-shrink: 0;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
 }
 
 /* ---------- AUTH-04: profile picture ---------- */
