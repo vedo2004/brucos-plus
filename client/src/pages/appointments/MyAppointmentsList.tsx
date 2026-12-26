@@ -134,7 +134,7 @@ export default function MyAppointmentsList({ view }: Props) {
 
       {shown.length === 0 && !error && (
         <EmptyState
-          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Find a tutor in Instructions.'}
+          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Find a tutor in All posts.'}
         />
       )}
 
