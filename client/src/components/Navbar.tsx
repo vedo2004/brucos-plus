@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../context/AuthContext'
 import { usePendingRequests } from '../context/PendingRequestsContext'
@@ -15,6 +15,16 @@ export default function Navbar(){
   function closeMenu() {
     setMenuOpen(false)
   }
+
+  // Escape closes the phone menu. The listener exists only while the menu is open.
+  useEffect(() => {
+    if (!menuOpen) return
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [menuOpen])
 
   function handleLogout() {
     closeMenu()
@@ -43,10 +53,27 @@ export default function Navbar(){
           {pendingCount > 0 && !menuOpen && <span className="navbar-dot"></span>}
         </button>
 
+        {/* Phones: the dark layer behind the menu. A tap on it closes the menu, like the X */}
+        <div className={menuOpen ? 'menu-backdrop show d-lg-none' : 'menu-backdrop d-lg-none'} onClick={closeMenu}></div>
+
         <div className={menuOpen ? 'collapse navbar-collapse show' : 'collapse navbar-collapse'} id="mainNav">
           <div className="navbar-menu">
+
+            <div className="menu-head d-lg-none">
+              <span className="h4 mb-0">Menu</span>
+              <button
+                type="button"
+                className="btn btn-outline-primary menu-close"
+                aria-label="Close menu"
+                onClick={closeMenu}
+              >
+                <svg className="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6 L18 18 M18 6 L6 18" />
+                </svg>
+              </button>
+            </div>
             {/* UI-04: in the middle, where you can go */}
-            <ul className="navbar-nav text-center">
+            <ul className="navbar-nav">
               <li className="nav-item">
                 <NavLink className="nav-link" to="/dormitories" onClick={closeMenu}>Dormitories</NavLink>
               </li>
@@ -89,7 +116,7 @@ export default function Navbar(){
                       <span className="navbar-name">{user.firstName}</span>
                     </NavLink>
                   </li>
-                  <li className="nav-item">
+                  <li className="nav-item navbar-logout">
                     <button className="btn btn-outline-primary btn-sm rounded-pill text-nowrap" onClick={handleLogout}>
                       Log out
                     </button>
@@ -113,8 +140,6 @@ export default function Navbar(){
         </div>
       </div>
     </nav>
-    {/* Phones: an invisible layer under the open menu. A tap on it only closes the menu */}
-    {menuOpen && <div className="navbar-backdrop d-lg-none" onClick={closeMenu}></div>}
     </>
   )
 }

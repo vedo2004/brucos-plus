@@ -971,3 +971,12 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-26 — Admin sections on phones are a dropdown now, like Instructions and Student life (Vedad).
   Replaces "Admin's pill is swiped sideways" above: with a fifth tab the pill no longer fit between 576 and
   767 px, and one way on all pages is easier to learn.
+- 2026-12-27 — UI-04: the phone menu is a panel from the right over a dark layer (Ahmed, agreed from a
+  mockup). Replaces "phone menu slides" (24 Dec, `0fr` → `1fr`) and the invisible layer (26 Dec). One list
+  of links for phone and desktop; from 992 px nothing changes. It closes with X, the dark layer, Escape or a
+  link; the theme button leaves it open. Visitors get Log in, Register and the theme button in one row at
+  the bottom.
+- 2026-12-27 — UI-04: below 992 px the navbar's glass is drawn by `::before`. With `backdrop-filter` on the
+  navbar itself, the `position: fixed` panel would be stuck inside the pill.
+- 2026-12-27 — UI-04: the X looks like the theme button but doesn't use `.theme-toggle`: that class has a
+  `view-transition-name`, which only one element may have, or the light/dark fade stops working.

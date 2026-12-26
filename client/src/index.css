@@ -255,14 +255,7 @@ h1, h2, h3, h4, h5, h6,
   background-color: var(--brucos-accent);
 }
 
-/* Covers the whole screen, just under the navbar (Bootstrap's sticky-top is 1020) */
-.navbar-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1019;
-}
-
-/* The right side: picture + name, Log out, theme. One centered row, also in the phone menu */
+/* The right side: picture + name, Log out, theme. One row; the phone menu changes it below */
 .navbar-account {
   flex-direction: row;
   align-items: center;
@@ -312,38 +305,144 @@ h1, h2, h3, h4, h5, h6,
   }
 }
 
-/* Phones: Log in and Register under each other, equally wide */
+/* Phones: the menu is a panel that slides in from the right, over the darkened page */
 @media (max-width: 991.98px) {
-  .navbar-guest {
-    flex-direction: column;
+  /* The glass moves to a layer behind the pill. A blur on the navbar itself would lock the panel
+     inside the pill: position: fixed then follows the navbar instead of the window. */
+  .navbar.glass {
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
-  .navbar-guest a.btn {
-    width: 14rem;
+  .navbar.glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background:
+      linear-gradient(135deg, var(--brucos-glass-shine), transparent 50%),
+      var(--brucos-glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
   }
-}
 
-/* Phones: the menu slides open and closed. A grid row can grow smoothly from 0fr (no height)
-   to 1fr (as high as the menu). */
-@media (max-width: 991.98px) {
-  .navbar.glass .navbar-collapse {
-    display: grid;
-    grid-template-rows: 0fr;
-    align-items: stretch;
-    overflow: hidden; /* the part that doesn't fit yet is cut off */
-    visibility: hidden; /* closed: the Tab key skips the links */
-    transition: grid-template-rows 0.35s ease, visibility 0.35s;
+  /* The dark layer over the page; a tap on it closes the menu */
+  .menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background-color: rgba(11, 17, 32, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.35s ease, visibility 0.35s;
   }
-  .navbar.glass .navbar-collapse.show {
-    grid-template-rows: 1fr;
+  .menu-backdrop.show {
+    opacity: 1;
     visibility: visible;
   }
+
+  /* The panel waits outside the window, on the right */
+  .navbar.glass .navbar-collapse {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2; /* above the dark layer */
+    display: block;
+    width: min(18.75rem, 85vw);
+    padding: 1.25rem 1rem 1.5rem;
+    overflow-y: auto; /* a low window: the menu scrolls */
+    background-color: var(--brucos-panel);
+    border-left: 1px solid var(--brucos-glass-border);
+    border-radius: 1.75rem 0 0 1.75rem;
+    transform: translateX(100%);
+    visibility: hidden; /* closed: the Tab key skips the links */
+    transition: transform 0.35s ease, visibility 0.35s;
+  }
+  .navbar.glass .navbar-collapse.show {
+    transform: none;
+    visibility: visible;
+    box-shadow: -1rem 0 3rem rgba(11, 17, 32, 0.25);
+  }
+
+  /* The page behind the open menu doesn't scroll */
+  body:has(.navbar-collapse.show) {
+    overflow: hidden;
+  }
+
+  /* Inside: title and X, the links, and the account at the bottom */
   .navbar-menu {
-    min-height: 0; /* lets the row be smaller than the menu */
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    min-height: 100%;
+  }
+  .menu-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-left: 1rem;
+  }
+  .menu-close {
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .menu-close,
+  .navbar-account .theme-toggle {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+  .navbar-menu .navbar-nav {
+    gap: 0.5rem;
+  }
+  .navbar-menu .nav-link {
+    display: flex;
+    align-items: center;
+    min-height: 3rem;
+    padding: 0 1rem;
+    color: var(--brucos-text);
+    font-size: 1.0625rem;
+    font-weight: 500;
+  }
+  .navbar-menu .nav-link.active {
+    font-weight: 700;
+  }
+
+  /* Picture + name and the theme button in one row, Log out under them over the whole width */
+  .navbar-menu .navbar-account {
+    flex-wrap: wrap;
+    margin-top: auto; /* pushes the account to the bottom */
+    padding: 1.25rem 0 0;
+    border-top: 1px solid var(--brucos-glass-border);
+  }
+  .navbar-account .nav-item:first-child {
+    flex: 1;
+  }
+  .navbar-account .nav-link {
+    padding: 0 0.5rem;
+  }
+  .navbar-logout {
+    order: 1; /* after the theme button */
+    flex: 0 0 100%;
+  }
+  .navbar-account .btn-sm:not(.theme-toggle) {
+    width: 100%;
+    min-height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  /* Visitors: Log in and Register equally wide, next to the theme button */
+  .navbar-guest .nav-item:nth-child(2) {
+    flex: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .navbar.glass .navbar-collapse {
+  .navbar.glass .navbar-collapse,
+  .menu-backdrop {
     transition: none;
   }
 }
