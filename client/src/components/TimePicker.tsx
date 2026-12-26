@@ -1,3 +1,5 @@
+import Dropdown from './Dropdown'
+
 // INS-01: the hours and minutes a slot can use (07:00–22:00, quarter hours only)
 const HOURS = Array.from({ length: 16 }, (_, index) => 7 + index) // 7, 8, … 22
 const MINUTES = [0, 15, 30, 45]
@@ -12,11 +14,12 @@ type Props = {
   label: string // "From" or "Until"
   value: string // "HH:MM", e.g. "18:15"
   onChange: (time: string) => void // reports the new "HH:MM" to the parent
+  lastHour?: number // the latest hour offered; "From" passes 21, because a slot can't start at 22:00
 }
 
 // INS-01: picks a time like a phone alarm: an hour dropdown and a minute dropdown.
 // It keeps no state: it shows `value` and reports a new "HH:MM" through `onChange`.
-export default function TimePicker({ id, label, value, onChange }: Props) {
+export default function TimePicker({ id, label, value, onChange, lastHour = 22 }: Props) {
   // "18:15" → hour 18, minute 15
   const [hourText, minuteText] = value.split(':')
   const hour = Number(hourText)
@@ -41,32 +44,22 @@ export default function TimePicker({ id, label, value, onChange }: Props) {
         {label}
       </label>
       <div className="d-flex align-items-center gap-1">
-        <select
+        <Dropdown
           id={`${id}-hour`}
-          className="form-select form-select-sm w-auto"
-          aria-label={`${label} hour`}
-          value={hour}
-          onChange={(event) => changeHour(Number(event.target.value))}
-        >
-          {HOURS.map((h) => (
-            <option key={h} value={h}>
-              {pad(h)}
-            </option>
-          ))}
-        </select>
+          className="dd-sm"
+          label={`${label} hour`}
+          value={String(hour)}
+          onChange={(value) => changeHour(Number(value))}
+          options={HOURS.filter((h) => h <= lastHour).map((h) => ({ value: String(h), label: pad(h) }))}
+        />
         <span aria-hidden="true">:</span>
-        <select
-          className="form-select form-select-sm w-auto"
-          aria-label={`${label} minutes`}
-          value={minute}
-          onChange={(event) => changeMinute(Number(event.target.value))}
-        >
-          {minuteOptions.map((m) => (
-            <option key={m} value={m}>
-              {pad(m)}
-            </option>
-          ))}
-        </select>
+        <Dropdown
+          className="dd-sm"
+          label={`${label} minutes`}
+          value={String(minute)}
+          onChange={(value) => changeMinute(Number(value))}
+          options={minuteOptions.map((m) => ({ value: String(m), label: pad(m) }))}
+        />
       </div>
     </div>
   )
