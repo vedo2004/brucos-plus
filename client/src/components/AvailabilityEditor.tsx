@@ -49,7 +49,7 @@ export default function AvailabilityEditor({ slots, sessionLength, onChange }: P
             <TimePicker
               id={`slot-${index}-from`}
               label="From"
-              lastHour = {21}
+              lastHour={21}
               value={slot.start}
               onChange={(time) => updateSlot(index, { start: time })}
             />
