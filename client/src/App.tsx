@@ -3,6 +3,7 @@ import AnimatedBackground from './components/AnimatedBackground'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
+import ScrollToTop from './components/ScrollToTop'
 
 // Public pages
 import HomePage from './pages/HomePage'
@@ -33,6 +34,7 @@ export default function App() {
           sits at the bottom of the window even on a short page. */}
       <div className="d-flex flex-column min-vh-100">
         <Navbar />
+        <ScrollToTop />
         <main className="flex-grow-1">
           <Routes>
             {/* Public */}
