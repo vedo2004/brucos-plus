@@ -6,6 +6,7 @@ import { optionalString, parseId } from '../utils/validation'
 import { BOOKING_DAYS, isInBookingWindow, utcToSarajevo, weekdayOf } from '../utils/time'
 import { buildDaySlots, checkPick, readSessions, sarajevoDayRange } from '../utils/slots'
 import { checkNotHoliday } from '../utils/holidays'
+import { publicPlace } from '../utils/places'
 
 const router = Router()
 
@@ -162,6 +163,7 @@ router.post('/', requireAuth, async (req, res) => {
 // soonest first. Each comes with its post (title, session length, price) and the instructor's
 // public info (no email). The client splits the list: upcoming → My appointments, past → History.
 // INS-10: each also has myRating, my score (1–5) for that instructor, or null.
+// INS-18: only an approved one has the meeting link (post.place) and tutorEmail, for "Message tutor".
 router.get('/mine', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -177,8 +179,10 @@ router.get('/mine', requireAuth, async (req, res) => {
           title: true,
           sessionLength: true,
           pricePerSession: true,
+          isOnline: true,
+          place: true,
           owner: {
-            select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+            select: { id: true, firstName: true, lastName: true, avatarUrl: true, email: true },
           },
         },
       },
@@ -194,10 +198,18 @@ router.get('/mine', requireAuth, async (req, res) => {
 
   // Add myRating to every appointment: my score for its instructor, or null if I haven't rated them
   res.json(
-    appointments.map((appointment) => ({
-      ...appointment,
-      myRating: scoreByInstructor.get(appointment.post.owner.id) ?? null,
-    })),
+    appointments.map((appointment) => {
+      // INS-18: take the email OUT of the owner; it and the meeting link go only to approved lessons
+      const { email, ...owner } = appointment.post.owner
+      const isApproved = appointment.status === 'APPROVED'
+      const place = isApproved ? appointment.post.place : publicPlace(appointment.post)
+      return {
+        ...appointment,
+        post: { ...appointment.post, owner, place },
+        tutorEmail: isApproved ? email : null,
+        myRating: scoreByInstructor.get(owner.id) ?? null,
+      }
+    }),
   )
 })
 

@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../api'
 import type { PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatAvailability, formatPrice } from '../../utils/posts'
+import { formatAvailability, formatPlace, formatPrice } from '../../utils/posts'
 import StarRating from '../../components/StarRating'
 import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
@@ -106,17 +106,32 @@ export default function PostDetailPage() {
 
           <div className="card">
             <div className="card-body p-4">
-              {/* Session, price and instructor side by side; one under the other on a phone */}
+              {/* Lesson, price, where and tutor: a row on a laptop, 2 × 2 on a tablet, a list on a phone */}
               <div className="row g-3 mb-4">
-                <div className="col-12 col-sm-4">
+                <div className="col-12 col-sm-6 col-lg-3">
                   <p className="small text-body-secondary mb-1">Lesson</p>
                   <p className="fw-semibold mb-0">{post.sessionLength} min</p>
                 </div>
-                <div className="col-12 col-sm-4">
+                <div className="col-12 col-sm-6 col-lg-3">
                   <p className="small text-body-secondary mb-1">Price per lesson</p>
                   <p className="fw-semibold mb-0">{formatPrice(post.pricePerSession)}</p>
                 </div>
-                <div className="col-12 col-sm-4">
+                {/* INS-18: the server sends the link only to the owner and to approved students */}
+                <div className="col-12 col-sm-6 col-lg-3">
+                  <p className="small text-body-secondary mb-1">Where</p>
+                  <p className="fw-semibold mb-0">{formatPlace(post)}</p>
+                  {post.isOnline && post.place && (
+                    <a href={post.place} target="_blank" rel="noreferrer" className="small">
+                      Open the meeting ↗
+                    </a>
+                  )}
+                  {post.isOnline && !post.place && !isOwner && (
+                    <p className="small text-body-secondary mb-0">
+                      You get the link when {post.owner.firstName} approves your lesson.
+                    </p>
+                  )}
+                </div>
+                <div className="col-12 col-sm-6 col-lg-3">
                   <p className="small text-body-secondary mb-1">Tutor</p>
                   {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
                   <div className="d-flex align-items-center gap-2">

@@ -7,6 +7,8 @@ type Props = {
   sessionsText: string // "2 sessions × 60 min"
   instructorName: string // "Amina Hodžić"
   priceText: string // "30 KM" or "Free"
+  whereText: string // INS-18: "Online" or "In person · UNSA campus"
+  isOnline: boolean
   ownerFirstName: string
   note: string
   onNoteChange: (note: string) => void
@@ -19,6 +21,8 @@ export default function BookingConfirm({
   sessionsText,
   instructorName,
   priceText,
+  whereText,
+  isOnline,
   ownerFirstName,
   note,
   onNoteChange,
@@ -27,7 +31,7 @@ export default function BookingConfirm({
     <div>
       <h2 className="h4 fw-bold mb-3">Check and send</h2>
 
-      {/* Four boxes: 2 × 2 on a phone, one row on a laptop */}
+      {/* Four boxes: 2 × 2 on a phone, one row on a laptop. Where is under them. */}
       <div className="row g-3 mb-4">
         <div className="col-6 col-md-3">
           <div className="booking-summary-box">
@@ -52,6 +56,16 @@ export default function BookingConfirm({
           <div className="booking-summary-box">
             <div className="small text-body-secondary">Price</div>
             <div className="fw-bold">{priceText}</div>
+          </div>
+        </div>
+        {/* INS-18: over the whole width, because a place can be long */}
+        <div className="col-12">
+          <div className="booking-summary-box">
+            <div className="small text-body-secondary">Where</div>
+            <div className="fw-bold">{whereText}</div>
+            {isOnline && (
+              <div className="small text-body-secondary">You get the link when {ownerFirstName} approves your lesson.</div>
+            )}
           </div>
         </div>
       </div>

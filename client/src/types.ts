@@ -126,6 +126,8 @@ export type LecturePost = {
   pricePerSession: number | null // null = "Free"
   isActive: boolean // false = paused (INS-16)
   contactByEmail: boolean // INS-01, INS-05: "Also open to other times by email"
+  isOnline: boolean // INS-18: false = in person
+  place: string | null // INS-18: where to meet, or the meeting link (null when the server hides it)
   ownerId: number
   studyProgramId: number
   createdAt: string
@@ -176,6 +178,8 @@ export type PostInput = {
   studyProgramId: number
   availability: AvailabilitySlot[] // INS-01: 1–10 weekly slots
   contactByEmail: boolean // INS-01: "Also open to other times by email"
+  isOnline: boolean // INS-18
+  place: string | null // INS-18: required by the server
 }
 
 // INS-06: a student books 1–3 back-to-back sessions in one request. Must match MAX_SESSIONS on the server.
@@ -248,9 +252,10 @@ export type ReceivedRequest = Appointment & {
 // the appointment plus its post (title, session length, price) and the instructor (the post's owner)
 // with public info only. The instructor never has email or passwordHash.
 export type MyAppointment = Appointment & {
-  post: Pick<LecturePost, 'id' | 'title' | 'sessionLength' | 'pricePerSession'> & {
+  post: Pick<LecturePost, 'id' | 'title' | 'sessionLength' | 'pricePerSession' | 'isOnline' | 'place'> & {
     owner: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl'>
   }
+  tutorEmail: string | null // INS-18: only on an approved lesson, for "Message tutor"
   myRating: number | null // INS-10: my score for this instructor; null = not rated yet
 }
 

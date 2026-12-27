@@ -1,9 +1,17 @@
-import { WEEKDAYS_SHORT, type AvailabilitySlot, type InstructorRating } from '../types'
+import { WEEKDAYS_SHORT, type AvailabilitySlot, type InstructorRating, type LecturePost } from '../types'
 
 // INS-01, INS-03: a post's price as text. null (no price) → "Free", 15 → "15 KM".
 // My posts, All posts and the post detail page all use this, so the text is the same everywhere.
 export function formatPrice(pricePerSession: number | null): string {
   return pricePerSession === null ? 'Free' : `${pricePerSession} KM`
+}
+
+// INS-18: where the lessons are: "Online" or "In person · UNSA campus". Older posts have no place yet.
+export function formatPlace(post: Pick<LecturePost, 'isOnline' | 'place'>): string {
+  if (post.isOnline) {
+    return 'Online'
+  }
+  return post.place === null ? 'In person' : `In person · ${post.place}`
 }
 
 // INS-11: an instructor's rating as text: "4.3 (12)", or "No ratings yet" when there are none.

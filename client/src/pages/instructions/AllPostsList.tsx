@@ -6,7 +6,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import EmptyState from '../../components/EmptyState'
 import Avatar from '../../components/Avatar'
-import { formatPrice } from '../../utils/posts'
+import { formatPlace, formatPrice } from '../../utils/posts'
 import StarRating from '../../components/StarRating'
 import { useAuth } from '../../context/AuthContext'
 import StudyProgramSelect from '../../components/StudyProgramSelect'
@@ -208,9 +208,12 @@ export default function AllPostsList() {
                 <p className="small mb-1">
                   <span className="text-body-secondary">Lesson:</span> {post.sessionLength} min
                 </p>
-                <p className="small mb-3">
+                <p className="small mb-1">
                   <span className="text-body-secondary">Price:</span>{' '}
                   {formatPrice(post.pricePerSession)}
+                </p>
+                <p className="small mb-3">
+                  <span className="text-body-secondary">Where:</span> {formatPlace(post)}
                 </p>
 
                 {/* INS-03, INS-11: who teaches, and their average rating. mt-auto pushes this

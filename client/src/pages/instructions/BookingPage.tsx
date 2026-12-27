@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError } from '../../api'
 import type { Appointment, BookingInput, DaySlots, Holiday, PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatPrice, formatRating } from '../../utils/posts'
+import { formatPlace, formatPrice, formatRating } from '../../utils/posts'
+
 import {
   bookingDays,
   formatLongDate,
@@ -265,6 +266,8 @@ export default function BookingPage() {
                     sessionsText={`${formatSessions(selection.count)} × ${post.sessionLength} min`}
                     instructorName={`${post.owner.firstName} ${post.owner.lastName}`}
                     priceText={priceText}
+                    whereText={formatPlace(post)}
+                    isOnline={post.isOnline}
                     ownerFirstName={post.owner.firstName}
                     note={note}
                     onNoteChange={setNote}

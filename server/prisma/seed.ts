@@ -461,6 +461,8 @@ type SeedPost = {
   pricePerSession: number | null // null = "Free"
   isActive: boolean // false = paused (INS-16)
   contactByEmail: boolean // INS-01, INS-05: "Also open to other times by email"
+  isOnline: boolean // INS-18: false = in person
+  place: string // INS-18: the meeting link or where to meet
   availability: SeedSlot[] // INS-01: weekly time slots
 }
 
@@ -477,6 +479,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 15,
     isActive: true,
     contactByEmail: true,
+    isOnline: true,
+    place: 'https://example.com/amina-programming-1',
     availability: [
       { weekday: 1, start: '20:00', end: '21:00' },
       { weekday: 4, start: '18:15', end: '20:15' },
@@ -494,6 +498,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: null,
     isActive: true,
     contactByEmail: false,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [
       { weekday: 2, start: '16:00', end: '19:00' },
       { weekday: 6, start: '10:00', end: '11:30' },
@@ -511,6 +517,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 20,
     isActive: false,
     contactByEmail: false,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [{ weekday: 3, start: '17:00', end: '18:30' }],
   },
   {
@@ -525,6 +533,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: null,
     isActive: true,
     contactByEmail: true,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [
       { weekday: 1, start: '18:00', end: '20:00' },
       { weekday: 3, start: '18:00', end: '20:00' },
@@ -543,6 +553,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 25,
     isActive: true,
     contactByEmail: false,
+    isOnline: true,
+    place: 'https://example.com/kenan-calculus-1',
     availability: [
       { weekday: 6, start: '09:00', end: '13:00' },
       { weekday: 7, start: '10:00', end: '12:00' },
@@ -560,6 +572,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 10,
     isActive: true,
     contactByEmail: false,
+    isOnline: true,
+    place: 'https://example.com/lejla-accounting',
     availability: [
       { weekday: 2, start: '12:00', end: '13:30' },
       { weekday: 4, start: '12:00', end: '13:00' },
@@ -933,6 +947,8 @@ async function main() {
         pricePerSession: p.pricePerSession,
         isActive: p.isActive,
         contactByEmail: p.contactByEmail,
+        isOnline: p.isOnline,
+        place: p.place,
         // Nested create: the slots are saved together with the post, and Prisma fills in their postId
         availability: {
           create: p.availability.map((slot) => ({
