@@ -1682,7 +1682,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   background: var(--brucos-glass);
   color: var(--brucos-text);
 }
-.booking-day:hover:not(:disabled) {
+.booking-day:hover:not(:disabled, .selected) {
   background: rgba(var(--brucos-primary-rgb), 0.15);
 }
 .booking-day.selected {
@@ -1767,7 +1767,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   color: var(--brucos-text);
   font-weight: 700;
 }
-.booking-time:hover:not(:disabled) {
+.booking-time:hover:not(:disabled, .selected) {
   background: rgba(var(--brucos-primary-rgb), 0.15);
 }
 .booking-time.selected {
