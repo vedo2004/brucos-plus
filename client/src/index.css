@@ -1870,3 +1870,524 @@ form .btn:not(.btn-sm, .btn-lg) {
   overflow: hidden;
   color: var(--brucos-accent);
 }
+
+/* ---------- Detail pages (UI-12) ---------- */
+/* One design for a dorm, a guide, a scholarship and an offer: what it is on top (.detail-hero),
+   the text on the left (.detail-main), the price and the button on the right (.detail-side). */
+.detail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding-left: 0.875rem;
+}
+.detail-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  margin-top: 1.25rem;
+  padding: 2rem;
+  border-radius: 2rem;
+}
+.detail-hero h1 {
+  margin: 0;
+  font-size: 2.75rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance; /* two lines of about the same length */
+}
+.detail-subtitle {
+  margin: 0.5rem 0 0;
+  color: var(--brucos-muted);
+  font-size: 1.125rem;
+}
+.detail-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin-bottom: 0.625rem;
+  color: var(--brucos-muted);
+  font-weight: 600;
+}
+.detail-eyebrow .badge {
+  margin: 0 !important; /* DeadlineBadge has a margin for the cards */
+}
+
+/* A guide's logo: whole, on a white square, also in dark mode */
+.detail-logo {
+  width: 9.25rem;
+  height: 9.25rem;
+  padding: 1.375rem;
+  border: 1px solid var(--brucos-glass-border);
+  border-radius: 1.625rem;
+  background-color: #ffffff;
+  object-fit: contain;
+}
+
+/* A dorm's photo fills the whole box, the name lies on it */
+.detail-hero-photo {
+  position: relative;
+  display: block;
+  height: 27.5rem;
+  padding: 0;
+  overflow: hidden;
+}
+.detail-hero-photo .detail-picture {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.detail-plate {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  max-width: calc(100% - 2.5rem);
+  padding: 1.25rem 1.625rem;
+  border-radius: 1.375rem;
+  background-color: color-mix(in srgb, var(--brucos-panel) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.detail-plate h1 {
+  font-size: 2.375rem;
+}
+
+/* A scholarship's deadline as a page of a calendar */
+.detail-calendar {
+  width: 8.25rem;
+  overflow: hidden;
+  border: 1px solid var(--brucos-glass-border);
+  border-radius: 1.5rem;
+  background-color: var(--brucos-btn-soft);
+  box-shadow: 0 10px 28px var(--brucos-shadow);
+  text-align: center;
+}
+.detail-calendar-month {
+  padding: 0.4rem 0;
+  background-color: var(--brucos-btn);
+  color: var(--brucos-btn-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.detail-calendar-day {
+  padding-top: 0.375rem;
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 3.875rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+.detail-calendar-year {
+  padding-bottom: 0.75rem;
+  color: var(--brucos-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* Reading on the left, deciding on the right */
+.detail-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 21rem;
+  align-items: start;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.detail-main {
+  padding: 0.5rem 2.25rem;
+  border-radius: 2rem;
+}
+.detail-section {
+  display: grid;
+  grid-template-columns: 11.75rem minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 1.875rem 0;
+}
+.detail-section + .detail-section {
+  border-top: 1px solid var(--brucos-glass-border);
+}
+.detail-section h2 {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--brucos-primary);
+  line-height: 1.3;
+}
+.detail-section h2 .dd-icon {
+  margin-top: 0.1875rem;
+}
+.detail-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.detail-text :is(p, ul),
+.detail-side :is(p, ul, dl, dd) {
+  margin-bottom: 0;
+}
+.detail-text > ul:not([class]) {
+  padding-left: 1.25rem;
+}
+.detail-lead > p:first-child {
+  font-size: 1.1875rem;
+}
+
+/* "Important" in a guide */
+.detail-important {
+  margin: 0.5rem -1.25rem 1rem;
+  padding: 1.5rem 1.25rem;
+  border: 0 !important;
+  border-radius: 1.375rem;
+  background-color: color-mix(in srgb, var(--brucos-accent) 16%, transparent);
+}
+.detail-important h2 {
+  color: color-mix(in srgb, var(--brucos-accent) 50%, var(--brucos-text));
+}
+
+/* The box on the right stays in view while you read (under the navbar) */
+.detail-side {
+  position: sticky;
+  top: 6rem;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border-radius: 2rem;
+}
+.detail-label,
+.detail-facts dt {
+  color: var(--brucos-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.detail-key {
+  font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+  font-size: 2.375rem;
+  font-weight: 600;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.detail-key-long {
+  font-size: 1.5625rem;
+  line-height: 1.3;
+}
+.detail-key small {
+  color: var(--brucos-muted);
+  font-family: 'Manrope Variable', sans-serif;
+  font-size: 1rem;
+}
+.detail-button {
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+}
+.detail-facts > div {
+  padding: 0.875rem 0;
+  border-top: 1px solid var(--brucos-glass-border);
+}
+.detail-facts > div:last-child {
+  padding-bottom: 0;
+}
+.detail-facts dd {
+  font-weight: 600;
+  overflow-wrap: anywhere; /* a long email address goes on in a second line */
+}
+.detail-facts .detail-note {
+  color: var(--brucos-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Lists with a green check mark: who can apply, room types */
+.detail-checks {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0;
+  list-style: none;
+}
+.detail-checks li {
+  position: relative;
+  padding-left: 2.25rem;
+}
+.detail-checks li::before {
+  content: '';
+  position: absolute;
+  top: 0.4rem;
+  left: 0.375rem;
+  width: 0.875rem;
+  height: 0.5rem;
+  border: solid var(--bs-success-text-emphasis);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+/* Short words as pills: skills, amenities */
+.detail-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.detail-chips li {
+  padding: 0.5rem 1rem;
+  border-radius: 1.25rem;
+  background-color: rgba(var(--brucos-primary-rgb), 0.1);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* A guide's documents, ready to tick off, and how many are done */
+.detail-tick {
+  display: grid;
+  grid-template-columns: 1.625rem minmax(0, 1fr);
+  gap: 0.875rem;
+  margin: 0 -0.875rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+.detail-tick:first-child {
+  margin-top: -0.625rem; /* the first line is as high as the heading next to it */
+}
+.detail-tick:hover {
+  background-color: rgba(var(--brucos-primary-rgb), 0.07);
+}
+.detail-tick .form-check-input {
+  width: 1.625rem;
+  height: 1.625rem;
+  margin: 0;
+  border-radius: 0.5rem;
+}
+.detail-tick .form-check-input:not(:checked, :focus) {
+  border-color: var(--brucos-muted);
+}
+.detail-tick .form-check-input:checked {
+  border-color: var(--brucos-btn);
+  background-color: var(--brucos-btn);
+}
+.detail-tick input:checked + span {
+  color: var(--brucos-muted);
+}
+.detail-progress {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background-color: rgba(var(--brucos-primary-rgb), 0.14);
+}
+.detail-progress > div {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--brucos-accent);
+  transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The addresses under a guide's map */
+.detail-places {
+  padding: 0;
+  list-style: none;
+}
+.detail-places li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0;
+}
+.detail-places li + li {
+  border-top: 1px solid var(--brucos-glass-border);
+}
+
+/* From the faculty (dot) to the dorm (pin): ● ······ 4.9 km ······ pin */
+.detail-trip {
+  display: grid;
+  grid-template-columns: 0.75rem 1fr auto 1fr 0.875rem;
+  align-items: center;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+  font-size: 1.125rem;
+}
+.detail-trip-faculty {
+  height: 0.75rem;
+  border-radius: 50%;
+  background-color: var(--brucos-text);
+}
+.detail-trip-line {
+  border-top: 2px dotted var(--brucos-muted);
+}
+
+/* A tutor's week: seven columns */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+  padding: 0;
+  list-style: none;
+}
+.week-strip li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  color: var(--brucos-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
+}
+.week-strip .has-times {
+  color: var(--brucos-text);
+}
+.week-time {
+  display: grid;
+  place-content: center;
+  min-height: 5.25rem;
+  border: 1.5px dashed rgba(var(--brucos-primary-rgb), 0.28);
+  border-radius: 1rem;
+}
+.has-times .week-time {
+  border: 0;
+  background-color: var(--brucos-btn);
+  color: var(--brucos-btn-text);
+  font-weight: 700;
+}
+
+/* The bar at the bottom of the screen, only on phones and tablets */
+.detail-dock {
+  display: none;
+}
+@media (max-width: 991.98px) {
+  .detail-hero:not(.detail-hero-photo) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.5rem;
+  }
+  .detail-hero h1 {
+    font-size: 2rem;
+  }
+  .detail-subtitle {
+    font-size: 1rem;
+  }
+  .detail-logo {
+    width: 6.5rem;
+    height: 6.5rem;
+    padding: 1rem;
+  }
+  .detail-calendar {
+    width: 6.5rem;
+  }
+  .detail-calendar-day {
+    font-size: 2.875rem;
+  }
+  /* The photo, and the name under it instead of on it */
+  .detail-hero-photo {
+    height: auto;
+  }
+  .detail-hero-photo .detail-picture {
+    height: 15rem;
+  }
+  .detail-plate {
+    position: static;
+    max-width: none;
+    padding: 1.25rem 1.5rem 1.5rem;
+    background: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  /* One column, the price first */
+  .detail-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .detail-side {
+    position: static;
+    order: -1;
+    padding: 1.5rem;
+  }
+  .detail-side .detail-button {
+    display: none; /* it is in the bar */
+  }
+  .detail-dock {
+    position: sticky;
+    bottom: 0.875rem;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.875rem;
+    margin-top: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1.375rem;
+    border-radius: 2rem;
+    --brucos-glass: var(--brucos-nav-glass); /* denser glass, like the navbar */
+  }
+  .detail-dock-text {
+    display: -webkit-box; /* at most two lines, then … */
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-family: 'Oswald Variable', 'Manrope Variable', sans-serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  .detail-dock .btn {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    min-height: 3rem;
+  }
+}
+@media (max-width: 767.98px) {
+  .detail-main {
+    padding: 0.25rem 1.5rem;
+  }
+  .detail-section {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 1.5rem 0;
+  }
+  .detail-important {
+    margin: 0.25rem -0.75rem 0.75rem;
+    padding: 1.25rem 0.75rem;
+  }
+  .week-strip {
+    gap: 0.25rem;
+    margin-inline: -0.5rem;
+  }
+  .week-strip li {
+    font-size: 0.75rem;
+  }
+}
+
+/* The page rises in, one part after another (the box on top is simply there: the card grows into it) */
+.detail-side,
+.detail-section {
+  animation: detail-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.24s backwards;
+}
+.detail-main {
+  animation: detail-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.12s backwards;
+}
+.detail-section:nth-child(2) { animation-delay: 0.32s; }
+.detail-section:nth-child(3) { animation-delay: 0.4s; }
+.detail-section:nth-child(n + 4) { animation-delay: 0.48s; }
+@keyframes detail-rise {
+  from {
+    opacity: 0;
+    translate: 0 1.125rem;
+  }
+}
+
+/* "Reduce motion": everything is simply there */
+@media (prefers-reduced-motion: reduce) {
+  .detail-main,
+  .detail-side,
+  .detail-section {
+    animation: none;
+  }
+  .detail-tick,
+  .detail-progress > div {
+    transition: none;
+  }
+}
