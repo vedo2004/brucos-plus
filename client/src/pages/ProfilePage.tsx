@@ -137,7 +137,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader title="My profile" subtitle="Your Brucoš+ account" />
@@ -262,7 +262,7 @@ export default function ProfilePage() {
                         <dt className="col-sm-4">Study program</dt>
                         <dd className="col-sm-8">{studyPlace?.program.name ?? '—'}</dd>
 
-                        <dt className="col-sm-4">Your rating as instructor</dt>
+                        <dt className="col-sm-4">Your rating as tutor</dt>
                         <dd className="col-sm-8 mb-0">
                           {myRating === undefined ? '—' : <StarRating rating={myRating} />}
                         </dd>

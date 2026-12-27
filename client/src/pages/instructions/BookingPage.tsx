@@ -3,7 +3,8 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError } from '../../api'
 import type { Appointment, BookingInput, DaySlots, Holiday, PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatPrice, formatRating } from '../../utils/posts'
+import { formatPlace, formatPrice, formatRating } from '../../utils/posts'
+
 import {
   bookingDays,
   formatLongDate,
@@ -21,7 +22,7 @@ import DayPicker from '../../components/DayPicker'
 import TimeSlotPicker from '../../components/TimeSlotPicker'
 import BookingConfirm from '../../components/BookingConfirm'
 
-// INS-06: /instructions/:id/book. Three steps: Day → Time → Confirm (agreed design, 14 Dec).
+// INS-06: /tutoring/:id/book. Three steps: Day → Time → Confirm (agreed design, 14 Dec).
 // Step 1 picks a day of the next 30 whose weekday has an availability slot.
 export default function BookingPage() {
   const { id } = useParams()
@@ -117,9 +118,9 @@ export default function BookingPage() {
   // the same cases (403 own post, 409 paused), so these messages aren't the only protection.
   let blocked: string | null = null
   if (post !== null && post.ownerId === user?.id) {
-    blocked = "This is your own post, so you can't book it."
+    blocked = "This is your own offer, so you can't book it."
   } else if (post !== null && !post.isActive) {
-    blocked = "This post is paused, so it can't be booked right now."
+    blocked = "This offer is paused, so it can't be booked right now."
   }
 
   // INS-06: picking another day forgets the picked times (they belonged to the old day)
@@ -187,8 +188,8 @@ export default function BookingPage() {
 
   return (
     <div className="container py-5">
-      <Link to={`/instructions/${id}`} className="d-inline-block mb-4">
-        ← Back to post
+      <Link to={`/tutoring/${id}`} className="d-inline-block mb-4">
+        ← Back to offer
       </Link>
 
       {loading && <Loading />}
@@ -221,7 +222,7 @@ export default function BookingPage() {
                 <p className="text-body-secondary mb-4">
                   {formatLongDate(date)} at {timeText}. {post.owner.firstName} will approve or decline it.
                 </p>
-                <Link to="/instructions?tab=upcoming" className="fw-semibold">
+                <Link to="/tutoring?tab=upcoming" className="fw-semibold">
                   Go to Upcoming →
                 </Link>
               </div>
@@ -265,6 +266,8 @@ export default function BookingPage() {
                     sessionsText={`${formatSessions(selection.count)} × ${post.sessionLength} min`}
                     instructorName={`${post.owner.firstName} ${post.owner.lastName}`}
                     priceText={priceText}
+                    whereText={formatPlace(post)}
+                    isOnline={post.isOnline}
                     ownerFirstName={post.owner.firstName}
                     note={note}
                     onNoteChange={setNote}

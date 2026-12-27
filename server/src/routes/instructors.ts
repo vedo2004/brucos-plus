@@ -25,7 +25,7 @@ router.put('/:id/rating', requireAuth, async (req, res) => {
     select: { id: true },
   })
   if (!instructor) {
-    throw new HttpError(404, 'Instructor not found')
+    throw new HttpError(404, 'Tutor not found')
   }
 
   // 3. Only after a completed lesson: APPROVED and already over, on any of their posts
@@ -39,7 +39,7 @@ router.put('/:id/rating', requireAuth, async (req, res) => {
     select: { id: true },
   })
   if (!completedLesson) {
-    throw new HttpError(403, 'You can rate an instructor only after a completed lesson with them')
+    throw new HttpError(403, 'You can rate a tutor only after a completed lesson with them')
   }
 
   // 4. One rating per student per instructor: update it if it exists, create it if not

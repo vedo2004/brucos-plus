@@ -18,6 +18,7 @@ import { getInstructorRatings } from '../utils/ratings'
 import { BOOKING_DAYS, isInBookingWindow, readDate, weekdayOf } from '../utils/time'
 import { buildDaySlots, sarajevoDayRange } from '../utils/slots'
 import { checkNotHoliday } from '../utils/holidays'
+import { publicPlace, requirePlace } from '../utils/places'
 import type { Prisma, Role } from '../generated/prisma/client'
 
 const router = Router()
@@ -32,6 +33,8 @@ type PostData = {
   sessionLength: number
   pricePerSession: number | null
   contactByEmail: boolean // INS-01: "Also open to other times by email"
+  isOnline: boolean // INS-18
+  place: string // INS-18: the meeting link or where to meet
   studyProgramId: number
 }
 
@@ -45,7 +48,7 @@ type CheckedPost = {
 // Create (POST) and edit (PUT) both use it, so the rules live in one place.
 // Throws 400 with a clear message if a field is wrong.
 async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost> {
-  const title = requireString(body.title, 'Lecture title')
+  const title = requireString(body.title, 'Lesson title')
   const course = requireString(body.course, 'Course or topic')
   const description = requireString(body.description, 'Description')
   const experience = requireString(body.experience, 'Experience')
@@ -70,8 +73,12 @@ async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost
   const availability = readAvailability(body.availability, sessionLength)
   const contactByEmail = optionalBoolean(body.contactByEmail, 'Also open to other times by email')
 
+  // INS-18: online or in person (missing = in person), and the link or the place
+  const isOnline = optionalBoolean(body.isOnline, 'Online')
+  const place = requirePlace(body.place, isOnline)
+
   return {
-    data: { title, course, description, experience, skills, sessionLength, pricePerSession, studyProgramId, contactByEmail },
+    data: { title, course, description, experience, skills, sessionLength, pricePerSession, studyProgramId, contactByEmail, isOnline, place },
     availability,
   }
 }
@@ -82,13 +89,13 @@ async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost
 async function findPostForOwner(postId: number, user: { id: number; role: Role }, allowAdmin = false) {
   const post = await prisma.lecturePost.findUnique({ where: { id: postId } })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
 
   const isOwner = post.ownerId === user.id
   const isAllowedAdmin = allowAdmin && user.role === 'ADMIN'
   if (!isOwner && !isAllowedAdmin) {
-    throw new HttpError(403, 'You can only change your own posts')
+    throw new HttpError(403, 'You can only change your own offers')
   }
 
   return post
@@ -184,6 +191,7 @@ router.get('/', requireAuth, async (req, res) => {
   // 4. Attach each owner's rating to their posts. Not in the Map = no ratings → null ("No ratings yet").
   const postsWithRating = posts.map((post) => ({
     ...post,
+    place: publicPlace(post), // INS-18: no meeting links in the list
     rating: ratings.get(post.ownerId) ?? null,
   }))
 
@@ -226,7 +234,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
 
   // 2. The owner's rating: the same helper as All posts, given a list with one id
@@ -238,10 +246,22 @@ router.get('/:id', requireAuth, async (req, res) => {
   const { email, ...owner } = post.owner
   const ownerEmail = post.contactByEmail ? email : null
 
+  // INS-18: the meeting link is for the owner (the Edit page fills it in) and for a student
+  // with an approved lesson on this offer that isn't over yet
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+  const approvedLesson = await prisma.appointment.findFirst({
+    where: { postId: post.id, studentId: req.user.id, status: 'APPROVED', endTime: { gt: new Date() } },
+    select: { id: true },
+  })
+  const canSeeLink = post.ownerId === req.user.id || approvedLesson !== null
+
   // 4. Send the post with the public owner (no email), its slots, the rating and ownerEmail.
   //    Not in the Map = no ratings → null ("No ratings yet")
   res.json({
     ...post,
+    place: canSeeLink ? post.place : publicPlace(post),
     owner,
     availability: toPublicSlots(post.availability),
     rating: ratings.get(post.ownerId) ?? null,
@@ -279,13 +299,13 @@ router.get('/:id/slots', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
   if (post.ownerId === req.user.id) {
-    throw new HttpError(403, "You can't book your own post")
+    throw new HttpError(403, "You can't book your own offer")
   }
   if (!post.isActive) {
-    throw new HttpError(409, 'This post is paused and cannot be booked')
+    throw new HttpError(409, 'This offer is paused and cannot be booked')
   }
 
   await checkNotHoliday(date) // INS-15: 400 on a holiday

@@ -7,12 +7,12 @@ import MyPostsList from './MyPostsList'
 import MyAppointmentsList from '../appointments/MyAppointmentsList'
 import RequestsReceivedList from '../appointments/RequestsReceivedList'
 
-// INS-02, INS-03, INS-07, INS-09: the five tabs of /instructions. The open tab is kept in the URL
+// INS-02, INS-03, INS-07, INS-09: the five tabs of /tutoring. The open tab is kept in the URL
 // (?tab=mine), so after creating or editing a post you come back to My posts, Refresh keeps the tab,
 // and a link (e.g. the navbar's pending count, INS-13) can open a tab directly.
 const TABS = [
-  { key: 'all', label: 'All posts' },
-  { key: 'mine', label: 'My posts' },
+  { key: 'all', label: 'Find a tutor' },
+  { key: 'mine', label: 'My offers' },
   { key: 'upcoming', label: 'Upcoming' },
   { key: 'received', label: 'Requests' },
   { key: 'history', label: 'History' },
@@ -32,11 +32,11 @@ export default function InstructionsPage() {
   return (
     <div className="container py-5">
       <PageHeader
-        title="Instructions"
+        title="Tutoring"
         subtitle="Find a tutor or offer tutoring yourself, and keep track of your lessons."
         actions={
-          <Link to="/instructions/new" className="btn btn-primary">
-            New post
+          <Link to="/tutoring/new" className="btn btn-primary">
+            Offer tutoring
           </Link>
         }
       />
@@ -45,7 +45,7 @@ export default function InstructionsPage() {
       <div
         className="glass tab-switch tab-switch-lg mb-4 d-none d-md-grid"
         role="group"
-        aria-label="Instructions"
+        aria-label="Tutoring"
       >
         {TABS.map((tab) => (
           <button
@@ -69,7 +69,7 @@ export default function InstructionsPage() {
       {/* Smaller screens: a dropdown, like on Student life */}
       <Dropdown
         className="mb-4 d-md-none"
-        label="Instructions"
+        label="Tutoring"
         value={activeTab}
         onChange={selectTab}
         options={TABS.map((tab) => ({

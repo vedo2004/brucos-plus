@@ -47,7 +47,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | AUTH-04 | After first successful login: "Add a profile picture" with Upload / Skip. JPG or PNG, max 2 MB. | Must |
 | AUTH-05 | Login returns JWT valid 24 h. Wrong details → "Invalid email or password". Unverified → "Please verify your email first" + Resend link button. | Must |
 | AUTH-06 | Logout removes token, returns to login. | Must |
-| AUTH-07 | Protected page while logged out: on a **section** (Dormitories, Student life, Scholarships, Instructions) every address of the section shows that section's **intro page** — a short explanation of what it offers + Log in and Register buttons. Log in returns to the address the visitor wanted (first login: the AUTH-04 picture page first). Other protected pages (profile, welcome photo, admin) → redirect to `/login`. *Changed 18 Dec 2026 at the professor's request; was "redirect to `/login`".* | Must |
+| AUTH-07 | Protected page while logged out: on a **section** (Dormitories, Student life, Scholarships, Tutoring) every address of the section shows that section's **intro page** — a short explanation of what it offers + Log in and Register buttons. Log in returns to the address the visitor wanted (first login: the AUTH-04 picture page first). Other protected pages (profile, welcome photo, admin) → redirect to `/login`. *Changed 18 Dec 2026 at the professor's request; was "redirect to `/login`".* | Must |
 | AUTH-08 | `/profile` shows details + Edit profile: first/last name, place of birth, study program, picture (upload/replace/remove). Email not editable. | Must |
 | AUTH-09 | Change password: current, new, confirm. Wrong current → error; new follows AUTH-03. | Must |
 | AUTH-10 | Email verification: account starts unverified, "Check your inbox"; link `/verify-email?token=…` verifies and leads to login. Single use, expires 24 h. | Must |
@@ -60,7 +60,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | ADM-04 | CRUD student life guides. | Must |
 | ADM-05 | CRUD scholarships incl. which study programs each is for. | Must |
 | ADM-06 | List users, search by name/email, delete user. | Must |
-| ADM-07 | Delete any instruction post (moderation): the admin tab **Instructions** lists every post, paused ones too, with search by title, course or owner's name, View and Delete. Admins can't edit posts. | Should |
+| ADM-07 | Delete any instruction post (moderation): the admin tab **Tutoring** lists every offer, paused ones too, with search by title, course or owner's name, View and Delete. Admins can't edit posts. | Should |
 | ADM-08 | Manage universities/faculties/programs in panel (until then: seed). | Should |
 
 ## 5. Dormitories (DORM)
@@ -104,28 +104,30 @@ UniCredit student card, student healthcare.
 | SCH-06 | Card and detail page show a status badge right after "Deadline: <date>": **Active** (green) when the deadline is more than 7 days away, **Closes soon** (yellow) within the last 7 days, **Closed** (red) after it. Calculated from the deadline, not stored. Extends the SCH-04 Closed badge. | Should |
 | SCH-07 | Every scholarship card shows the provider's logo at the top, the same way guide cards do (LIFE-01). Images in `client/public/images/scholarships/`. | Should |
 
-## 8. Instructions/lectures (INS)
-*Updated 12 and 19 Dec 2026 — see `docs/decisions.md`.*
+## 8. Tutoring (INS)
+*Updated 12, 19 and 27 Dec 2026 — see `docs/decisions.md`. Since 27 Dec the section is called Tutoring on the page; the
+address is `/tutoring` (old `/instructions` links redirect); the code and the IDs keep the old names (posts, appointments, instructor).*
 
 | ID | Requirement | Pri |
 |---|---|---|
 | INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"), **weekly availability**: 1–10 time slots, each a weekday + from/until time between 07:00 and 22:00 with minutes 00, 15, 30 or 45, at least one session long and not overlapping another slot on the same day (e.g. Mon 20:00–21:00, Thu 18:15–20:15), and an optional **"Also open to other times by email"** checkbox. | Must |
-| INS-02 | `/instructions` has five tabs: **All posts**, **My posts**, **Upcoming**, **Requests** and **History** (the last three were the Appointments page until 26 Dec 2026). My posts lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
-| INS-03 | All posts tab: cards — title, course, session length, price, owner name + picture, owner's average rating. The user's own posts and paused posts are not shown here. | Must |
+| INS-02 | `/tutoring` has five tabs: **Find a tutor**, **My offers**, **Upcoming**, **Requests** and **History** (the last three were the Appointments page until 26 Dec 2026). My offers lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
+| INS-03 | Find a tutor tab: cards — title, course, lesson length, price, online or in person (INS-18), owner name + picture, owner's average rating. The user's own posts and paused posts are not shown here. | Must |
 | INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
-| INS-05 | `/instructions/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
+| INS-05 | `/tutoring/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
 | INS-06 | Booking: date today → +30 days; only days whose weekday has an availability slot can be picked (others greyed, like holidays). In each slot, start times begin at the slot's start, step = session length, and the last session must end by the slot's end (ending exactly then is allowed; Thu 18:00–20:00 at 60 min: 18:00, 19:00; at 45 min: 18:00, 18:45). The student picks **1–3 back-to-back times** in the same slot (11:00 + 12:00 = one appointment 11:00–13:00); the total price = sessions × price. Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
 | INS-07 | Owner's "Requests" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
 | INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
 | INS-09 | Student's "Upcoming" tab: upcoming by date with status label; past under History. | Must |
-| INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate instructor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
+| INS-10 | Student rates the **instructor** 1–5 after at least one completed lesson with them, from History ("Rate tutor" next to a completed appointment). One rating per student per instructor; rating again replaces the old score. No comment. | Must |
 | INS-11 | Post card and detail show the instructor's average as **5 stars filled exactly to the average** (4.3 → 4 full stars and the fifth 30% filled), followed by the number to 1 decimal and the count ("4.3 (12)"). With no ratings: only the text "No ratings yet", no stars. You also see your own average in your profile details (`/profile`). | Must |
 | INS-12 | Student can cancel pending/approved appointment before it starts, with an optional reason (max 500). It moves to History at once; the instructor sees it in the "Requests" tab, marked Cancelled, with the reason, until its start time. | Should |
-| INS-13 | Navbar count of pending requests next to Instructions (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens the Requests tab. | Should |
+| INS-13 | Navbar count of pending requests next to Tutoring (loaded with the page, no live updates). No number at 0; with requests waiting, the link opens the Requests tab. | Should |
 | INS-14 | Approved appointments: "Add to Google Calendar" link with title, start, end. | Must |
 | INS-15 | BiH public holidays, both Christmases, both Easters and both Eids (not local days such as 9 January) are greyed out in the booking calendar, with their names below, and can't be booked (400). The server fetches them from Calendarific; if that fails, booking works without them. | Should |
-| INS-16 | Pause a post: in My posts the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from All posts and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
-| INS-17 | Search + "Free only": a search box on All posts matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Every word must match; the text is applied on Search or Enter. Both combine with the program filter (INS-04). | Should |
+| INS-16 | Pause a post: in My offers the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from Find a tutor and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
+| INS-17 | Search + "Free only": a search box on Find a tutor matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Every word must match; the text is applied on Search or Enter. Both combine with the program filter (INS-04). | Should |
+| INS-18 | Every post is **Online** (with a meeting link) or **In person** (with a place); one of the two is required, max 300 characters. A place shows on the card, the detail page, in the last booking step and on the lesson. The meeting link shows only to the owner, and to a student with an approved lesson (on the lesson and on the detail page); before that the student sees "Online". An approved lesson also has **Message tutor**, an email to the tutor's address. | Should |
 
 **Server-side rules:** can't book own post, a paused post or a holiday (INS-15); max one PENDING request per
 student per post; the start time must be one of the post's start times for that day, all
@@ -158,6 +160,7 @@ Editing a post's availability never changes existing appointments.
 | UI-08 | The official logo (a light and a dark version) in the navbar, in the footer and on the visitors' home page, matching the theme; our icon in the browser tab. | Should |
 | UI-09 | Logged-in home page: the four sections are a stack of cards with an icon and a title. From 768 px a fan: the card under the mouse (or focused with Tab) straightens, rises and shows its text. On phones the cards lie on top of each other with all titles visible, and one tap opens a section. | Should |
 | UI-10 | Every dropdown has the app's own design: a glass pill; on a computer the list drops down under it, on phones it slides up from the bottom. Study programs: universities fold open and closed, with a search box. Text fields and form buttons are pills of a matching size. When a required field is empty, the page scrolls it to the middle of the screen, so the browser's message shows on it. | Should |
+| UI-11 | From the design review (27 Dec 2026): form fields have a clearly visible border in dark mode (at least 3:1), the maps are dark in dark mode, every password field has an eye button inside, all page titles are at the same height, and pages don't move sideways when the scrollbar appears. | Should |
 
 ## 9. Data model (13 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
@@ -172,7 +175,7 @@ Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/sc
 | StudentGuide | title, category, summary, content, officialUrl, imageUrl |
 | GuideLocation | guideId (→ StudentGuide, deleted with the guide), name, address, latitude, longitude |
 | Scholarship | name, provider, shortDescription, description, eligibility, requiredDocuments, howToApply, contact, amount, numberOfAwards, duration, deadline, applicationUrl, imageUrl, openToAll, programs (many-to-many) |
-| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), contactByEmail (default false, INS-01/05), ownerId, studyProgramId |
+| LecturePost | title, course, description, experience, skills, sessionLength, pricePerSession? (KM), isActive (default true, INS-16), contactByEmail (default false, INS-01/05), isOnline (default false) and place? (the link or the place, INS-18), ownerId, studyProgramId |
 | AvailabilitySlot | postId, weekday (1 = Monday … 7 = Sunday), startMinute, endMinute (minutes after midnight, multiples of 15: 1095 = 18:15); deleted with its post (INS-01, 06) |
 | Appointment | postId, studentId, startTime, endTime (= start + sessions × sessionLength, INS-06), status, studentNote?, ownerMessage? (decline reason), cancelReason? (the student's reason, INS-12) |
 | Rating | studentId, instructorId, score 1–5; unique (studentId, instructorId) |
@@ -192,9 +195,9 @@ intro page (AUTH-07).
 | Dormitories | `/dormitories`, `/dormitories/:id` |
 | Student life | `/student-life`, `/student-life/:id` |
 | Scholarships | `/scholarships`, `/scholarships/:id` |
-| Instructions | `/instructions` (tabs: All posts, My posts, Upcoming, Requests, History), `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
+| Tutoring | `/tutoring` (tabs: Find a tutor, My offers, Upcoming, Requests, History), `/tutoring/new`, `/tutoring/:id`, `/tutoring/:id/edit`, `/tutoring/:id/book` |
 | Profile | `/profile`, `/welcome/photo` |
-| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` (ADM-06), `/admin/instructions` (ADM-07) |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` (ADM-06), `/admin/tutoring` (ADM-07) |
 
 ### Endpoints (all under `/api`)
 | Method | Path | Access | Purpose |
@@ -221,13 +224,13 @@ intro page (AUTH-07).
 | POST/PUT/DELETE | /scholarships(/:id) | Admin | ADM-05; body `{ name, provider, shortDescription, description, eligibility, amount, deadline: "2027-01-15", applicationUrl, openToAll, programIds: [3, 8] }`; 400 missing field, a day that doesn't exist, link not http(s), no or unknown programs when not open to all; 404 no such scholarship |
 | GET | /posts?programId=&q=&free=true | Login | All posts without own and paused, newest first; with average rating (INS-03, 04, 17). `q`: every word must be in the title or course; `free=true`: only posts without a price; missing or empty = no filter |
 | GET | /posts/mine | Login | Own posts, paused included (INS-02, 16) |
-| GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail` |
-| POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` and `contactByEmail` |
+| GET | /posts/:id | Login | INS-05: post detail with owner, average rating and `availability` (paused posts too); `ownerEmail` only when `contactByEmail`; `place` is `null` for an online post unless it's yours or you have an approved lesson on it that isn't over (INS-18) |
+| POST | /posts | Login | INS-01; body also has `availability: [{ weekday, start: "18:15", end: "20:15" }]` `contactByEmail`, `isOnline` and `place` (INS-18; 400 if `place` is missing, too long, or not http(s) for online) |
 | PUT/DELETE | /posts/:id | Owner (delete: also Admin) | INS-02, ADM-07; PUT replaces the whole availability list |
 | PATCH | /posts/:id/active | Owner | INS-16: pause/resume, body `{ isActive: true or false }`, answers with the post; 400 missing or not true/false, 403 not your post (admins too), 404 no post |
 | GET | /posts/:id/slots?date=YYYY-MM-DD | Login | INS-06: the day's start times per availability slot, each `free` / `taken` / `past` with its exact moment (`startTime`, ISO); 400 outside today → +30 days or on a holiday (INS-15), 403 own post, 409 paused |
 | POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed, holiday), 403 own post, 409 if a time is taken, the post is paused or already pending |
-| GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). The client splits it: end time passed or request expired → History, the rest → My appointments |
+| GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). `post` also has `isOnline` and `place`, and there is `tutorEmail`; the meeting link and `tutorEmail` only when `APPROVED`, otherwise `null` (INS-18). The client splits it: end time passed or request expired → History, the rest → My appointments |
 | GET | /appointments/received | Login | INS-07: PENDING requests on your posts, and INS-12: CANCELLED ones, that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 → `APPROVED`; 403 not your post, 404 no request, 409 already answered / cancelled / start time passed |
 | PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |

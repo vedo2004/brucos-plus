@@ -43,7 +43,7 @@ export default function TimeSlotPicker({
           <p className="small text-body-secondary mb-0">
             {formatLongDate(date)}
             {data &&
-              ` · available ${windows} · ${data.sessionLength} min sessions, pick up to ${MAX_SESSIONS} in a row`}
+              ` · available ${windows} · ${data.sessionLength} min lessons, pick up to ${MAX_SESSIONS} in a row`}
           </p>
         </div>
         <button type="button" className="btn btn-sm btn-outline-secondary" onClick={onChangeDay}>

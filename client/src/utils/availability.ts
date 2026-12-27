@@ -24,7 +24,7 @@ export function findSlotProblems(slots: AvailabilitySlot[], sessionLength: numbe
       return 'Until must be later than From'
     }
     if (end - start < sessionLength) {
-      return `Must be at least one session long (${sessionLength} minutes)`
+      return `Must be at least one lesson long (${sessionLength} minutes)`
     }
 
     // Two slots overlap when each one starts before the other ends (touching is fine)

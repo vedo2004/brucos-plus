@@ -51,7 +51,7 @@ laptops for the demo; it is **not** production software.
   Generator `prisma-client` → generated TypeScript in `server/src/generated/prisma`
   (git-ignored; import from `'./generated/prisma/client'`). Settings in
   `server/prisma.config.ts` (datasource URL, migrations path, seed command).
-- **Maps:** `@vis.gl/react-google-maps` (classic `Marker`, Snazzy style in `client/src/mapStyle.ts`),
+- **Maps:** `@vis.gl/react-google-maps` (classic `Marker`; Snazzy style for light, our own for dark (UI-11), in `client/src/mapStyle.ts`),
   personal Maps Demo Key in `client/.env` as `VITE_GOOGLE_MAPS_KEY` (100 loads/day).
 - **Calendarific** (INS-15, done): used by the server only, no package. Google Calendar
   links (INS-14, done) need no package. No `react-calendar`: the booking page draws its own day strip /
@@ -80,7 +80,7 @@ client/                      React app, dev server http://localhost:5173
                              public pages one by one; **one line per section** (NFR-07),
                              e.g. `/dormitories/*` → <ProtectedRoute section="dormitories">
                              <DormitoryRoutes/>; `/admin/*` → <ProtectedRoute adminOnly>
-                             <AdminRoutes/>; single pages (/appointments → /instructions?tab=upcoming,
+                             <AdminRoutes/>; single pages (/appointments → /tutoring?tab=upcoming,
                              /profile, /welcome/photo); `*` → NotFoundPage
   src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
                              to the section and its own `path="*"` → NotFoundPage:
@@ -120,8 +120,9 @@ client/                      React app, dev server http://localhost:5173
                              refreshPendingCount } (INS-13)
   src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
                              then true for good (IntersectionObserver); used by Reveal and Tilt
+  src/hooks/useTheme.ts      UI-11: useTheme() → 'light' | 'dark', follows the theme button; used by PlacesMap
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections
-                             (pending number on Instructions), Admin; right: picture + name, Log out / Log in,
+                             (pending number on Tutoring), Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
                              1200 px; phone menu: a panel from the right over a dark layer, opened/closed by
                              React state `menuOpen`, not Bootstrap's JS, slides with CSS — X, Escape,
@@ -151,6 +152,7 @@ client/                      React app, dev server http://localhost:5173
                              box; gives the value, not an event; post form and All posts filter),
                              Dropdown (UI-10: use it instead of <select>), DropdownShell (field +
                              panel, a <dialog>), DropdownRow,
+                             PasswordInput (UI-11: use it instead of <input type="password">; has the eye),
                              ProgramPicker (ADM-05: choose several programs, checkboxes per
                              university, Choose all / Clear all; the form keeps the ids),
                              PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers
@@ -216,11 +218,11 @@ client/                      React app, dev server http://localhost:5173
                              AvatarUpload at the top of the Profile card; INS-11: your rating
                              as instructor in the details)
   src/pages/admin/           AdminLayout (ADM-02: header + tabs Users / Dormitories / Student
-                             life guides / Scholarships / Instructions as NavLinks in a glass pill,
+                             life guides / Scholarships / Tutoring as NavLinks in a glass pill,
                              below 768 px a Dropdown; the open tab is the one the URL starts
                              with, so sub-pages like /admin/guides/new work too; <Outlet /> for
                              the open tab; /admin → /admin/users),
-                             AdminPostsPage (ADM-07: the Instructions tab: every post, paused
+                             AdminPostsPage (ADM-07: the Tutoring tab: every post, paused
                              too; search ?search=, View, Delete with the question in the card),
                              AdminUsersPage (ADM-06: search in the URL ?search=, user cards,
                              Delete with "Are you sure?" and its error in the card),
@@ -244,7 +246,7 @@ client/                      React app, dev server http://localhost:5173
                              the Dormitories tab), AdminScholarshipFormPage (ADM-05: one form for
                              /admin/scholarships/new and /admin/scholarships/:id/edit; deadline
                              as a day with its badge, "Open to all" or ProgramPicker)
-  src/pages/instructions/    InstructionsPage (INS-02/03: tabs All posts | My posts | Upcoming |
+  src/pages/instructions/    InstructionsPage ("Tutoring" on the page; INS-02/03: tabs Find a tutor | My offers | Upcoming |
                              Requests | History in a glass pill, a dropdown below 768 px; ?tab=mine, upcoming,
                              received, history),
                              AllPostsList (INS-03/04: cards, the whole card opens the post;
@@ -253,10 +255,10 @@ client/                      React app, dev server http://localhost:5173
                              Edit / Pause or Resume (INS-16) / Delete), NewPostPage + EditPostPage (both use PostForm),
                              PostDetailPage (INS-05: full post, Availability line, "Email
                              <first name>" link when allowed, Book or Edit, "Paused" note),
-                             BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
+                             BookingPage (INS-06: /tutoring/:id/book, Day → Time → Confirm
                              → "Request sent"; loads the post, the day's slots and holidays, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
-  src/pages/appointments/    The lists of three /instructions tabs (no page of its own): RequestsReceivedList
+  src/pages/appointments/    The lists of three /tutoring tabs (no page of its own): RequestsReceivedList
                              (INS-07: pending requests on your posts, Approve / Decline with an
                              optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
                              MyAppointmentsList (INS-09: Upcoming and History, one
@@ -297,7 +299,7 @@ server/                      Express API, http://localhost:3000
                              2 open to other times by email), 6 appointments, 2 ratings
   prisma.config.ts           Prisma settings + seed command (tsx prisma/seed.ts)
   requests/posts.http        REST Client tests for INS-01–05, INS-16, INS-17 (send request 0, the login, first;
-                             availability 48–63, ownerEmail 64–70, pause 71–85, search 86–99)
+                             availability 48–63, ownerEmail 64–70, pause 71–85, search 86–99, place 100–106)
   requests/appointments.http REST Client tests for INS-06 to INS-12, INS-15 (send 0 and 1 first; slots
                              2–15, booking 16–34, clean-up 35, received 36–38, approve 39–45,
                              decline 46–53, mine 54–58, rating 59–75, cancel 76–91, holidays 92–97; seed again
@@ -342,6 +344,7 @@ server/                      Express API, http://localhost:3000
                              sarajevoToUtc(date, minutes), utcToSarajevo(moment)
   src/utils/slots.ts         INS-06: buildDaySlots (start times free / taken / past),
                              sarajevoDayRange, readSessions (1–3), checkPick (400 / 409)
+  src/utils/places.ts        INS-18: requirePlace (link or place), publicPlace (hides meeting links)
   src/utils/holidays.ts      INS-15: getHolidays(from, to), checkNotHoliday(date)
   src/routes/health.ts       GET /api/health → { server, database }
   src/routes/universities.ts GET /api/universities (public) → universities → faculties →
@@ -679,8 +682,8 @@ _Keep this short. Update it when merging._
   `GET /api/posts?programId=` (others' active posts + owner + average rating), `GET /mine`,
   `GET /:id` (owner + rating; paused posts are readable), `PUT`/`DELETE /:id` (owner; delete also
   admin, ADM-07). `utils/ratings.ts` → `getInstructorRatings(ids)` (one `groupBy`, Map id →
-  `{ average, count }`). `/instructions` tabs All posts | My posts (`?tab=mine`), program filter
-  (`?program=`, default own program), New / Edit post (`PostForm`), `/instructions/:id` detail
+  `{ average, count }`). `/tutoring` tabs All posts | My posts (`?tab=mine`), program filter
+  (`?program=`, default own program), New / Edit post (`PostForm`), `/tutoring/:id` detail
   (Book or Edit, "Paused" note). Seed: demo students amina / kenan / lejla `.demo@unsa.ba`
   (`SEED_DEMO_PASSWORD`), 6 posts (1 paused), 5 appointments, 2 ratings. REST Client tests:
   `server/requests/posts.http`.
@@ -696,7 +699,7 @@ _Keep this short. Update it when merging._
   UTC moment, `Intl` only, no library), `utils/slots.ts` (`buildDaySlots` marks each start time
   free / taken / past; `checkPick` checks 1–3 back-to-back times in one slot), `GET
   /api/posts/:id/slots?date=` in `routes/posts.ts`, new `routes/appointments.ts` with `POST
-  /api/appointments` (lock + checks + insert in one transaction). Client: `/instructions/:id/book`
+  /api/appointments` (lock + checks + insert in one transaction). Client: `/tutoring/:id/book`
   = `BookingPage` (Day → Time → Confirm → "Request sent") with `BookingStepBar`, `DayPicker`
   (strip on a phone, 7-column calendar on a laptop), `TimeSlotPicker` (Morning / Afternoon /
   Evening, dashed = can be added), `BookingConfirm`; helpers in `client/src/utils/booking.ts`.
@@ -750,7 +753,7 @@ _Keep this short. Update it when merging._
   (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
   with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
 - Appointments inside Instructions (branch `INS-merge-appointments`, 26 Dec): `AppointmentsPage` is gone; Upcoming |
-  Requests | History are tabs of `/instructions` (`?tab=upcoming`, `received`, `history`), the pending number is next
+  Requests | History are tabs of `/tutoring` (`?tab=upcoming`, `received`, `history`), the pending number is next
   to Instructions in the navbar, `/appointments` redirects to Upcoming. Client only: no migration, no package.
 - One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
   glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; below 768 px a dropdown,
@@ -882,6 +885,11 @@ Known limitations (accepted, in decisions.md): JWTs from before a password reset
 until they expire (24 h); forgot-password answers a bit slower when the account exists; the
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
 their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`).
+- Design review (branch `UI-design-review`, 27 Dec): Instructions is **Tutoring** on the page (Find a tutor, My
+  offers, Offer tutoring; tutor / lesson / offer everywhere), at `/tutoring` (old `/instructions` links redirect); files, API, tables and IDs keep the old
+  names. INS-18: `LecturePost.isOnline` + `place`, "Message tutor" (`tutorEmail` in `GET /appointments/mine`).
+  UI-11: `--brucos-field-border`, `DARK_MAP_STYLE` + `useTheme`, `PasswordInput`, `scrollbar-gutter`. New wording in
+  the seed. **Migration `ins_lesson_place`; seed again.** No package.
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -889,7 +897,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-10. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-11. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture

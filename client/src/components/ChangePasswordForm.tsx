@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { api } from '../api'
 import ErrorMessage from './ErrorMessage'
+import PasswordInput from './PasswordInput'
 
 type MessageResponse = {
   message: string
@@ -11,7 +12,6 @@ const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' }
 // AUTH-09: change password (current, new, confirm). Shown on the profile page.
 export default function ChangePasswordForm() {
   const [form, setForm] = useState(emptyForm)
-  const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -57,11 +57,9 @@ export default function ChangePasswordForm() {
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label htmlFor="currentPassword" className="form-label">Current password</label>
-            <input
+            <PasswordInput
               id="currentPassword"
               name="currentPassword"
-              type={showPassword ? 'text' : 'password'}
-              className="form-control"
               value={form.currentPassword}
               onChange={handleChange}
               autoComplete="current-password"
@@ -69,14 +67,12 @@ export default function ChangePasswordForm() {
             />
           </div>
 
-          <div className="row g-3 mb-3">
+          <div className="row g-3 mb-4">
             <div className="col-sm-6">
               <label htmlFor="newPassword" className="form-label">New password</label>
-              <input
+              <PasswordInput
                 id="newPassword"
                 name="newPassword"
-                type={showPassword ? 'text' : 'password'}
-                className="form-control"
                 value={form.newPassword}
                 onChange={handleChange}
                 autoComplete="new-password"
@@ -86,11 +82,9 @@ export default function ChangePasswordForm() {
             </div>
             <div className="col-sm-6">
               <label htmlFor="confirmPassword" className="form-label">Confirm new password</label>
-              <input
+              <PasswordInput
                 id="confirmPassword"
                 name="confirmPassword"
-                type={showPassword ? 'text' : 'password'}
-                className="form-control"
                 value={form.confirmPassword}
                 onChange={handleChange}
                 autoComplete="new-password"
@@ -98,19 +92,6 @@ export default function ChangePasswordForm() {
               />
             </div>
             <div className="col-12 form-text mt-1">At least 8 characters, including a letter and a digit.</div>
-          </div>
-
-          <div className="form-check mb-4">
-            <input
-              id="showPassword"
-              type="checkbox"
-              className="form-check-input"
-              checked={showPassword}
-              onChange={(event) => setShowPassword(event.target.checked)}
-            />
-            <label htmlFor="showPassword" className="form-check-label">
-              Show passwords
-            </label>
           </div>
 
           <button type="submit" className="btn btn-primary" disabled={submitting}>

@@ -99,7 +99,7 @@ export const scholarships: SeedScholarship[] = [
     ].join('\n'),
     eligibility: [
       '- Living in Doboj for more than three years',
-      '- Full-time first cycle student in the second year or higher',
+      '- Full-time bachelor\'s student in the second year or higher',
       '- Average grade of at least 8.0, not repeating the year',
       '- Younger than 26, no other scholarship',
     ].join('\n'),
@@ -121,7 +121,7 @@ export const scholarships: SeedScholarship[] = [
       '- You and one parent have lived in Donji Žabar for more than one year',
       '- Full-time student at a public or private university',
     ].join('\n'),
-    amount: 'See the call',
+    amount: 'Not published, see the official call',
     deadline: new Date('2026-12-30T23:59:00'),
     applicationUrl:
       'https://stipendije.ba/konkursi/javni-oglas-opstine-donji-zabar-za-dodjelu-studenstkih-stipendija-za-akademsku-2026-27-godinu/',
@@ -131,14 +131,14 @@ export const scholarships: SeedScholarship[] = [
   {
     name: 'City of Zvornik Scholarship',
     provider: 'City of Zvornik',
-    shortDescription: 'For first cycle students from Zvornik, by grades, family income or family size.',
+    shortDescription: 'For bachelor\'s students from Zvornik, by grades, family income or family size.',
     description: [
-      'The City of Zvornik supports its first cycle students in the academic year 2026/2027. The payment is planned during 2027.',
+      'The City of Zvornik supports its bachelor\'s students in the academic year 2026/2027. The payment is planned during 2027.',
       'The amount depends on the number of applications and on the city budget. You apply in person at the city administration or by post.',
     ].join('\n'),
     eligibility: [
       '- Citizen of BiH, living in Zvornik for at least one year',
-      '- Full-time first cycle student in BiH or Serbia, no other scholarship',
+      '- Full-time bachelor\'s student in BiH or Serbia, no other scholarship',
       '- From the second year: average above 8.5, or low family income, or three or more children in the family',
       '- First-year students: winners of the Vuk diploma and special categories',
     ].join('\n'),
@@ -158,7 +158,7 @@ export const scholarships: SeedScholarship[] = [
     ].join('\n'),
     eligibility: [
       '- Student from the Municipality of Lopare, not older than 26',
-      '- Full-time first cycle student in the second year or higher',
+      '- Full-time bachelor\'s student in the second year or higher',
     ].join('\n'),
     amount: '150 KM/month (10 months)',
     deadline: new Date('2027-01-05T23:59:00'),
@@ -320,7 +320,7 @@ export const scholarships: SeedScholarship[] = [
     shortDescription: 'A fully paid trip to Germany to meet award-winning mathematicians and computer scientists.',
     description: [
       'This is a one-time event in September 2027, not a monthly scholarship. Students and young researchers from all over the world meet winners of the biggest prizes in mathematics and computer science.',
-      'The organisers pay for the trip, the accommodation and the visa.',
+      'The organizers pay for the trip, the accommodation and the visa.',
     ].join('\n'),
     eligibility: ['- Student or young researcher in mathematics or computer science', '- From any country'].join('\n'),
     amount: 'Travel, accommodation and visa paid',

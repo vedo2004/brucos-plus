@@ -203,7 +203,7 @@ const guides: SeedGuide[] = [
       'Not listed on the website; ask the branch (usually your ID document and proof of address).',
       '',
       'Where to go',
-      'Any Ziraat Bank branch, the contact form on the website, or the customer centre at 081 920 088.',
+      'Any Ziraat Bank branch, the contact form on the website, or the customer center at 081 920 088.',
       '',
       'Cost',
       'Free, with no hidden costs.',
@@ -247,7 +247,7 @@ const guides: SeedGuide[] = [
     summary: 'The student clinic at Patriotske lige 36: GP, dentist, lab and specialists for students.',
     content: [
       'What it is',
-      'The Student Polyclinic (Zavod za zdravstvenu zaštitu studenata Univerziteta u Sarajevu) is a health centre only for students. It has general practitioners, a dental unit, a laboratory, and specialists in gynecology, mental health, internal medicine, dermatology and ophthalmology. It also issues the medical certificate many faculties ask for at enrollment.',
+      'The Student Polyclinic (Zavod za zdravstvenu zaštitu studenata Univerziteta u Sarajevu) is a health center only for students. It has general practitioners, a dental unit, a laboratory, and specialists in gynecology, mental health, internal medicine, dermatology and ophthalmology. It also issues the medical certificate many faculties ask for at enrollment.',
       '',
       'Who can get it',
       'Students aged 18 to 27 with valid health insurance, mainly University of Sarajevo students. Students of other universities should call first.',
@@ -282,7 +282,7 @@ const guides: SeedGuide[] = [
       'What it is',
       'Two mobile packages only for students, with a monthly fee:',
       '- Student NET: 17 KM per month, with mobile internet, minutes/SMS and bonus credit',
-      '- Student NET+: 25 KM per month, with 60 GB at full 4G+ speed (then unlimited at lower speed), 1000 minutes/SMS, 20 KM bonus credit, 2 favourite numbers with cheaper calls, and 8.5 GB for use in Western Balkan countries',
+      '- Student NET+: 25 KM per month, with 60 GB at full 4G+ speed (then unlimited at lower speed), 1000 minutes/SMS, 20 KM bonus credit, 2 favorite numbers with cheaper calls, and 8.5 GB for use in Western Balkan countries',
       '',
       'Who can get it',
       'Only students who study in Bosnia and Herzegovina. This includes international students studying here.',
@@ -461,6 +461,8 @@ type SeedPost = {
   pricePerSession: number | null // null = "Free"
   isActive: boolean // false = paused (INS-16)
   contactByEmail: boolean // INS-01, INS-05: "Also open to other times by email"
+  isOnline: boolean // INS-18: false = in person
+  place: string // INS-18: the meeting link or where to meet
   availability: SeedSlot[] // INS-01: weekly time slots
 }
 
@@ -477,6 +479,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 15,
     isActive: true,
     contactByEmail: true,
+    isOnline: true,
+    place: 'https://example.com/amina-programming-1',
     availability: [
       { weekday: 1, start: '20:00', end: '21:00' },
       { weekday: 4, start: '18:15', end: '20:15' },
@@ -494,6 +498,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: null,
     isActive: true,
     contactByEmail: false,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [
       { weekday: 2, start: '16:00', end: '19:00' },
       { weekday: 6, start: '10:00', end: '11:30' },
@@ -511,6 +517,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 20,
     isActive: false,
     contactByEmail: false,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [{ weekday: 3, start: '17:00', end: '18:30' }],
   },
   {
@@ -525,6 +533,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: null,
     isActive: true,
     contactByEmail: true,
+    isOnline: false,
+    place: 'UNSA campus, Zmaja od Bosne 8, main entrance',
     availability: [
       { weekday: 1, start: '18:00', end: '20:00' },
       { weekday: 3, start: '18:00', end: '20:00' },
@@ -536,13 +546,15 @@ const demoPosts: SeedPost[] = [
     owner: 'kenan',
     title: 'Calculus I: limits and derivatives',
     course: 'Calculus I',
-    description: 'Limits, derivatives and where they are used, practised on midterm-style tasks.',
+    description: 'Limits, derivatives and where they are used, practiced on midterm-style tasks.',
     experience: 'Passed Calculus I and II with top grades.',
     skills: 'Limits, derivatives, integrals',
     sessionLength: 120,
     pricePerSession: 25,
     isActive: true,
     contactByEmail: false,
+    isOnline: true,
+    place: 'https://example.com/kenan-calculus-1',
     availability: [
       { weekday: 6, start: '09:00', end: '13:00' },
       { weekday: 7, start: '10:00', end: '12:00' },
@@ -560,6 +572,8 @@ const demoPosts: SeedPost[] = [
     pricePerSession: 10,
     isActive: true,
     contactByEmail: false,
+    isOnline: true,
+    place: 'https://example.com/lejla-accounting',
     availability: [
       { weekday: 2, start: '12:00', end: '13:30' },
       { weekday: 4, start: '12:00', end: '13:00' },
@@ -696,24 +710,24 @@ const dorms: SeedDorm[] = [
     shortDescription: 'The biggest public student dorm in Sarajevo: 960 beds, and every room has its own bathroom.',
     description: [
       'Run by the public institution Studentski centar Sarajevo in Novi Grad. All rooms are double or triple, each with its own bathroom. The dorm has its own restaurant, so meals are available on site.',
-      'Places are given through a konkurs every year; you apply online. At check-in you pay the check-in costs, bring a medical certificate and show proof of rent payment.',
+      'Places are given through a yearly public call (konkurs); you apply online. At check-in you pay the check-in costs, bring a medical certificate and show proof of rent payment.',
     ].join('\n'),
     pricePerMonth: 154,
     address: 'Aleja Bosne Srebrene bb, Sarajevo',
     latitude: 43.843386,
     longitude: 18.339704,
     roomTypes: ['Double room with private bathroom', 'Triple room with private bathroom'].join('\n'),
-    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Fitness centre'].join('\n'),
+    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Fitness center'].join('\n'),
     contact: 'nedzarici@studentskicentar.ba · +387 33 778 582 (Mon–Fri 8:00–20:00)',
     imageUrl: '/images/dorms/nedzarici.jpg',
     applicationUrl: 'https://prijava.studentskicentar.com',
   },
   {
     name: 'Studentsko naselje Bjelave',
-    shortDescription: 'Large public dorm close to the city centre, with about 1,000 beds in nine pavilions.',
+    shortDescription: 'Large public dorm close to the city center, with about 1,000 beds in nine pavilions.',
     description: [
-      'Run by the public institution Studentski centar Sarajevo in the Centar municipality, within walking distance of many University of Sarajevo faculties. It has 2-, 3- and 4-bed rooms; 108 rooms have a private bathroom, the others share bathrooms on the floor. The renovated II Pavilion has 100 beds with its own canteen, reading room, internet café, laundry and fitness centre.',
-      'Places are given through the same yearly konkurs as Nedžarići; you apply online. At check-in you pay the check-in costs and bring a medical certificate.',
+      'Run by the public institution Studentski centar Sarajevo in the Centar municipality, within walking distance of many University of Sarajevo faculties. It has 2-, 3- and 4-bed rooms; 108 rooms have a private bathroom, the others share bathrooms on the floor. The renovated II Pavilion has 100 beds with its own canteen, reading room, internet café, laundry and fitness center.',
+      'Places are given through a yearly public call (konkurs) of Studentski centar Sarajevo; you apply online. At check-in you pay the check-in costs and bring a medical certificate.',
     ].join('\n'),
     pricePerMonth: 160,
     address: 'Bardakčije 1, Sarajevo',
@@ -725,7 +739,7 @@ const dorms: SeedDorm[] = [
       'Four-bed room',
       'Some rooms with private bathroom, most with shared bathrooms',
     ].join('\n'),
-    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Laundry (II Pavilion)', 'Fitness centre (II Pavilion)'].join('\n'),
+    amenities: ['Restaurant', 'Reading room', 'Internet café', 'Pizzeria', 'Laundry (II Pavilion)', 'Fitness center (II Pavilion)'].join('\n'),
     contact: 'bjelave@studentskicentar.ba · +387 33 568 641 (Mon–Fri 8:00–20:00)',
     imageUrl: '/images/dorms/bjelave.jpg',
     applicationUrl: 'https://prijava.studentskicentar.com',
@@ -735,8 +749,8 @@ const dorms: SeedDorm[] = [
     shortDescription: 'Modern dorm in the old town with separate male and female pavilions, for University of Sarajevo students.',
     description: [
       'Opened in 2018 in Logavina street, close to Baščaršija. It has two pavilions, one for male and one for female students, and offers accommodation and meals.',
-      'Open to all full-time University of Sarajevo students; students of the Faculty of Islamic Sciences have priority. Places are given through a konkurs published before every academic year.',
-      'The full price is 400 KM per month, but many cantons subsidise their students. For example, students from Tuzla Canton pay 151 KM. Ask your canton\'s ministry of education whether it covers part of the cost.',
+      'Open to all full-time University of Sarajevo students; students of the Faculty of Islamic Sciences have priority. Places are given through a yearly public call (konkurs), published before every academic year.',
+      'The full price is 400 KM per month, but many cantons subsidize their students. For example, students from Tuzla Canton pay 151 KM. Ask your canton\'s ministry of education whether it covers part of the cost.',
     ].join('\n'),
     pricePerMonth: 400,
     address: 'Logavina 75, Sarajevo',
@@ -744,7 +758,7 @@ const dorms: SeedDorm[] = [
     longitude: 18.428274,
     roomTypes: ['Rooms in separate male and female pavilions'].join('\n'),
     amenities: ['Meals included', 'Restaurant', 'Café', 'Library', 'Reading room', 'Multimedia hall', 'Recreation rooms'].join('\n'),
-    contact: 'Logavina 75, Sarajevo · studentskicentariz.ba',
+    contact: 'studentskicentar@islamskazajednica.ba · +387 33 254 380',
     imageUrl: '/images/dorms/student-center-iz.jpg',
     applicationUrl: 'https://studentskicentariz.ba',
   },
@@ -933,6 +947,8 @@ async function main() {
         pricePerSession: p.pricePerSession,
         isActive: p.isActive,
         contactByEmail: p.contactByEmail,
+        isOnline: p.isOnline,
+        place: p.place,
         // Nested create: the slots are saved together with the post, and Prisma fills in their postId
         availability: {
           create: p.availability.map((slot) => ({

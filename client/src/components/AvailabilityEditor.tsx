@@ -78,7 +78,7 @@ export default function AvailabilityEditor({ slots, sessionLength, onChange }: P
         </button>
       )}
       <div className="form-text">
-        Up to {MAX_SLOTS} weekly slots between 07:00 and 22:00. Students book sessions inside them.
+        Up to {MAX_SLOTS} weekly slots between 07:00 and 22:00. Students book lessons inside them.
       </div>
     </div>
   )

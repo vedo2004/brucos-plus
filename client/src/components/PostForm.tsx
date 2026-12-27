@@ -7,6 +7,9 @@ import AvailabilityEditor from './AvailabilityEditor'
 import Dropdown from './Dropdown'
 import { findSlotProblems, newSlot } from '../utils/availability'
 
+// INS-18: the longest place or link. Must match MAX_PLACE_LENGTH on the server.
+const MAX_PLACE_LENGTH = 300
+
 type Props = {
   initial?: PostInput // Edit (INS-02) passes the post's current values; New leaves it out
   submitLabel: string // button text, e.g. "Publish post" or "Save changes"
@@ -23,6 +26,7 @@ type PostFormState = {
   sessionLength: string
   pricePerSession: string
   studyProgramId: string
+  place: string // INS-18: where to meet, or the meeting link
 }
 
 // Starting values: the post's values when editing; otherwise empty, 60 minutes and your own program
@@ -37,6 +41,7 @@ function toFormState(initial: PostInput | undefined, ownProgramId: number | unde
     sessionLength: String(initial?.sessionLength ?? 60),
     pricePerSession: price === undefined || price === null ? '' : String(price),
     studyProgramId: String(initial?.studyProgramId ?? ownProgramId ?? ''),
+    place: initial?.place ?? '',
   }
 }
 
@@ -51,6 +56,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
     () => initial?.availability ?? [newSlot([], initial?.sessionLength ?? 60)],
   )
   const [contactByEmail, setContactByEmail] = useState(initial?.contactByEmail ?? false)
+  const [isOnline, setIsOnline] = useState(initial?.isOnline ?? false) // INS-18
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -62,6 +68,14 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
   // One handler for every text field: the input's name says which field to update
   function handleChange(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
     setField(event.target.name as keyof PostFormState, event.target.value)
+  }
+
+  // INS-18: a link is not a place and the other way round, so changing one empties the field
+  function changeWhere(value: string) {
+    const online = value === 'online'
+    if (online === isOnline) return // the same option again: keep the text
+    setIsOnline(online)
+    setField('place', '')
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -87,10 +101,12 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         studyProgramId: Number(form.studyProgramId),
         availability,
         contactByEmail,
+        isOnline,
+        place: form.place,
       })
     } catch (err) {
       // The server's 400 message ("Lecture title is required", …) shows above the form
-      setError(err instanceof Error ? err.message : 'Saving the post failed')
+      setError(err instanceof Error ? err.message : 'Saving the offer failed')
     } finally {
       setSubmitting(false)
     }
@@ -101,7 +117,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       <ErrorMessage message={error} />
 
       <div className="mb-3">
-        <label htmlFor="title" className="form-label">Lecture title</label>
+        <label htmlFor="title" className="form-label">Lesson title</label>
         <input
           id="title"
           name="title"
@@ -147,7 +163,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
           rows={4}
           value={form.description}
           onChange={handleChange}
-          placeholder="What will you cover in a session?"
+          placeholder="What will you cover in a lesson?"
           required
         />
       </div>
@@ -181,10 +197,10 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
 
       <div className="row">
         <div className="col-sm-6 mb-3">
-          <label htmlFor="sessionLength" className="form-label">Session length</label>
+          <label htmlFor="sessionLength" className="form-label">Lesson length</label>
           <Dropdown
             id="sessionLength"
-            label="Session length"
+            label="Lesson length"
             value={form.sessionLength}
             onChange={(value) => setField('sessionLength', value)}
             options={SESSION_LENGTHS.map((minutes) => ({ value: String(minutes), label: `${minutes} minutes` }))}
@@ -192,7 +208,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         </div>
 
         <div className="col-sm-6 mb-3">
-          <label htmlFor="pricePerSession" className="form-label">Price per session (KM)</label>
+          <label htmlFor="pricePerSession" className="form-label">Price per lesson (KM)</label>
           <input
             id="pricePerSession"
             name="pricePerSession"
@@ -205,7 +221,44 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
             onChange={handleChange}
             placeholder="Free"
           />
-          <div className="form-text">Leave empty for a free session.</div>
+          <div className="form-text">Leave empty for a free lesson.</div>
+        </div>
+      </div>
+
+      {/* INS-18: online or in person, and the meeting link or the place */}
+      <div className="row">
+        <div className="col-sm-6 mb-3">
+          <label htmlFor="where" className="form-label">Where</label>
+          <Dropdown
+            id="where"
+            label="Where"
+            value={isOnline ? 'online' : 'in-person'}
+            onChange={changeWhere}
+            options={[
+              { value: 'in-person', label: 'In person' },
+              { value: 'online', label: 'Online' },
+            ]}
+          />
+        </div>
+
+        <div className="col-sm-6 mb-3">
+          <label htmlFor="place" className="form-label">{isOnline ? 'Meeting link' : 'Place'}</label>
+          <input
+            id="place"
+            name="place"
+            type={isOnline ? 'url' : 'text'}
+            className="form-control"
+            value={form.place}
+            onChange={handleChange}
+            placeholder={isOnline ? 'https://meet.google.com/…' : 'e.g. UNSA campus, main entrance'}
+            maxLength={MAX_PLACE_LENGTH}
+            required
+          />
+          <div className="form-text">
+            {isOnline
+              ? 'Students get the link when you approve their lesson.'
+              : 'Every student can see it, so choose a public place, not your home.'}
+          </div>
         </div>
       </div>
 
@@ -230,7 +283,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         <label htmlFor="contactByEmail" className="form-check-label">
           Also open to other times by email
         </label>
-        <div className="form-text">Students will see an "Email" link on your post for times outside your slots.</div>
+        <div className="form-text">Students will see an "Email" link on your offer for times outside your slots.</div>
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting}>

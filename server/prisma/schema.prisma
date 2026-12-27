@@ -147,6 +147,8 @@ model LecturePost {
   pricePerSession Int?
   isActive        Boolean            @default(true) // INS-16: false = paused
   contactByEmail  Boolean            @default(false) // INS-01, INS-05: "Also open to other times by email"
+  isOnline        Boolean            @default(false) // INS-18: false = in person
+  place           String? // INS-18: the meeting link (online) or where to meet; null only on older posts
   ownerId         Int
   owner           User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   studyProgramId  Int

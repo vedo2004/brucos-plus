@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Navigate, Route, Routes, useLocation } from 'react-router'
 import AnimatedBackground from './components/AnimatedBackground'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
@@ -26,6 +26,12 @@ import ProfilePage from './pages/ProfilePage'
 import WelcomePhotoPage from './pages/auth/WelcomePhotoPage'
 import NotFoundPage from './pages/NotFoundPage'
 
+// The section's address was /instructions until 27 Dec: old links and bookmarks still work
+function OldInstructionsLink() {
+  const { pathname, search } = useLocation()
+  return <Navigate to={pathname.replace('/instructions', '/tutoring') + search} replace />
+}
+
 export default function App() {
   return (
     <>
@@ -51,11 +57,12 @@ export default function App() {
             <Route path="/dormitories/*" element={<ProtectedRoute section="dormitories"><DormitoryRoutes /></ProtectedRoute>} />
             <Route path="/student-life/*" element={<ProtectedRoute section="student-life"><StudentLifeRoutes /></ProtectedRoute>} />
             <Route path="/scholarships/*" element={<ProtectedRoute section="scholarships"><ScholarshipRoutes /></ProtectedRoute>} />
-            <Route path="/instructions/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
+            <Route path="/tutoring/*" element={<ProtectedRoute section="instructions"><InstructionRoutes /></ProtectedRoute>} />
+            <Route path="/instructions/*" element={<OldInstructionsLink />} />
             <Route path="/admin/*" element={<ProtectedRoute adminOnly><AdminRoutes /></ProtectedRoute>} />
 
             {/* Appointments are tabs of Instructions now; old links to them still work */}
-            <Route path="/appointments" element={<Navigate to="/instructions?tab=upcoming" replace />} />
+            <Route path="/appointments" element={<Navigate to="/tutoring?tab=upcoming" replace />} />
 
             {/* Profile */}
             <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} />

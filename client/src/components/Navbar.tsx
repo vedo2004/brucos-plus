@@ -87,10 +87,10 @@ export default function Navbar(){
                 {/* INS-13: with requests waiting, the link shows how many and opens that tab */}
                 <NavLink
                   className="nav-link"
-                  to={pendingCount > 0 ? '/instructions?tab=received' : '/instructions'}
+                  to={pendingCount > 0 ? '/tutoring?tab=received' : '/tutoring'}
                   onClick={closeMenu}
                 >
-                  Instructions
+                  Tutoring
                   {pendingCount > 0 && (
                     <span className="badge rounded-pill badge-accent ms-1">
                       {pendingCount}

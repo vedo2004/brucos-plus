@@ -980,3 +980,22 @@ decision written here won't be "forgotten" in a teammate's session.
   navbar itself, the `position: fixed` panel would be stuck inside the pill.
 - 2026-12-27 — UI-04: the X looks like the theme button but doesn't use `.theme-toggle`: that class has a
   `view-transition-name`, which only one element may have, or the light/dark fade stops working.
+- 2026-12-27 — Design review: we did the parts that make the site clearer without a new design (branch
+  `UI-design-review`). Left for later: year of study on scholarships, home page overview, open preview for
+  visitors, better scholarship filters, dorm map groups.
+- 2026-12-27 — Instructions is called **Tutoring** on the page, because "Instructions" sounds like a manual. All
+  posts → Find a tutor, My posts → My offers, New post → Offer tutoring. One word for each thing: tutor (not
+  instructor), lesson (not session, lecture, appointment), offer (not post). Code, API, table names and IDs
+  keep the old names: renaming them on submission day would be a big risk for no visible gain.
+- 2026-12-27 — The page address is now `/tutoring` (and `/admin/tutoring`), because visitors see it. Old
+  `/instructions` links and bookmarks redirect there, with the same page and tab.
+- 2026-12-27 — INS-18: online or in person is one `isOnline` true/false, and `place` holds the link or the place.
+  The meeting link is private: the server sends it only to the owner and to students with an approved lesson.
+  Such a student sees it on the lesson and also on the offer's page, while the lesson isn't over.
+- 2026-12-27 — INS-18: "Message tutor" is an email link, not a chat. Approving a request therefore shows the
+  tutor's email address to that student, also when "Also open to other times by email" is off.
+- 2026-12-27 — UI-11: the dark map is our own style. `useTheme` watches `data-bs-theme` on `<html>`, because Google
+  draws the map itself and our CSS variables don't reach it.
+- 2026-12-27 — UI-11: `PasswordInput` replaces the "Show password" checkbox. Each field has its own eye.
+- 2026-12-27 — Wording: American spelling in the texts (center, favorite), because "program" is everywhere already.
+  "Konkurs" is explained as "a yearly public call (konkurs)".

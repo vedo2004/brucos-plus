@@ -9,7 +9,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 
 // Where Cancel and Save take you: the My posts tab (step 9 keeps the tab in the URL)
-const MY_POSTS = '/instructions?tab=mine'
+const MY_POSTS = '/tutoring?tab=mine'
 
 // INS-02: the owner edits their post. Same form as New post, filled in with the post's values.
 // The server checks the owner again when saving (403); this page only hides the form from others.
@@ -43,9 +43,9 @@ export default function EditPostPage() {
   if (loading) {
     content = <Loading />
   } else if (error || !post) {
-    content = <ErrorMessage message={error ?? 'Post not found'} />
+    content = <ErrorMessage message={error ?? 'Offer not found'} />
   } else if (post.ownerId !== user?.id) {
-    content = <ErrorMessage message="You can only edit your own posts." />
+    content = <ErrorMessage message="You can only edit your own offers." />
   } else {
     content = (
       <div className="card">
@@ -61,8 +61,8 @@ export default function EditPostPage() {
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader
-            title="Edit post"
-            subtitle="Change your post's details."
+            title="Edit offer"
+            subtitle="Change your offer's details."
             actions={
               <Link to={MY_POSTS} className="btn btn-outline-secondary">
                 Cancel

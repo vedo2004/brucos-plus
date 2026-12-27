@@ -6,6 +6,7 @@ import { optionalString, parseId } from '../utils/validation'
 import { BOOKING_DAYS, isInBookingWindow, utcToSarajevo, weekdayOf } from '../utils/time'
 import { buildDaySlots, checkPick, readSessions, sarajevoDayRange } from '../utils/slots'
 import { checkNotHoliday } from '../utils/holidays'
+import { publicPlace } from '../utils/places'
 
 const router = Router()
 
@@ -47,7 +48,7 @@ async function findPendingForOwner(appointmentId: number, userId: number) {
     throw new HttpError(404, 'Request not found')
   }
   if (appointment.post.ownerId !== userId) {
-    throw new HttpError(403, 'Only the post owner can answer this request')
+    throw new HttpError(403, 'Only the tutor can answer this request')
   }
   if (appointment.status !== 'PENDING') {
     throw new HttpError(409, 'This request was already answered or cancelled')
@@ -99,13 +100,13 @@ router.post('/', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
   if (post.ownerId === studentId) {
-    throw new HttpError(403, "You can't book your own post")
+    throw new HttpError(403, "You can't book your own offer")
   }
   if (!post.isActive) {
-    throw new HttpError(409, 'This post is paused and cannot be booked')
+    throw new HttpError(409, 'This offer is paused and cannot be booked')
   }
 
   // INS-15: 400 on a holiday. Before the transaction, so waiting for Calendarific never holds the lock
@@ -123,7 +124,7 @@ router.post('/', requireAuth, async (req, res) => {
       select: { id: true },
     })
     if (pending) {
-      throw new HttpError(409, 'You already have a pending request for this post. Wait for an answer or cancel it')
+      throw new HttpError(409, 'You already have a pending request for this offer. Wait for an answer or cancel it')
     }
 
     // 4c. The instructor's appointments that day (all their posts), read AFTER the lock
@@ -162,6 +163,7 @@ router.post('/', requireAuth, async (req, res) => {
 // soonest first. Each comes with its post (title, session length, price) and the instructor's
 // public info (no email). The client splits the list: upcoming → My appointments, past → History.
 // INS-10: each also has myRating, my score (1–5) for that instructor, or null.
+// INS-18: only an approved one has the meeting link (post.place) and tutorEmail, for "Message tutor".
 router.get('/mine', requireAuth, async (req, res) => {
   if (!req.user) {
     throw new HttpError(401, 'Please log in')
@@ -177,8 +179,10 @@ router.get('/mine', requireAuth, async (req, res) => {
           title: true,
           sessionLength: true,
           pricePerSession: true,
+          isOnline: true,
+          place: true,
           owner: {
-            select: { id: true, firstName: true, lastName: true, avatarUrl: true },
+            select: { id: true, firstName: true, lastName: true, avatarUrl: true, email: true },
           },
         },
       },
@@ -194,10 +198,18 @@ router.get('/mine', requireAuth, async (req, res) => {
 
   // Add myRating to every appointment: my score for its instructor, or null if I haven't rated them
   res.json(
-    appointments.map((appointment) => ({
-      ...appointment,
-      myRating: scoreByInstructor.get(appointment.post.owner.id) ?? null,
-    })),
+    appointments.map((appointment) => {
+      // INS-18: take the email OUT of the owner; it and the meeting link go only to approved lessons
+      const { email, ...owner } = appointment.post.owner
+      const isApproved = appointment.status === 'APPROVED'
+      const place = isApproved ? appointment.post.place : publicPlace(appointment.post)
+      return {
+        ...appointment,
+        post: { ...appointment.post, owner, place },
+        tutorEmail: isApproved ? email : null,
+        myRating: scoreByInstructor.get(owner.id) ?? null,
+      }
+    }),
   )
 })
 
@@ -315,16 +327,16 @@ router.patch('/:id/cancel', requireAuth, async (req, res) => {
     select: { studentId: true, status: true, startTime: true },
   })
   if (!existing) {
-    throw new HttpError(404, 'Appointment not found')
+    throw new HttpError(404, 'Lesson not found')
   }
   if (existing.studentId !== req.user.id) {
-    throw new HttpError(403, 'Only the student who booked can cancel this appointment')
+    throw new HttpError(403, 'Only the student who booked can cancel this lesson')
   }
   if (existing.status !== 'PENDING' && existing.status !== 'APPROVED') {
-    throw new HttpError(409, 'This appointment was already declined or cancelled')
+    throw new HttpError(409, 'This lesson was already declined or cancelled')
   }
   if (existing.startTime <= new Date()) {
-    throw new HttpError(409, "This appointment has already started, so it can't be cancelled")
+    throw new HttpError(409, "This lesson has already started, so it can't be cancelled")
   }
 
   // 3. Change it ONLY if it is still active right now (same race guard as approve and decline).
@@ -334,7 +346,7 @@ router.patch('/:id/cancel', requireAuth, async (req, res) => {
     data: { status: 'CANCELLED', cancelReason: reason },
   })
   if (count === 0) {
-    throw new HttpError(409, 'This appointment was already declined or cancelled')
+    throw new HttpError(409, 'This lesson was already declined or cancelled')
   }
 
   // 4. Send back the appointment as it is now

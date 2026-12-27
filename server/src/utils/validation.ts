@@ -71,7 +71,7 @@ export const SESSION_LENGTHS = [30, 45, 60, 90, 120]
 export function requireSessionLength(value: unknown): number {
   const minutes = Number(value)
   if (!SESSION_LENGTHS.includes(minutes)) {
-    throw new HttpError(400, `Session length must be one of: ${SESSION_LENGTHS.join(', ')} minutes`)
+    throw new HttpError(400, `Lesson length must be one of: ${SESSION_LENGTHS.join(', ')} minutes`)
   }
   return minutes
 }
@@ -189,7 +189,7 @@ export function readAvailability(value: unknown, sessionLength: number): Availab
       throw new HttpError(400, `${label}: Until must be later than From`)
     }
     if (endMinute - startMinute < sessionLength) {
-      throw new HttpError(400, `${label} must be at least one session long (${sessionLength} minutes)`)
+      throw new HttpError(400, `${label} must be at least one lesson long (${sessionLength} minutes)`)
     }
 
     return { weekday, startMinute, endMinute }

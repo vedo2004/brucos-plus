@@ -24,7 +24,7 @@ Content-Type: application/json
   "course": "Physics 1",
   "description": "Kinematics, forces and energy, practised on old exam tasks.",
   "experience": "Passed Physics 1 with a 9.",
-  "skills": "Mechanics, problem solving",
+  "skills": "Mechanics, problem solving", "place": "Library",
   "sessionLength": 60,
   "pricePerSession": 12,
   "studyProgramId": {{programId}},
@@ -45,7 +45,7 @@ Content-Type: application/json
   "course": "Linear Algebra",
   "description": "Matrices and systems of equations.",
   "experience": "Demonstrator for Linear Algebra.",
-  "skills": "Matrices, Gauss elimination",
+  "skills": "Matrices, Gauss elimination", "place": "Library",
   "sessionLength": "45",
   "pricePerSession": "",
   "studyProgramId": {{programId}},
@@ -55,47 +55,47 @@ Content-Type: application/json
   ]
 }
 
-### 3. Missing title → 400 "Lecture title is required"
+### 3. Missing title → 400 "Lesson title is required"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
-### 4. Title is only spaces → 400 "Lecture title is required"
+### 4. Title is only spaces → 400 "Lesson title is required"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "   ", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "   ", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
-### 5. Wrong session length → 400 "Session length must be one of: 30, 45, 60, 90, 120 minutes"
+### 5. Wrong session length → 400 "Lesson length must be one of: 30, 45, 60, 90, 120 minutes"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 37, "studyProgramId": {{programId}} }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 37, "studyProgramId": {{programId}} }
 
 ### 6. Negative price → 400 "Price must be a whole number…" (also try 12.5)
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "pricePerSession": -5, "studyProgramId": {{programId}} }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "pricePerSession": -5, "studyProgramId": {{programId}} }
 
 ### 7. Study program that doesn't exist → 400 "Study program not found"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": 99999 }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": 99999 }
 
 ### 8. Trying to post as someone else → 201, but ownerId is still Kenan's id
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Fake owner test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }], "ownerId": 1 }
+{ "title": "Fake owner test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }], "ownerId": 1 }
 
 ### 9. No token → 401 "Please log in"
 POST {{baseUrl}}/posts
@@ -122,7 +122,7 @@ GET {{baseUrl}}/posts/mine
 GET {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{token}}
 
-### 14. Post that doesn't exist → 404 "Post not found"
+### 14. Post that doesn't exist → 404 "Offer not found"
 GET {{baseUrl}}/posts/99999
 Authorization: Bearer {{token}}
 
@@ -140,7 +140,7 @@ Content-Type: application/json
   "course": "Physics 1",
   "description": "Kinematics, forces and energy, practised on old exam tasks.",
   "experience": "Passed Physics 1 with a 9.",
-  "skills": "Mechanics, problem solving",
+  "skills": "Mechanics, problem solving", "place": "Library",
   "sessionLength": 90,
   "pricePerSession": 15,
   "studyProgramId": {{programId}},
@@ -151,26 +151,26 @@ Content-Type: application/json
   "contactByEmail": true
 }
 
-### 17. Edit with an empty title → 400 "Lecture title is required"
+### 17. Edit with an empty title → 400 "Lesson title is required"
 PUT {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
-### 18. Edit a post that doesn't exist → 404 "Post not found"
+### 18. Edit a post that doesn't exist → 404 "Offer not found"
 PUT {{baseUrl}}/posts/99999
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
 ### 19. Trying to change the owner or pause through edit → 200, but ownerId and isActive stay the same
 PUT {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:30" }], "ownerId": 1, "isActive": false }
+{ "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:30" }], "ownerId": 1, "isActive": false }
 
 ### 20. Create a post to delete in 21–23 → 201
 # @name toDelete
@@ -178,17 +178,17 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Delete me", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }] }
+{ "title": "Delete me", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }] }
 
 ### 21. Delete it (send 20 first) → 204, no body
 DELETE {{baseUrl}}/posts/{{toDelete.response.body.id}}
 Authorization: Bearer {{token}}
 
-### 22. Delete it again → 404 "Post not found"
+### 22. Delete it again → 404 "Offer not found"
 DELETE {{baseUrl}}/posts/{{toDelete.response.body.id}}
 Authorization: Bearer {{token}}
 
-### 23. Read it → 404 "Post not found" (it's really gone)
+### 23. Read it → 404 "Offer not found" (it's really gone)
 GET {{baseUrl}}/posts/{{toDelete.response.body.id}}
 Authorization: Bearer {{token}}
 
@@ -204,14 +204,14 @@ Content-Type: application/json
 GET {{baseUrl}}/posts/mine
 Authorization: Bearer {{aminaToken}}
 
-### 26. Amina edits Kenan's newest post (send 11 as Kenan first) → 403 "You can only change your own posts"
+### 26. Amina edits Kenan's newest post (send 11 as Kenan first) → 403 "You can only change your own offers"
 PUT {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
 
-{ "title": "Hacked by Amina", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "Hacked by Amina", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
-### 27. Amina deletes Kenan's newest post → 403 "You can only change your own posts"
+### 27. Amina deletes Kenan's newest post → 403 "You can only change your own offers"
 DELETE {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{aminaToken}}
 
@@ -227,7 +227,7 @@ PUT {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{adminToken}}
 Content-Type: application/json
 
-{ "title": "Edited by admin", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "Edited by admin", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
 ### 30. Kenan creates a post for the admin to delete → 201
 # @name toDeleteByAdmin
@@ -235,13 +235,13 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Admin deletes me", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }] }
+{ "title": "Admin deletes me", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 30, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }] }
 
 ### 31. Admin deletes Kenan's post → 204 (ADM-07)
 DELETE {{baseUrl}}/posts/{{toDeleteByAdmin.response.body.id}}
 Authorization: Bearer {{adminToken}}
 
-### 32. Kenan reads it → 404 "Post not found" (the admin really deleted it)
+### 32. Kenan reads it → 404 "Offer not found" (the admin really deleted it)
 GET {{baseUrl}}/posts/{{toDeleteByAdmin.response.body.id}}
 Authorization: Bearer {{token}}
 
@@ -317,21 +317,21 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}} }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}} }
 
 ### 49. Empty list → 400 "Add at least one time slot"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [] }
 
 ### 50. 11 slots → 400 "At most 10 time slots"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [
   { "weekday": 1, "start": "08:00", "end": "09:00" }, { "weekday": 1, "start": "08:00", "end": "09:00" },
   { "weekday": 1, "start": "08:00", "end": "09:00" }, { "weekday": 1, "start": "08:00", "end": "09:00" },
   { "weekday": 1, "start": "08:00", "end": "09:00" }, { "weekday": 1, "start": "08:00", "end": "09:00" },
@@ -345,84 +345,84 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:10", "end": "20:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:10", "end": "20:00" }] }
 
 ### 52. Wrong time format → 400 "Slot 1 From must be a time like 18:15"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "6:30", "end": "20:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "6:30", "end": "20:00" }] }
 
 ### 53. Starts before 07:00 → 400 "Slot 1: times must be between 07:00 and 22:00"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "06:30", "end": "08:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "06:30", "end": "08:00" }] }
 
 ### 54. Ends after 22:00 → 400 "Slot 1: times must be between 07:00 and 22:00"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "21:00", "end": "22:15" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "21:00", "end": "22:15" }] }
 
 ### 55. Ends exactly at 22:00 → 201 (allowed)
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Late slot test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "21:00", "end": "22:00" }] }
+{ "title": "Late slot test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "21:00", "end": "22:00" }] }
 
 ### 56. Until before From → 400 "Slot 1: Until must be later than From"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "20:00", "end": "19:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "20:00", "end": "19:00" }] }
 
-### 57. Slot shorter than one session → 400 "Slot 1 must be at least one session long (60 minutes)"
+### 57. Slot shorter than one session → 400 "Slot 1 must be at least one lesson long (60 minutes)"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "18:45" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "18:45" }] }
 
 ### 58. Two Monday slots overlap → 400 "Monday slots overlap"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "20:00" }, { "weekday": 1, "start": "19:00", "end": "21:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "20:00" }, { "weekday": 1, "start": "19:00", "end": "21:00" }] }
 
 ### 59. Two Monday slots that only touch (18–19, 19–20) → 201 (allowed)
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Touching slots test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "19:00", "end": "20:00" }, { "weekday": 1, "start": "18:00", "end": "19:00" }] }
+{ "title": "Touching slots test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "19:00", "end": "20:00" }, { "weekday": 1, "start": "18:00", "end": "19:00" }] }
 
 ### 60. Weekday 8 → 400 "Slot 1: choose a weekday"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 8, "start": "18:00", "end": "19:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 8, "start": "18:00", "end": "19:00" }] }
 
 ### 61. Only the second slot is wrong → 400 "Slot 2: choose a weekday" (the message names the right row)
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }, { "weekday": 0, "start": "18:00", "end": "19:00" }] }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }, { "weekday": 0, "start": "18:00", "end": "19:00" }] }
 
 ### 62. Checkbox that isn't true/false → 400 "Also open to other times by email must be true or false"
 POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }], "contactByEmail": "yes" }
+{ "title": "X", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 1, "start": "18:00", "end": "19:00" }], "contactByEmail": "yes" }
 
 ### 63. Edit replaces ALL slots (send 11 first) → 200 with only Saturday 10:00–11:30, contactByEmail: false.
 ###     Send 13 afterwards: still only the Saturday slot (the old ones are really gone).
@@ -430,7 +430,7 @@ PUT {{baseUrl}}/posts/{{myPostId}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "availability": [{ "weekday": 6, "start": "10:00", "end": "11:30" }] }
+{ "title": "Physics 1 exam prep (edited)", "course": "Physics 1", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 90, "pricePerSession": 15, "studyProgramId": {{programId}}, "availability": [{ "weekday": 6, "start": "10:00", "end": "11:30" }] }
 
 ### 64. Amina creates a post WITH "Also open to other times by email" (send 24 first) → 201, contactByEmail: true
 # @name aminaEmailPost
@@ -438,7 +438,7 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
 
-{ "title": "Email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": true }
+{ "title": "Email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": true }
 
 ### 65. Amina creates a post WITHOUT it (send 24 first) → 201, contactByEmail: false
 # @name aminaNoEmailPost
@@ -446,7 +446,7 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
 
-{ "title": "No email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": false }
+{ "title": "No email contact test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{aminaProgramId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }], "contactByEmail": false }
 
 ### 66. Kenan reads the post WITH email (send 0 and 64 first) → 200, "ownerEmail": "amina.demo@unsa.ba";
 ###     owner has only id, firstName, lastName, avatarUrl (no email)
@@ -479,7 +479,7 @@ POST {{baseUrl}}/posts
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Pause test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+{ "title": "Pause test", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
 
 ### 72. Without a token → 401 "Please log in"
 PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
@@ -487,7 +487,7 @@ Content-Type: application/json
 
 { "isActive": false }
 
-### 73. Amina pauses Kenan's post → 403 "You can only change your own posts"
+### 73. Amina pauses Kenan's post → 403 "You can only change your own offers"
 PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
@@ -515,7 +515,7 @@ Content-Type: application/json
 
 { "isActive": "false" }
 
-### 77. Post that doesn't exist → 404 "Post not found"
+### 77. Post that doesn't exist → 404 "Offer not found"
 PATCH {{baseUrl}}/posts/999999/active
 Authorization: Bearer {{token}}
 Content-Type: application/json
@@ -533,11 +533,11 @@ Content-Type: application/json
 GET {{baseUrl}}/posts
 Authorization: Bearer {{aminaToken}}
 
-### 80. Tomorrow's times → 409 "This post is paused and cannot be booked"
+### 80. Tomorrow's times → 409 "This offer is paused and cannot be booked"
 GET {{baseUrl}}/posts/{{toPause.response.body.id}}/slots?date={{$datetime "YYYY-MM-DD" 1 d}}
 Authorization: Bearer {{aminaToken}}
 
-### 81. Amina books it anyway → 409 "This post is paused and cannot be booked"
+### 81. Amina books it anyway → 409 "This offer is paused and cannot be booked"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
@@ -549,7 +549,7 @@ PUT {{baseUrl}}/posts/{{toPause.response.body.id}}
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "title": "Pause test (edited)", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "isActive": true, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+{ "title": "Pause test (edited)", "course": "X", "description": "X", "experience": "X", "skills": "X", "place": "Library", "sessionLength": 60, "studyProgramId": {{programId}}, "isActive": true, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
 
 ### 83. Kenan resumes it → 200 with isActive: true
 PATCH {{baseUrl}}/posts/{{toPause.response.body.id}}/active
@@ -624,3 +624,47 @@ Authorization: Bearer {{token}}
 
 ### 99. Search without a token → 401 "Please log in"
 GET {{baseUrl}}/posts?q=math
+
+### ───────────── Online or in person (INS-18) ─────────────
+### Send 0 and 24 first, then 100–106 in order.
+
+### 100. No place → 400 "Place is required"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Place test", "course": "X", "description": "X", "experience": "X", "skills": "X", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 101. Online without a link → 400 "Meeting link is required"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Place test", "course": "X", "description": "X", "experience": "X", "skills": "X", "isOnline": true, "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 102. Online, but the link is not a web address → 400 "The meeting link must start with http:// or https://"
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Place test", "course": "X", "description": "X", "experience": "X", "skills": "X", "isOnline": true, "place": "javascript:alert(1)", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 103. Kenan creates an online offer → 201 with isOnline: true and the link in place
+# @name onlinePost
+POST {{baseUrl}}/posts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Place test", "course": "X", "description": "X", "experience": "X", "skills": "X", "isOnline": true, "place": "https://example.com/room", "sessionLength": 60, "studyProgramId": {{programId}}, "availability": [{ "weekday": 2, "start": "18:00", "end": "19:00" }] }
+
+### 104. Amina reads it → 200 with isOnline: true and place: null (the link is hidden)
+GET {{baseUrl}}/posts/{{onlinePost.response.body.id}}
+Authorization: Bearer {{aminaToken}}
+
+### 105. Kenan reads it → 200 with the link in place (his Edit page needs it)
+GET {{baseUrl}}/posts/{{onlinePost.response.body.id}}
+Authorization: Bearer {{token}}
+
+### 106. Clean-up: Kenan deletes it → 204
+DELETE {{baseUrl}}/posts/{{onlinePost.response.body.id}}
+Authorization: Bearer {{token}}

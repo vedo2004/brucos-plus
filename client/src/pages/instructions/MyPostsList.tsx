@@ -28,7 +28,7 @@ export default function MyPostsList() {
   async function deletePost(post: MyPost) {
     // Deleting can't be undone, and the server also deletes the post's appointments
     const sure = window.confirm(
-      `Delete "${post.title}"? Its appointments will be deleted too. This can't be undone.`,
+      `Delete "${post.title}"? Its lessons will be deleted too. This can't be undone.`,
     )
     if (!sure) return
 
@@ -40,7 +40,7 @@ export default function MyPostsList() {
       setPosts((previous) => previous.filter((p) => p.id !== post.id))
     } catch (err) {
       // e.g. 403 or 404: the server's message shows above the list
-      setError(err instanceof Error ? err.message : 'Deleting the post failed')
+      setError(err instanceof Error ? err.message : 'Deleting the offer failed')
     } finally {
       setDeletingId(null)
     }
@@ -56,7 +56,7 @@ export default function MyPostsList() {
       // Change only this card: the label and the button text follow isActive
       setPosts((previous) => previous.map((p) => (p.id === post.id ? { ...p, isActive: updated.isActive } : p)))
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Changing the post failed')
+      setError(err instanceof Error ? err.message : 'Changing the offer failed')
     } finally {
       setSavingId(null)
     }
@@ -69,7 +69,7 @@ export default function MyPostsList() {
       <ErrorMessage message={error} />
 
       {posts.length === 0 && !error && (
-        <EmptyState text='You have no posts yet. Click "New post" to offer tutoring.' />
+        <EmptyState text='You have no offers yet. Click "Offer tutoring" to add one.' />
       )}
 
       <div className="row g-3">
@@ -87,7 +87,7 @@ export default function MyPostsList() {
                 </p>
 
                 <p className="small mb-1">
-                  <span className="text-body-secondary">Session:</span> {post.sessionLength} min
+                  <span className="text-body-secondary">Lesson:</span> {post.sessionLength} min
                 </p>
                 <p className="small mb-3">
                   <span className="text-body-secondary">Price:</span>{' '}
@@ -96,10 +96,10 @@ export default function MyPostsList() {
 
                 <div className="d-flex flex-wrap gap-2 mt-auto">
                   {/* INS-05: see the post the way other students see it (Book is hidden on your own) */}
-                  <Link to={`/instructions/${post.id}`} className="btn btn-outline-secondary">
+                  <Link to={`/tutoring/${post.id}`} className="btn btn-outline-secondary">
                     View
                   </Link>
-                  <Link to={`/instructions/${post.id}/edit`} className="btn btn-outline-primary">
+                  <Link to={`/tutoring/${post.id}/edit`} className="btn btn-outline-primary">
                     Edit
                   </Link>
                   {/* INS-16: one button, its text depends on whether the post is paused now */}

@@ -11,7 +11,7 @@ export default function SectionIntroPage({ section }: Props) {
   const info = SECTION_INFO[section]
   const location = useLocation()
 
-  // The address the visitor wanted, e.g. /scholarships/3 or /instructions?tab=mine.
+  // The address the visitor wanted, e.g. /scholarships/3 or /tutoring?tab=mine.
   // Log in passes it on, so the login page can send them back here afterwards.
   const from = location.pathname + location.search
 

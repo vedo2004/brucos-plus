@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router'
 import { api } from '../../api'
 import ErrorMessage from '../../components/ErrorMessage'
 import CenteredCard from '../../components/CenteredCard'
+import PasswordInput from '../../components/PasswordInput'
 import StatusIcon from '../../components/StatusIcon'
 
 type MessageResponse = {
@@ -15,7 +16,6 @@ export default function ResetPasswordPage() {
   const token = searchParams.get('token') // null if the link has no ?token=
 
   const [form, setForm] = useState({ password: '', confirmPassword: '' })
-  const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -84,11 +84,9 @@ if (message) {
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
           <label htmlFor="password" className="form-label">New password</label>
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type={showPassword ? 'text' : 'password'}
-            className="form-control"
             value={form.password}
             onChange={handleChange}
             autoComplete="new-password"
@@ -98,31 +96,16 @@ if (message) {
           <div className="form-text">At least 8 characters, including a letter and a digit.</div>
         </div>
 
-        <div className="mb-3">
+        <div className="mb-4">
           <label htmlFor="confirmPassword" className="form-label">Confirm new password</label>
-          <input
+          <PasswordInput
             id="confirmPassword"
             name="confirmPassword"
-            type={showPassword ? 'text' : 'password'}
-            className="form-control"
             value={form.confirmPassword}
             onChange={handleChange}
             autoComplete="new-password"
             required
           />
-        </div>
-
-        <div className="form-check mb-4">
-          <input
-            id="showPassword"
-            type="checkbox"
-            className="form-check-input"
-            checked={showPassword}
-            onChange={(event) => setShowPassword(event.target.checked)}
-          />
-          <label htmlFor="showPassword" className="form-check-label">
-            Show password
-          </label>
         </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={submitting}>

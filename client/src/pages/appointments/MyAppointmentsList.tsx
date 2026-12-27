@@ -19,7 +19,8 @@ import {
   sessionCount,
   totalPrice,
 } from '../../utils/booking'
-import { formatPrice } from '../../utils/posts'
+import { formatPlace, formatPrice } from '../../utils/posts'
+
 
 // INS-12: the longest cancel reason. Must match MAX_CANCEL_REASON_LENGTH on the server.
 const MAX_CANCEL_REASON_LENGTH = 500
@@ -135,7 +136,7 @@ export default function MyAppointmentsList({ view }: Props) {
 
       {shown.length === 0 && !error && (
         <EmptyState
-          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Find a tutor in All posts.'}
+          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Book one under Find a tutor.'}
         />
       )}
 
@@ -148,7 +149,7 @@ export default function MyAppointmentsList({ view }: Props) {
                 <div className="card-body">
                   {/* The lesson and its status */}
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
-                    <Link to={`/instructions/${appointment.post.id}`} className="fw-bold">
+                    <Link to={`/tutoring/${appointment.post.id}`} className="fw-bold">
                       {appointment.post.title}
                     </Link>
                     <AppointmentStatusBadge appointment={appointment} />
@@ -170,6 +171,18 @@ export default function MyAppointmentsList({ view }: Props) {
                   <p className="small mb-1">
                     <span className="text-body-secondary">Length:</span> {formatSessions(count)} ×{' '}
                     {appointment.post.sessionLength} min
+                  </p>
+                  {/* INS-18: where. The meeting link shows on an approved lesson that isn't over yet */}
+                  <p className="small mb-1">
+                    <span className="text-body-secondary">Where:</span> {formatPlace(appointment.post)}
+                    {appointment.post.isOnline && appointment.post.place && getAppointmentStatus(appointment) === 'approved' && (
+                      <>
+                        {' · '}
+                        <a href={appointment.post.place} target="_blank" rel="noreferrer">
+                          Open the meeting ↗
+                        </a>
+                      </>
+                    )}
                   </p>
                   <p className="small mb-3">
                     <span className="text-body-secondary">Price:</span>{' '}
@@ -256,6 +269,16 @@ export default function MyAppointmentsList({ view }: Props) {
                           Add to Google Calendar ↗
                         </a>
                       )}
+                      {/* INS-18: opens the email app, like "Email Amina" on the offer. Same rule as the calendar */}
+                      {getAppointmentStatus(appointment) === 'approved' && appointment.tutorEmail && (
+                        <a
+                          href={`mailto:${appointment.tutorEmail}?subject=${encodeURIComponent(appointment.post.title)}`}
+                          title={appointment.tutorEmail}
+                          className="btn btn-outline-primary btn-sm"
+                        >
+                          Message tutor
+                        </a>
+                      )}
                       {/* INS-12: only on a pending or approved one that hasn't started. Opens the question above */}
                       {canCancel(appointment) && (
                         <button
@@ -305,7 +328,7 @@ export default function MyAppointmentsList({ view }: Props) {
                           onClick={() => openRating(appointment)}
                           disabled={saving}
                         >
-                          Rate instructor
+                          Rate tutor
                         </button>
                       ) : (
                         <div className="d-flex flex-wrap align-items-center gap-3">

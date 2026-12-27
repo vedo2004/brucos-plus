@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../api'
 import type { PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatAvailability, formatPrice } from '../../utils/posts'
+import { formatAvailability, formatPlace, formatPrice } from '../../utils/posts'
 import StarRating from '../../components/StarRating'
 import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
@@ -55,7 +55,7 @@ export default function PostDetailPage() {
   // the server checks again when booking (Phase B), so a hidden button isn't the only protection.
   const isOwner = post !== null && post.ownerId === user?.id
   // Back to the tab you most likely came from
-  const backTo = isOwner ? '/instructions?tab=mine' : '/instructions'
+  const backTo = isOwner ? '/tutoring?tab=mine' : '/tutoring'
 
   // INS-05: "Need another time? Email Amina". A mailto: link opens the student's email app with the
   // owner's address and the post title as subject. encodeURIComponent makes the title safe inside
@@ -68,7 +68,7 @@ export default function PostDetailPage() {
   return (
     <div className="container py-5">
       <Link to={backTo} className="d-inline-block mb-4">
-        ← Back to Instructions
+        ← Back to Tutoring
       </Link>
 
       {loading && <Loading />}
@@ -81,13 +81,13 @@ export default function PostDetailPage() {
             subtitle={`${post.course} · ${post.studyProgram.name}`}
             actions={
               isOwner ? (
-                <Link to={`/instructions/${post.id}/edit`} className="btn btn-outline-primary">
+                <Link to={`/tutoring/${post.id}/edit`} className="btn btn-outline-primary">
                   Edit
                 </Link>
               ) : (
                 post.isActive && (
-                  <Link to={`/instructions/${post.id}/book`} className="btn btn-primary">
-                    Book appointment
+                  <Link to={`/tutoring/${post.id}/book`} className="btn btn-primary">
+                    Book a lesson
                   </Link>
                 )
               )
@@ -99,25 +99,40 @@ export default function PostDetailPage() {
             <div className="alert alert-secondary">
               <span className="badge text-bg-secondary me-2">Paused</span>
               {isOwner
-                ? "Other students can't book this post until you resume it."
-                : "This post is paused, so it can't be booked right now."}
+                ? "Other students can't book this offer until you resume it."
+                : "This offer is paused, so it can't be booked right now."}
             </div>
           )}
 
           <div className="card">
             <div className="card-body p-4">
-              {/* Session, price and instructor side by side; one under the other on a phone */}
+              {/* Lesson, price, where and tutor: a row on a laptop, 2 × 2 on a tablet, a list on a phone */}
               <div className="row g-3 mb-4">
-                <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Session</p>
+                <div className="col-12 col-sm-6 col-lg-3">
+                  <p className="small text-body-secondary mb-1">Lesson</p>
                   <p className="fw-semibold mb-0">{post.sessionLength} min</p>
                 </div>
-                <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Price per session</p>
+                <div className="col-12 col-sm-6 col-lg-3">
+                  <p className="small text-body-secondary mb-1">Price per lesson</p>
                   <p className="fw-semibold mb-0">{formatPrice(post.pricePerSession)}</p>
                 </div>
-                <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Instructor</p>
+                {/* INS-18: the server sends the link only to the owner and to approved students */}
+                <div className="col-12 col-sm-6 col-lg-3">
+                  <p className="small text-body-secondary mb-1">Where</p>
+                  <p className="fw-semibold mb-0">{formatPlace(post)}</p>
+                  {post.isOnline && post.place && (
+                    <a href={post.place} target="_blank" rel="noreferrer" className="small">
+                      Open the meeting ↗
+                    </a>
+                  )}
+                  {post.isOnline && !post.place && !isOwner && (
+                    <p className="small text-body-secondary mb-0">
+                      You get the link when {post.owner.firstName} approves your lesson.
+                    </p>
+                  )}
+                </div>
+                <div className="col-12 col-sm-6 col-lg-3">
+                  <p className="small text-body-secondary mb-1">Tutor</p>
                   {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
                   <div className="d-flex align-items-center gap-2">
                     <Avatar user={post.owner} size={36} />

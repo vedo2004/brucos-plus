@@ -113,7 +113,7 @@ export default function AdminPostsPage() {
           type="search"
           className="form-control flex-grow-1 w-auto"
           placeholder="Title, course or name"
-          aria-label="Search instruction posts"
+          aria-label="Search tutoring offers"
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
         />
@@ -135,10 +135,10 @@ export default function AdminPostsPage() {
       {!loading && !error && (
         <>
           {posts.length === 0 ? (
-            <EmptyState text={search ? `No posts match "${search}".` : 'No instruction posts yet.'} />
+            <EmptyState text={search ? `No offers match "${search}".` : 'No tutoring offers yet.'} />
           ) : (
             <p className="text-body-secondary small">
-              {posts.length} {posts.length === 1 ? 'post' : 'posts'}
+              {posts.length} {posts.length === 1 ? 'offer' : 'offers'}
               {search && ` found for "${search}"`}
             </p>
           )}
@@ -173,7 +173,7 @@ export default function AdminPostsPage() {
                       {confirmingId === post.id ? (
                         <>
                           <p className="small mb-2">
-                            Delete this post? Its appointments are deleted too. This can't be undone.
+                            Delete this offer? Its lessons are deleted too. This can't be undone.
                           </p>
                           {/* Shown here, in the card, so the admin sees it without scrolling up */}
                           <ErrorMessage message={deleteError} />
@@ -198,7 +198,7 @@ export default function AdminPostsPage() {
                         </>
                       ) : (
                         <div className="d-flex flex-wrap gap-2">
-                          <Link to={`/instructions/${post.id}`} className="btn btn-outline-primary btn-sm">
+                          <Link to={`/tutoring/${post.id}`} className="btn btn-outline-primary btn-sm">
                             View
                           </Link>
                           <button

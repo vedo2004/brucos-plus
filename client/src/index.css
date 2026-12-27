@@ -21,6 +21,7 @@
   --brucos-skyline: rgba(30, 58, 138, 0.12);
   --brucos-star-empty: #cbd5e1;
   --brucos-nav-glass: rgba(255, 255, 255, 0.6);
+  --brucos-field-border: var(--brucos-glass-border); /* text fields, dropdowns, checkboxes */
   --brucos-panel: #ffffff; /* open dropdowns: solid, so the page doesn't show through the list */
 
   /* UI-05: button colors. btn = the main button, btn-soft = the second one */
@@ -73,18 +74,19 @@
   --brucos-skyline: rgba(59, 130, 246, 0.2);
   --brucos-star-empty: #475569;
   --brucos-nav-glass: rgba(15, 23, 42, 0.82);
+  --brucos-field-border: #7c8ba1; /* lighter than the cards, so you see where to type */
   --brucos-panel: #0f172a;
 
   /* UI-05: button colors */
-  --brucos-btn: #4c77b8;
+  --brucos-btn: #2563eb;
   --brucos-btn-text: #ffffff;
   --brucos-btn-soft: rgba(255, 255, 255, 0.08);
   --brucos-btn-soft-hover: rgba(255, 255, 255, 0.16);
   --brucos-btn-soft-text: #f1f5f9;
   --brucos-btn-soft-border: rgba(255, 255, 255, 0.28);
   --brucos-danger: #fca5a5;
-  --brucos-btn-rest-glow: rgba(76, 119, 184, 0.35);
-  --brucos-btn-glow: rgba(76, 119, 184, 0.55);
+  --brucos-btn-rest-glow: rgba(59, 130, 246, 0.35);
+  --brucos-btn-glow: rgba(59, 130, 246, 0.55);
   --brucos-btn-soft-glow: rgba(96, 165, 250, 0.4);
   --brucos-danger-glow: rgba(248, 113, 113, 0.45);
   --brucos-accent-glow: rgba(251, 191, 36, 0.4);
@@ -104,6 +106,10 @@
 }
 
 /* ---------- Page ---------- */
+/* The scrollbar's place is always kept free, so pages don't move sideways when it appears */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   font-family: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   min-height: 100vh;
@@ -991,7 +997,10 @@ h1, h2, h3, h4, h5, h6,
 /* ---------- Form fields ---------- */
 .form-control {
   background-color: var(--brucos-glass);
-  border-color: var(--brucos-glass-border);
+  border-color: var(--brucos-field-border);
+}
+.form-check-input:not(:checked, :focus) {
+  border-color: var(--brucos-field-border);
 }
 .form-control:focus {
   border-color: var(--brucos-primary);
@@ -1011,10 +1020,40 @@ textarea.form-control {
 }
 .input-group-text {
   padding-inline: 1.25rem;
-  border-color: var(--brucos-glass-border);
+  border-color: var(--brucos-field-border);
   border-radius: 1.5rem;
 }
-
+/* UI-11: a password field with an eye button at its right end (PasswordInput.tsx) */
+.password-field {
+  position: relative; /* the eye is placed inside this box */
+}
+.password-field .form-control {
+  padding-right: 3.5rem; /* long passwords don't run under the eye */
+}
+.password-field .form-control::-ms-reveal {
+  display: none; /* Edge has its own eye: without this there would be two */
+}
+.password-eye {
+  position: absolute;
+  top: 0;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50rem;
+  background: transparent;
+  color: var(--brucos-muted);
+}
+.password-eye:hover {
+  color: var(--brucos-text);
+}
+.password-eye:focus-visible {
+  outline: 2px solid var(--brucos-primary);
+  outline-offset: -4px;
+}
 /* Buttons in forms: as tall as the fields */
 form .btn:not(.btn-sm, .btn-lg) {
   --bs-btn-padding-y: 0.6875rem;
@@ -1038,7 +1077,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   width: 100%;
   min-height: 3rem;
   padding: 0.25rem 1.125rem 0.25rem 1.5rem;
-  border: 1px solid var(--brucos-glass-border);
+  border: 1px solid var(--brucos-field-border);
   border-radius: 1.75rem;
   background-color: var(--brucos-glass);
   color: var(--brucos-text);
@@ -1047,7 +1086,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 .dd-field:hover {
-  border-color: var(--brucos-btn-soft-border);
+  border-color: var(--brucos-muted);
 }
 .dd-field:focus-visible,
 .dd-field.open {
@@ -1682,7 +1721,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   background: var(--brucos-glass);
   color: var(--brucos-text);
 }
-.booking-day:hover:not(:disabled) {
+.booking-day:hover:not(:disabled, .selected) {
   background: rgba(var(--brucos-primary-rgb), 0.15);
 }
 .booking-day.selected {
@@ -1767,7 +1806,7 @@ form .btn:not(.btn-sm, .btn-lg) {
   color: var(--brucos-text);
   font-weight: 700;
 }
-.booking-time:hover:not(:disabled) {
+.booking-time:hover:not(:disabled, .selected) {
   background: rgba(var(--brucos-primary-rgb), 0.15);
 }
 .booking-time.selected {
