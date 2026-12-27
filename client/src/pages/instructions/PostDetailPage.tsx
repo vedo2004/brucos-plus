@@ -109,7 +109,7 @@ export default function PostDetailPage() {
               {/* Session, price and instructor side by side; one under the other on a phone */}
               <div className="row g-3 mb-4">
                 <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Session</p>
+                  <p className="small text-body-secondary mb-1">Lesson</p>
                   <p className="fw-semibold mb-0">{post.sessionLength} min</p>
                 </div>
                 <div className="col-12 col-sm-4">
