@@ -35,6 +35,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | View dorms, guides, scholarships | No | Yes | Yes |
 | Create instruction posts, book, rate | No | Yes | Yes |
 | Edit or delete own posts | No | Yes | Yes |
+| Delete own account (AUTH-14) | – | Yes | No |
 | Manage dorms, guides, scholarships | No | No | Yes |
 | Manage users, delete any post | No | No | Yes |
 
@@ -42,7 +43,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | ID | Requirement | Pri |
 |---|---|---|
 | AUTH-01 | Register: email, password, confirm, first name, last name, linked dropdowns university → faculty → study program. Place of birth optional. | Must |
-| AUTH-02 | Email domain must belong to chosen university (UNSA `unsa.ba`, IUS `ius.edu.ba`, SSST `ssst.edu.ba`, IBU `ibu.edu.ba`); subdomains count (`ime@etf.unsa.ba`). Email in use is rejected. | Must |
+| AUTH-02 | Email domain must belong to chosen university (UNSA `unsa.ba`, IUS `student.ius.edu.ba`, SSST `stu.ssst.edu.ba`, IBU `stu.ibu.edu.ba`); subdomains count (`ime@etf.unsa.ba`). Email in use is rejected. | Must |
 | AUTH-03 | Password ≥ 8 chars with a letter and a digit; stored only as bcrypt hash. | Must |
 | AUTH-04 | After first successful login: "Add a profile picture" with Upload / Skip. JPG or PNG, max 2 MB. | Must |
 | AUTH-05 | Login returns JWT valid 24 h. Wrong details → "Invalid email or password". Unverified → "Please verify your email first" + Resend link button. | Must |
@@ -54,6 +55,7 @@ A guest who opens a section sees only its intro page (AUTH-07), never its conten
 | AUTH-11 | Resend verification from login page; old link stops working. | Must |
 | AUTH-12 | "Forgot password?" → `/forgot-password`; always answers "If an account exists, we sent a reset link". | Must |
 | AUTH-13 | `/reset-password?token=…` with new + confirm. Single use, expires 1 h. | Must |
+| AUTH-14 | Delete my own account: a button next to Edit profile opens a pop-up that lists what is deleted and asks for the password. Afterwards the student is logged out and sees "Your account has been deleted." on the login page. Not for admins. | Should |
 | ADM-01 | Admins only from seed script; no public admin sign-up. | Must |
 | ADM-02 | `/admin` only for admins; admin API returns 403 for students. | Must |
 | ADM-03 | CRUD dormitories. | Must |
@@ -128,6 +130,7 @@ address is `/tutoring` (old `/instructions` links redirect); the code and the ID
 | INS-16 | Pause a post: in My offers the owner pauses/resumes each post ("Paused" label). Paused posts are hidden from Find a tutor and can't be booked (409). Existing pending/approved appointments and ratings stay; the owner can still answer waiting requests while the post is paused. | Should |
 | INS-17 | Search + "Free only": a search box on Find a tutor matches title and course (case-insensitive); a "Free only" checkbox shows posts without a price. Every word must match; the text is applied on Search or Enter. Both combine with the program filter (INS-04). | Should |
 | INS-18 | Every post is **Online** (with a meeting link) or **In person** (with a place); one of the two is required, max 300 characters. A place shows on the card, the detail page, in the last booking step and on the lesson. The meeting link shows only to the owner, and to a student with an approved lesson (on the lesson and on the detail page); before that the student sees "Online". An approved lesson also has **Message tutor**, an email to the tutor's address. | Should |
+| INS-19 | A tutor sees the lessons they approved: **Lessons you teach** on top of Upcoming, **Lessons you taught** on top of History, with the student, time, place, price and note. Lessons that aren't over have Add to Google Calendar and **Message student** (an email). After Approve, a message links to Upcoming. | Should |
 
 **Server-side rules:** can't book own post, a paused post or a holiday (INS-15); max one PENDING request per
 student per post; the start time must be one of the post's start times for that day, all
@@ -161,7 +164,7 @@ Editing a post's availability never changes existing appointments.
 | UI-09 | Logged-in home page: the four sections are a stack of cards with an icon and a title. From 768 px a fan: the card under the mouse (or focused with Tab) straightens, rises and shows its text. On phones the cards lie on top of each other with all titles visible, and one tap opens a section. | Should |
 | UI-10 | Every dropdown has the app's own design: a glass pill; on a computer the list drops down under it, on phones it slides up from the bottom. Study programs: universities fold open and closed, with a search box. Text fields and form buttons are pills of a matching size. When a required field is empty, the page scrolls it to the middle of the screen, so the browser's message shows on it. | Should |
 | UI-11 | From the design review (27 Dec 2026): form fields have a clearly visible border in dark mode (at least 3:1), the maps are dark in dark mode, every password field has an eye button inside, all page titles are at the same height, and pages don't move sideways when the scrollbar appears. | Should |
-| UI-12 | One design for the detail pages of a dorm, a guide, a scholarship and an offer: what it is on top, the text on the left, the price and the main button on the right (they stay in view). On phones the button is in a bar at the bottom. A card grows into the page it opens and the page shrinks back into it. A guide's documents can be ticked off (not saved). | Should |
+| UI-12 | One design for the detail pages of a dorm, a guide, a scholarship and an offer: what it is on top, the text on the left, the price and the main button on the right (they stay in view). On phones the button is in a bar at the bottom. A card grows into the page it opens and the page shrinks back into it. A guide's documents can be ticked off (saved in the browser). | Should |
 
 ## 9. Data model (13 tables)
 Every table also has `id` and `createdAt`. `?` = optional. See `server/prisma/schema.prisma`.
@@ -215,6 +218,7 @@ intro page (AUTH-07).
 | POST | /users/me/avatar | Login | AUTH-04 upload/replace (form field `avatar`, JPG/PNG ≤ 2 MB) → `{ user }` |
 | DELETE | /users/me/avatar | Login | AUTH-04, AUTH-08 remove picture → `{ user }` |
 | PUT | /users/me/password | Login | AUTH-09 |
+| DELETE | /users/me | Login | AUTH-14; body `{ password }`; 400 password missing or wrong, 403 admin account. Deletes everything that belongs to the user, and the picture file |
 | GET | /dormitories, /dormitories/:id | Login | Includes `distanceKm` (DORM-06) |
 | GET | /dormitories/faculty | Login | The user's faculty `{ name, latitude, longitude }` for the map marker (DORM-03, DORM-07) |
 | POST/PUT/DELETE | /dormitories(/:id) | Admin | ADM-03 |
@@ -233,6 +237,7 @@ intro page (AUTH-07).
 | POST | /appointments | Login | INS-06; body `{ postId, startTime, sessions (1–3), studentNote? }` (`startTime` = a moment from `/slots`; note max 500); 400 bad pick (not a start time, past the slot's end, already passed, holiday), 403 own post, 409 if a time is taken, the post is paused or already pending |
 | GET | /appointments/mine | Login | INS-09: every appointment you booked, any status, soonest first, each with `post` (id, title, sessionLength, pricePerSession, `owner`: id, firstName, lastName, avatarUrl; no email) and `myRating` (your 1–5 for that instructor, or `null`, INS-10). `post` also has `isOnline` and `place`, and there is `tutorEmail`; the meeting link and `tutorEmail` only when `APPROVED`, otherwise `null` (INS-18). The client splits it: end time passed or request expired → History, the rest → My appointments |
 | GET | /appointments/received | Login | INS-07: PENDING requests on your posts, and INS-12: CANCELLED ones, that haven't started yet, soonest first, each with `post` (id, title, sessionLength) and `student` (id, firstName, lastName, avatarUrl, studyProgram.name; no email) |
+| GET | /appointments/teaching | Login | INS-19: APPROVED lessons on your posts, past ones too, soonest first, each with `post` (id, title, sessionLength, pricePerSession, isOnline, place) and `student` (id, firstName, lastName, avatarUrl, email, studyProgram.name). The client splits it into Upcoming and History like `/mine` |
 | PATCH | /appointments/:id/approve | Post owner | INS-07 → `APPROVED`; 403 not your post, 404 no request, 409 already answered / cancelled / start time passed |
 | PATCH | /appointments/:id/decline | Post owner | INS-07 → `DECLINED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `ownerMessage`; 400 reason too long, 403 / 404 / 409 as approve |
 | PATCH | /appointments/:id/cancel | Requester | INS-12 → `CANCELLED`, from `PENDING` or `APPROVED`; body `{ reason? }` (max 500, trimmed, empty → none) saved as `cancelReason`; 400 reason too long, 403 not your booking, 404 no appointment, 409 already declined / cancelled / started |
