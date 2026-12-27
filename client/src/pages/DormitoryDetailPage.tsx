@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { api } from '../api'
 import type { Dormitory, FacultyLocation } from '../types'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import PlacesMap from '../components/PlacesMap'
+import BackLink from '../components/BackLink'
+import DetailSection from '../components/DetailSection'
 
 
 // roomTypes and amenities are plain text, one item per line
@@ -34,86 +36,115 @@ export default function DormitoryDetailPage() {
       .finally(() => setLoading(false))
   }, [id])
 
+    // DORM-04: the official application page, in a new tab
+  const applyButton = (className: string) => (
+    <a href={dorm?.applicationUrl} target="_blank" rel="noreferrer" className={`btn btn-primary ${className}`}>
+      Apply ↗
+    </a>
+  )
+
   return (
     <div className="container py-5">
-      <Link to="/dormitories" className="d-inline-block mb-4">
-        ← Back to Dormitories
-      </Link>
+      <BackLink to="/dormitories" text="Dormitories" />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
       {dorm && (
-        <div className="row g-4">
-          {/* Left: photo, description, rooms, amenities */}
-          <div className="col-lg-8">
-            <div className="card">
-              <img src={dorm.imageUrl} className="card-img-top dorm-photo dorm-photo-lg" alt={dorm.name} />
-              <div className="card-body p-4">
-                <h1 className="h2 fw-bold mb-3">{dorm.name}</h1>
-                <p className="pre-line">{dorm.description}</p>
+        <>
+          <header className="card detail-hero detail-hero-photo">
+            <img src={dorm.imageUrl} className="detail-picture" alt={dorm.name} />
+            <div className="detail-plate">
+              <h1>{dorm.name}</h1>
+              <p className="detail-subtitle">{dorm.address}</p>
+            </div>
+          </header>
 
-                <h2 className="h5 fw-bold text-brand mt-4">Room types</h2>
-                <ul>
+          <div className="detail-columns">
+            <div className="card detail-main">
+              <DetailSection icon="building" title="About" lead>
+                {toList(dorm.description).map((line) => (
+                  <p key={line}>{line}</p>
+                ))}
+              </DetailSection>
+
+              <DetailSection icon="bed" title="Room types">
+                <ul className="detail-checks">
                   {toList(dorm.roomTypes).map((room) => (
                     <li key={room}>{room}</li>
                   ))}
                 </ul>
+              </DetailSection>
 
-                <h2 className="h5 fw-bold text-brand mt-4">Amenities</h2>
-                <ul className="mb-0">
+              <DetailSection icon="grid" title="Amenities">
+                <ul className="detail-chips">
                   {toList(dorm.amenities).map((amenity) => (
                     <li key={amenity}>{amenity}</li>
                   ))}
                 </ul>
-              </div>
+              </DetailSection>
+
+              {/* DORM-03: map with the dorm and the user's faculty, and a walking route */}
+              <DetailSection icon="place" title="Location">
+                <PlacesMap
+                  places={[{ id: dorm.id, name: dorm.name, latitude: dorm.latitude, longitude: dorm.longitude }]}
+                  faculty={faculty}
+                />
+                <div className="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <p className="small text-body-secondary">Red pin: the dorm · Dark circle: your faculty</p>
+                  {faculty && (
+                    <a
+                      href={`https://www.google.com/maps/dir/?api=1&origin=${faculty.latitude},${faculty.longitude}&destination=${dorm.latitude},${dorm.longitude}&travelmode=walking`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="btn btn-outline-primary"
+                    >
+                      Show route ↗
+                    </a>
+                  )}
+                </div>
+              </DetailSection>
             </div>
+
+            <aside className="card detail-side">
+              <div>
+                <p className="detail-label">Price from</p>
+                <p className="detail-key">
+                  {dorm.pricePerMonth} KM <small>per month</small>
+                </p>
+              </div>
+              {applyButton('detail-button')}
+              <dl className="detail-facts">
+                <div>
+                  <dt>From your faculty</dt>
+                  {/* A dotted line from the faculty (dot) to the dorm (pin) */}
+                  <dd className="detail-trip">
+                    <span className="detail-trip-faculty"></span>
+                    <span className="detail-trip-line"></span>
+                    {dorm.distanceKm} km
+                    <span className="detail-trip-line"></span>
+                    <svg viewBox="0 0 14 18" aria-hidden="true">
+                      <path d="M7 18S0 11.5 0 7a7 7 0 0 1 14 0c0 4.5-7 11-7 11Z" fill="#dc2626" />
+                    </svg>
+                  </dd>
+                </div>
+                <div>
+                  <dt>Contact</dt>
+                  {/* "email · phone (hours)": every part on its own line, an email address as a link */}
+                  {dorm.contact.split(' · ').map((part) => (
+                    <dd key={part}>{/^\S+@\S+$/.test(part) ? <a href={`mailto:${part}`}>{part}</a> : part}</dd>
+                  ))}
+                </div>
+              </dl>
+            </aside>
           </div>
 
-          {/* Right: price, apply, address, contact; DORM-03: map below */}
-          <div className="col-lg-4">
-            <div className="card p-4">
-              <p className="text-body-secondary mb-1">Price</p>
-              <p className="h4 fw-bold text-brand mb-3">from {dorm.pricePerMonth} KM / month</p>
-
-              {/* DORM-04: the official application page, in a new tab */}
-              <a href={dorm.applicationUrl} target="_blank" rel="noreferrer" className="btn btn-primary w-100 mb-4">
-                Apply ↗
-              </a>
-
-              <p className="text-body-secondary mb-1">Address</p>
-              <p className="mb-3">{dorm.address}</p>
-
-              <p className="text-body-secondary mb-1">Distance</p>
-              <p className="mb-3">{dorm.distanceKm} km from your faculty</p>
-
-              <p className="text-body-secondary mb-1">Contact</p>
-              <p className="mb-0">{dorm.contact}</p>
-            </div>
-
-            {/* DORM-03: map with the dorm and the user's faculty, and a walking route */}
-            <div className="card p-4 mt-4">
-              <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                <h2 className="h5 fw-bold text-brand mb-0">Location</h2>
-                {faculty && (
-                  <a
-                    href={`https://www.google.com/maps/dir/?api=1&origin=${faculty.latitude},${faculty.longitude}&destination=${dorm.latitude},${dorm.longitude}&travelmode=walking`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn btn-outline-primary btn-sm"
-                  >
-                    Show route ↗
-                  </a>
-                )}
-              </div>
-              <PlacesMap
-                places={[{ id: dorm.id, name: dorm.name, latitude: dorm.latitude, longitude: dorm.longitude }]}
-                faculty={faculty}
-              />
-              <p className="small text-body-secondary mt-2 mb-0">Red pin: {dorm.name} · Dark circle: your faculty</p>
-            </div>
+          {/* Phones: the button stays at the bottom of the screen */}
+          <div className="glass detail-dock">
+            <span className="detail-dock-text">from {dorm.pricePerMonth} KM</span>
+            {applyButton('')}
           </div>
-        </div>
+        </>
       )}
     </div>
   )
