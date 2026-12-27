@@ -2218,6 +2218,12 @@ form .btn:not(.btn-sm, .btn-lg) {
   border-top: 2px dotted var(--brucos-muted);
 }
 
+/* UI-12: Safari needs a size on the pin, or the SVG grows huge */
+.detail-trip svg {
+  width: 0.875rem;
+  height: 1.125rem;
+}
+
 /* A tutor's week: seven columns */
 .week-strip {
   display: grid;
