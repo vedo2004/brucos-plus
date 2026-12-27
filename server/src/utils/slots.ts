@@ -82,7 +82,7 @@ export function buildDaySlots(
 // INS-06: reads `sessions` from the request body: a whole number 1–3. Throws 400 otherwise.
 export function readSessions(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 1 || value > MAX_SESSIONS) {
-    throw new HttpError(400, `Sessions must be a whole number from 1 to ${MAX_SESSIONS}`)
+    throw new HttpError(400, `Lessons must be a whole number from 1 to ${MAX_SESSIONS}`)
   }
   return value
 }
@@ -93,14 +93,14 @@ export function readSessions(value: unknown): number {
 export function checkPick(daySlots: DaySlot[], startTime: string, sessions: number): void {
   const slot = daySlots.find((s) => s.times.some((t) => t.startTime === startTime))
   if (!slot) {
-    throw new HttpError(400, "That time is not one of this post's start times")
+    throw new HttpError(400, "That time is not one of this offer's start times")
   }
 
   const first = slot.times.findIndex((t) => t.startTime === startTime)
   const picked = slot.times.slice(first, first + sessions)
 
   if (picked.length < sessions) {
-    throw new HttpError(400, 'The sessions run past the end of this time slot')
+    throw new HttpError(400, 'The lessons run past the end of this time slot')
   }
   if (picked.some((t) => t.status === 'past')) {
     throw new HttpError(400, 'That time has already passed')

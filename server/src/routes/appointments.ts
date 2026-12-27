@@ -47,7 +47,7 @@ async function findPendingForOwner(appointmentId: number, userId: number) {
     throw new HttpError(404, 'Request not found')
   }
   if (appointment.post.ownerId !== userId) {
-    throw new HttpError(403, 'Only the post owner can answer this request')
+    throw new HttpError(403, 'Only the tutor can answer this request')
   }
   if (appointment.status !== 'PENDING') {
     throw new HttpError(409, 'This request was already answered or cancelled')
@@ -99,13 +99,13 @@ router.post('/', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
   if (post.ownerId === studentId) {
-    throw new HttpError(403, "You can't book your own post")
+    throw new HttpError(403, "You can't book your own offer")
   }
   if (!post.isActive) {
-    throw new HttpError(409, 'This post is paused and cannot be booked')
+    throw new HttpError(409, 'This offer is paused and cannot be booked')
   }
 
   // INS-15: 400 on a holiday. Before the transaction, so waiting for Calendarific never holds the lock
@@ -123,7 +123,7 @@ router.post('/', requireAuth, async (req, res) => {
       select: { id: true },
     })
     if (pending) {
-      throw new HttpError(409, 'You already have a pending request for this post. Wait for an answer or cancel it')
+      throw new HttpError(409, 'You already have a pending request for this offer. Wait for an answer or cancel it')
     }
 
     // 4c. The instructor's appointments that day (all their posts), read AFTER the lock
@@ -315,16 +315,16 @@ router.patch('/:id/cancel', requireAuth, async (req, res) => {
     select: { studentId: true, status: true, startTime: true },
   })
   if (!existing) {
-    throw new HttpError(404, 'Appointment not found')
+    throw new HttpError(404, 'Lesson not found')
   }
   if (existing.studentId !== req.user.id) {
-    throw new HttpError(403, 'Only the student who booked can cancel this appointment')
+    throw new HttpError(403, 'Only the student who booked can cancel this lesson')
   }
   if (existing.status !== 'PENDING' && existing.status !== 'APPROVED') {
-    throw new HttpError(409, 'This appointment was already declined or cancelled')
+    throw new HttpError(409, 'This lesson was already declined or cancelled')
   }
   if (existing.startTime <= new Date()) {
-    throw new HttpError(409, "This appointment has already started, so it can't be cancelled")
+    throw new HttpError(409, "This lesson has already started, so it can't be cancelled")
   }
 
   // 3. Change it ONLY if it is still active right now (same race guard as approve and decline).
@@ -334,7 +334,7 @@ router.patch('/:id/cancel', requireAuth, async (req, res) => {
     data: { status: 'CANCELLED', cancelReason: reason },
   })
   if (count === 0) {
-    throw new HttpError(409, 'This appointment was already declined or cancelled')
+    throw new HttpError(409, 'This lesson was already declined or cancelled')
   }
 
   // 4. Send back the appointment as it is now

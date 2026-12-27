@@ -45,7 +45,7 @@ type CheckedPost = {
 // Create (POST) and edit (PUT) both use it, so the rules live in one place.
 // Throws 400 with a clear message if a field is wrong.
 async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost> {
-  const title = requireString(body.title, 'Lecture title')
+  const title = requireString(body.title, 'Lesson title')
   const course = requireString(body.course, 'Course or topic')
   const description = requireString(body.description, 'Description')
   const experience = requireString(body.experience, 'Experience')
@@ -82,13 +82,13 @@ async function readPostInput(body: Record<string, unknown>): Promise<CheckedPost
 async function findPostForOwner(postId: number, user: { id: number; role: Role }, allowAdmin = false) {
   const post = await prisma.lecturePost.findUnique({ where: { id: postId } })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
 
   const isOwner = post.ownerId === user.id
   const isAllowedAdmin = allowAdmin && user.role === 'ADMIN'
   if (!isOwner && !isAllowedAdmin) {
-    throw new HttpError(403, 'You can only change your own posts')
+    throw new HttpError(403, 'You can only change your own offers')
   }
 
   return post
@@ -226,7 +226,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
 
   // 2. The owner's rating: the same helper as All posts, given a list with one id
@@ -279,13 +279,13 @@ router.get('/:id/slots', requireAuth, async (req, res) => {
     },
   })
   if (!post) {
-    throw new HttpError(404, 'Post not found')
+    throw new HttpError(404, 'Offer not found')
   }
   if (post.ownerId === req.user.id) {
-    throw new HttpError(403, "You can't book your own post")
+    throw new HttpError(403, "You can't book your own offer")
   }
   if (!post.isActive) {
-    throw new HttpError(409, 'This post is paused and cannot be booked')
+    throw new HttpError(409, 'This offer is paused and cannot be booked')
   }
 
   await checkNotHoliday(date) // INS-15: 400 on a holiday
