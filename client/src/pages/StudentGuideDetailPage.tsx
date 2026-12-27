@@ -1,31 +1,57 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { api } from '../api'
 import type { StudentGuide } from '../types'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import PlacesMap from '../components/PlacesMap'
-
+import BackLink from '../components/BackLink'
+import DetailSection, { type DetailIcon } from '../components/DetailSection'
 
 // LIFE-02: guide content is plain text. Blocks are separated by an empty line;
 // the first line of a block is its heading, the rest are its lines.
 type Section = {
   heading: string
-  lines: string[]
+  paragraphs: string[]
+  items: string[] // the lines that start with "- "
 }
 
 function toSections(content: string): Section[] {
   return content.split('\n\n').map((block) => {
     const [heading, ...lines] = block.split('\n')
-    return { heading, lines }
+    return {
+      heading,
+      paragraphs: lines.filter((line) => !line.startsWith('- ')),
+      items: lines.filter((line) => line.startsWith('- ')).map((line) => line.slice(2)),
+    }
   })
 }
+
+// UI-12: the headings that look different. Any other heading an admin writes gets the "info" drawing.
+const COST = 'Cost' // goes to the box on the right
+const DOCUMENTS = 'Documents you need' // its list can be ticked off
+const WHERE = 'Where to go' // the map goes here
+const IMPORTANT = 'Important' // gold
+const ICONS: Record<string, DetailIcon> = {
+  'Who can get it': 'person',
+  [DOCUMENTS]: 'document',
+  [WHERE]: 'place',
+  [IMPORTANT]: 'warning',
+}
+
+// UI-12: "The card is free. Rides are then free…" → the first sentence is shown big, the rest small
+function splitFirstSentence(text: string): [string, string] {
+  const match = text.match(/^(.+?[.!?])\s+(.+)$/)
+  return match ? [match[1], match[2]] : [text, '']
+}
+
 // LIFE-02: one guide, with all its sections and the official link
 export default function StudentGuideDetailPage() {
   const { id } = useParams()
   const [guide, setGuide] = useState<StudentGuide | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [ready, setReady] = useState<string[]>([]) // UI-12: the documents that are ticked off
 
   // Load the guide whose id is in the URL
   useEffect(() => {
@@ -36,8 +62,22 @@ export default function StudentGuideDetailPage() {
       .finally(() => setLoading(false))
   }, [id])
 
+  function toggleDocument(name: string) {
+    setReady((previous) =>
+      previous.includes(name) ? previous.filter((other) => other !== name) : [...previous, name],
+    )
+  }
+
+  const sections = guide ? toSections(guide.content) : []
+  const cost = sections.find((section) => section.heading === COST)
+  const [costBig, costRest] = splitFirstSentence(cost?.paragraphs[0] ?? '')
+  const documents = sections.find((section) => section.heading === DOCUMENTS)?.items ?? []
+
   // LIFE-06: the guide's places as map markers; clicking one shows its name, address and directions
-  const mapPlaces = (guide?.locations ?? []).map((place) => ({
+  const places = guide?.locations ?? []
+  const directionsLink = (place: { latitude: number; longitude: number }) =>
+    `https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`
+  const mapPlaces = places.map((place) => ({
     id: place.id,
     name: place.name,
     latitude: place.latitude,
@@ -46,69 +86,144 @@ export default function StudentGuideDetailPage() {
       <div className="text-dark">
         <strong>{place.name}</strong>
         <div>{place.address}</div>
-        <a
-          href={`https://www.google.com/maps/dir/?api=1&destination=${place.latitude},${place.longitude}`}
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href={directionsLink(place)} target="_blank" rel="noreferrer">
           Directions ↗
         </a>
       </div>
     ),
   }))
+  const map = places.length > 0 && (
+    <>
+      <PlacesMap places={mapPlaces} />
+      <ul className="detail-places">
+        {places.map((place) => (
+          <li key={place.id}>
+            <div>
+              <div className="fw-semibold">{place.name}</div>
+              <div className="small text-body-secondary">{place.address}</div>
+            </div>
+            <a href={directionsLink(place)} target="_blank" rel="noreferrer">
+              Directions ↗
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+  const hasWhere = sections.some((section) => section.heading === WHERE)
 
   return (
     <div className="container py-5">
-      <Link
+      <BackLink
         to={guide ? `/student-life?tab=${encodeURIComponent(guide.category)}` : '/student-life'}
-        className="d-inline-block mb-4"
-      >
-        ← Back to Student life
-      </Link>
+        text="Student life"
+      />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
       {guide && (
-        <div className="card">
-          <img src={guide.imageUrl} className="card-img-top guide-logo guide-logo-lg" alt={guide.title} />
-          <div className="card-body p-4">
-            <span className="badge badge-accent mb-2">{guide.category}</span>
-            <h1 className="h2 fw-bold mb-4">{guide.title}</h1>
+        <>
+          <header className="card detail-hero">
+            <img src={guide.imageUrl} className="detail-picture detail-logo" alt="" />
+            <div>
+              <span className="badge badge-accent mb-2">{guide.category}</span>
+              <h1>{guide.title}</h1>
+              <p className="detail-subtitle">{guide.summary}</p>
+            </div>
+          </header>
 
-            {toSections(guide.content).map((section, index) => {
-              const paragraphs = section.lines.filter((line) => !line.startsWith('- '))
-              const items = section.lines.filter((line) => line.startsWith('- '))
+          <div className="detail-columns">
+            <div className="card detail-main">
+              {sections
+                .filter((section) => section !== cost)
+                .map((section, index) => (
+                  <DetailSection
+                    key={index}
+                    icon={ICONS[section.heading] ?? 'info'}
+                    title={section.heading}
+                    lead={index === 0}
+                    important={section.heading === IMPORTANT}
+                  >
+                    {section.paragraphs.map((line, i) => (
+                      <p key={i}>{line}</p>
+                    ))}
+                    {section.items.length > 0 &&
+                      (section.heading === DOCUMENTS ? (
+                        <div>
+                          {section.items.map((item) => (
+                            <label key={item} className="detail-tick">
+                              <input
+                                type="checkbox"
+                                className="form-check-input"
+                                checked={ready.includes(item)}
+                                onChange={() => toggleDocument(item)}
+                              />
+                              <span>{item}</span>
+                            </label>
+                          ))}
+                        </div>
+                      ) : (
+                        <ul>
+                          {section.items.map((item, i) => (
+                            <li key={i}>{item}</li>
+                          ))}
+                        </ul>
+                      ))}
+                    {section.heading === WHERE && map}
+                  </DetailSection>
+                ))}
+              {!hasWhere && map && (
+                <DetailSection icon="place" title="On the map">
+                  {map}
+                </DetailSection>
+              )}
+            </div>
 
-              return (
-                <section key={index} className="mb-4">
-                  <h2 className="h5 fw-bold text-brand">{section.heading}</h2>
-                  {paragraphs.map((line, i) => (
-                    <p key={i} className="mb-2">{line}</p>
+            <aside className="card detail-side">
+              {cost && (
+                <div>
+                  <p className="detail-label">Cost</p>
+                  <p className={costBig.length > 20 ? 'detail-key detail-key-long' : 'detail-key'}>{costBig}</p>
+                  {costRest && <p className="mt-2">{costRest}</p>}
+                  {cost.paragraphs.slice(1).map((line, i) => (
+                    <p key={i} className="mt-2">{line}</p>
                   ))}
-                  {items.length > 0 && (
-                    <ul className="mb-0">
-                      {items.map((line, i) => (
-                        <li key={i}>{line.slice(2)}</li>
+                  {cost.items.length > 0 && (
+                    <ul className="mt-2">
+                      {cost.items.map((item, i) => (
+                        <li key={i}>{item}</li>
                       ))}
                     </ul>
                   )}
-                </section>
-              )
-            })}
-            {/* LIFE-06: where to go, on a map (only for guides that have places) */}
-            {mapPlaces.length > 0 && (
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">On the map</h2>
-                <PlacesMap places={mapPlaces} />
-                <p className="small text-body-secondary mt-2 mb-0">Click a pin for the address and directions.</p>
-              </section>
-            )}
-            <a href={guide.officialUrl} target="_blank" rel="noreferrer" className="btn btn-primary mt-3">
+                </div>
+              )}
+              {documents.length > 0 && (
+                <div>
+                  <p className="detail-label mb-2" aria-live="polite">
+                    {ready.length === documents.length
+                      ? 'You have all your documents'
+                      : `${ready.length} of ${documents.length} documents ready`}
+                  </p>
+                  <div className="detail-progress">
+                    <div style={{ width: `${(ready.length / documents.length) * 100}%` }}></div>
+                  </div>
+                </div>
+              )}
+              <a href={guide.officialUrl} target="_blank" rel="noreferrer" className="btn btn-primary detail-button">
+                Official website ↗
+              </a>
+            </aside>
+          </div>
+
+          {/* Phones: the button stays at the bottom of the screen */}
+          <div className="glass detail-dock">
+            <span className="detail-dock-text">{costBig}</span>
+            <a href={guide.officialUrl} target="_blank" rel="noreferrer" className="btn btn-primary">
               Official website ↗
             </a>
           </div>
-        </div>
+        </>
       )}
     </div>
   )

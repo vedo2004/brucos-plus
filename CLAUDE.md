@@ -121,6 +121,7 @@ client/                      React app, dev server http://localhost:5173
   src/hooks/useReveal.ts     UI-07: useReveal(ref) → false until the element is scrolled into view,
                              then true for good (IntersectionObserver); used by Reveal and Tilt
   src/hooks/useTheme.ts      UI-11: useTheme() → 'light' | 'dark', follows the theme button; used by PlacesMap
+  src/utils/cardTransition.ts UI-12: moveCard(oldBox, openPage, findNewBox), canMoveCard()
   src/components/            Navbar (UI-04: floating glass pill, sticky; middle: sections
                              (pending number on Tutoring), Admin; right: picture + name, Log out / Log in,
                              Register, ThemeToggle; full from 992 px, only the picture below
@@ -153,6 +154,8 @@ client/                      React app, dev server http://localhost:5173
                              Dropdown (UI-10: use it instead of <select>), DropdownShell (field +
                              panel, a <dialog>), DropdownRow,
                              PasswordInput (UI-11: use it instead of <input type="password">; has the eye),
+                             UI-12: DetailSection (one part of a detail page), BackLink (← on detail pages),
+                             CardLink (use it instead of <Link> on a card in a list), WeekStrip (a tutor's week),
                              ProgramPicker (ADM-05: choose several programs, checkboxes per
                              university, Choose all / Clear all; the form keeps the ids),
                              PlacesMap (DORM-03/07, later LIFE-06: styled map, place markers
@@ -208,7 +211,7 @@ client/                      React app, dev server http://localhost:5173
                              (DORM-02/03/04: rooms and amenities as lists, map + Show route,
                              Apply opens the official page in a new tab),
                              StudentLifePage (category tabs / dropdown, ?tab= in URL),
-                             StudentGuideDetailPage (content as headings and lists),
+                             StudentGuideDetailPage (UI-12: known headings look different, documents can be ticked off),
                              ScholarshipsPage (SCH-01/02/04/06: cards, Show all switch
                              ?all=true, DeadlineBadge), ScholarshipDetailPage (SCH-03/06:
                              description, eligibility list, back link keeps Show all),
@@ -890,6 +893,10 @@ their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep
   names. INS-18: `LecturePost.isOnline` + `place`, "Message tutor" (`tutorEmail` in `GET /appointments/mine`).
   UI-11: `--brucos-field-border`, `DARK_MAP_STYLE` + `useTheme`, `PasswordInput`, `scrollbar-gutter`. New wording in
   the seed. **Migration `ins_lesson_place`; seed again.** No package.
+- UI-12 Detail pages (branch `UI-detail-pages`, 27 Dec): DormitoryDetailPage, StudentGuideDetailPage,
+  ScholarshipDetailPage and PostDetailPage share one layout: `.detail-hero`, `.detail-main` (made of `DetailSection`),
+  `.detail-side`, `.detail-dock` (phones). `CardLink` / `BackLink` + `cardTransition.ts` move the card (View
+  Transitions). `daysLeftText` is in `dates.ts` now. Client only: no migration, no package.
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -897,7 +904,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-11. Vedad: polish redesigns of his own pages (admin
+**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-12. Vedad: polish redesigns of his own pages (admin
 panel next, then profile — mockup first, one branch each), ADM-08
 if time allows, docs. ADM-04 form: fields for
 a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture

@@ -1004,3 +1004,10 @@ decision written here won't be "forgotten" in a teammate's session.
   UNSA stays `unsa.ba`: every faculty has its own subdomain (etf.unsa.ba, mf.unsa.ba, …), which
   `emailMatchesDomain` already accepts; UNSA staff can't be told apart from students by address.
   The scholarships seed looks programs up by domain, so its lookups changed too.
+- 2026-12-27 — UI-12: the four detail pages have one layout (`.detail-…` in `index.css`, `DetailSection`). No change in
+  the database: a guide's headings (Cost, Documents you need, Where to go, Important) decide how a part looks, and an
+  unknown heading looks normal. Ticked documents aren't saved.
+- 2026-12-27 — UI-12: a card grows into its page with View Transitions, like the light/dark fade, so no package.
+  `cardTransition.ts` gives the two boxes their names only during the movement, because a name may exist once on a
+  page. It waits at most 100 ms for the picture, or the screen freezes. The browser's own back button goes back
+  without it. Older browsers and "Reduce motion": a normal link.

@@ -8,6 +8,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import PlacesMap from '../components/PlacesMap'
 import Tilt from '../components/Tilt'
+import CardLink from '../components/CardLink'
 
 // DORM-01: all dorms as cards
 export default function DormitoriesPage() {
@@ -174,9 +175,9 @@ export default function DormitoriesPage() {
                 <p className="small fw-semibold mb-2">🎓 {dorm.distanceKm} km from your faculty</p>
                 <div className="d-flex justify-content-between align-items-center">
                   <span className="fw-bold text-brand">from {dorm.pricePerMonth} KM / month</span>
-                  <Link to={`/dormitories/${dorm.id}`} className="stretched-link">
+                  <CardLink to={`/dormitories/${dorm.id}`} className="stretched-link">
                     Details →
-                  </Link>
+                  </CardLink>
                 </div>
               </div>
             </Tilt>

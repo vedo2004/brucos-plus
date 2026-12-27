@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { api } from '../../api'
 import type { PublicPost } from '../../types'
 import Loading from '../../components/Loading'
@@ -11,6 +11,7 @@ import StarRating from '../../components/StarRating'
 import { useAuth } from '../../context/AuthContext'
 import StudyProgramSelect from '../../components/StudyProgramSelect'
 import Tilt from '../../components/Tilt'
+import CardLink from '../../components/CardLink'
 
 
 // INS-03, INS-04, INS-17: the All posts tab. Other students' active posts, newest first,
@@ -194,12 +195,12 @@ export default function AllPostsList() {
               <div className="card-body d-flex flex-column">
                 <h2 className="h5 card-title mb-1">
                   {/* INS-05: stretched-link makes the whole card open the post */}
-                  <Link
+                  <CardLink
                     to={`/tutoring/${post.id}`}
                     className="stretched-link text-reset text-decoration-none"
                   >
                     {post.title}
-                  </Link>
+                  </CardLink>
                 </h2>
                 <p className="small text-body-secondary mb-3">
                   {post.course} · {post.studyProgram.name}

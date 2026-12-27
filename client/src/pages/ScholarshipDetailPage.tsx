@@ -1,17 +1,25 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { useLocation, useParams } from 'react-router'
 import { api } from '../api'
-import type { Scholarship } from '../types'
-import { formatDate, isClosed } from '../utils/dates'
-import PageHeader from '../components/PageHeader'
+import type { ScholarshipDetail } from '../types'
+import { daysLeftText, isClosed } from '../utils/dates'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import DeadlineBadge from '../components/DeadlineBadge'
+import BackLink from '../components/BackLink'
+import DetailSection from '../components/DetailSection'
 
 // SCH-03: the seed separates lines with "\n"; this turns the text into a list of lines
 // and drops empty ones (so an extra Enter in the admin form later doesn't make an empty <p>)
 function toLines(text: string): string[] {
   return text.split('\n').filter((line) => line.trim() !== '')
+}
+
+// UI-12: who it is for. A few programs are named; a long list is only counted.
+function forWhom(scholarship: ScholarshipDetail): string {
+  if (scholarship.openToAll) return 'Every study program'
+  if (scholarship.programs.length > 3) return `${scholarship.programs.length} study programs`
+  return scholarship.programs.map((program) => program.name).join(', ')
 }
 
 // SCH-03: one scholarship with its full description and eligibility rules
@@ -29,7 +37,7 @@ export default function ScholarshipDetailPage() {
   // The last answer from the API, and which id it is for
   const [result, setResult] = useState<{
     id: string | undefined
-    scholarship: Scholarship | null
+    scholarship: ScholarshipDetail | null
     error: string | null
   } | null>(null)
 
@@ -38,7 +46,7 @@ export default function ScholarshipDetailPage() {
     let ignore = false // becomes true if the id changes before this answer arrives
 
     api
-      .get<Scholarship>(`/scholarships/${id}`)
+      .get<ScholarshipDetail>(`/scholarships/${id}`)
       .then((data) => {
         if (!ignore) setResult({ id, scholarship: data, error: null })
       })
@@ -59,77 +67,99 @@ export default function ScholarshipDetailPage() {
   const closed = scholarship !== null && isClosed(scholarship.deadline)
   const error = current?.error ?? null
 
+    // UI-12: the deadline for the calendar page at the top, e.g. "Jan", "6" and "2027"
+  const deadline = new Date(scholarship?.deadline ?? 0)
+  const datePart = (options: Intl.DateTimeFormatOptions) => deadline.toLocaleString('en-GB', options)
+
+  const applyButton = (className: string) =>
+    closed ? (
+      <button type="button" className={`btn btn-secondary ${className}`} disabled>
+        Applications closed
+      </button>
+    ) : (
+      <a
+        href={scholarship?.applicationUrl}
+        target="_blank"
+        rel="noreferrer"
+        className={`btn btn-primary ${className}`}
+      >
+        Apply ↗
+      </a>
+    )
+
   return (
     <div className="container py-5">
-      <Link to={backTo} className="d-inline-block mb-4">
-        ← Back to Scholarships
-      </Link>
+      <BackLink to={backTo} text="Scholarships" />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
       {scholarship && (
         <>
-          <PageHeader
-            title={scholarship.name}
-            subtitle={scholarship.provider}
-          />
+          <header className="card detail-hero">
+            {/* The same date is written out in the box on the right, so a screen reader skips this one */}
+            <div className="detail-calendar" aria-hidden="true">
+              <div className="detail-calendar-month">{datePart({ month: 'short' })}</div>
+              <div className="detail-calendar-day">{datePart({ day: 'numeric' })}</div>
+              <div className="detail-calendar-year">{datePart({ year: 'numeric' })}</div>
+            </div>
+            <div>
+              <p className="detail-eyebrow">
+                {/* SCH-06: Active / Closes soon / Closed */}
+                <DeadlineBadge deadline={scholarship.deadline} />
+                {!closed && <span>{daysLeftText(scholarship.deadline)}</span>}
+              </p>
+              <h1>{scholarship.name}</h1>
+              <p className="detail-subtitle">{scholarship.provider}</p>
+            </div>
+          </header>
 
-          <div className="card">
-            <div className="card-body p-4">
-              {/* Amount and deadline side by side; one under the other on a phone */}
-              <div className="row g-3 mb-4">
-                <div className="col-12 col-sm-6">
-                  <p className="small text-body-secondary mb-1">Amount</p>
-                  <p className="fw-semibold mb-0">{scholarship.amount}</p>
-                </div>
-                <div className="col-12 col-sm-6">
-                  <p className="small text-body-secondary mb-1">Deadline</p>
-                  <p className="fw-semibold mb-0">
-                    {formatDate(scholarship.deadline)}
-                    {/* SCH-06: Active / Closes soon / Closed, right after the date */}
-                    <DeadlineBadge deadline={scholarship.deadline} />
-                  </p>
-                </div>
-              </div>
-
+          <div className="detail-columns">
+            <div className="card detail-main">
               {/* SCH-03: full description, one paragraph per line */}
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">About</h2>
+              <DetailSection icon="info" title="About" lead>
                 {toLines(scholarship.description).map((line, i) => (
-                  <p key={i} className="mb-2">
-                    {line}
-                  </p>
+                  <p key={i}>{line}</p>
                 ))}
-              </section>
+              </DetailSection>
 
               {/* SCH-03: eligibility rules as a list ("- " at the start is removed) */}
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">Who can apply</h2>
-                <ul className="mb-0">
+              <DetailSection icon="person" title="Who can apply">
+                <ul className="detail-checks">
                   {toLines(scholarship.eligibility).map((line, i) => (
-                    <li key={i}>
-                      {line.startsWith('- ') ? line.slice(2) : line}
-                    </li>
+                    <li key={i}>{line.startsWith('- ') ? line.slice(2) : line}</li>
                   ))}
                 </ul>
-              </section>
-
-              {closed ? (
-                <button type="button" className="btn btn-secondary" disabled>
-                  Applications closed
-                </button>
-              ) : (
-                <a
-                  href={scholarship.applicationUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-primary"
-                >
-                  Apply ↗
-                </a>
-              )}
+              </DetailSection>
             </div>
+
+            <aside className="card detail-side">
+              <div>
+                <p className="detail-label">Amount</p>
+                <p className={scholarship.amount.length > 24 ? 'detail-key detail-key-long' : 'detail-key'}>
+                  {scholarship.amount}
+                </p>
+              </div>
+              {applyButton('detail-button')}
+              <dl className="detail-facts">
+                <div>
+                  <dt>Deadline</dt>
+                  <dd>
+                    {datePart({ day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                  </dd>
+                </div>
+                <div>
+                  <dt>For</dt>
+                  <dd>{forWhom(scholarship)}</dd>
+                </div>
+              </dl>
+            </aside>
+          </div>
+
+          {/* Phones: the button stays at the bottom of the screen */}
+          <div className="glass detail-dock">
+            <span className="detail-dock-text">{!closed && daysLeftText(scholarship.deadline)}</span>
+            {applyButton('')}
           </div>
         </>
       )}
