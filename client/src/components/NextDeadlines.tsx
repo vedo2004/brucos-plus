@@ -2,18 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { api } from '../api'
 import type { Scholarship } from '../types'
-import { daysLeft, isClosed } from '../utils/dates'
+import { daysLeftText, isClosed } from '../utils/dates'
 import Loading from './Loading'
 import ErrorMessage from './ErrorMessage'
 import EmptyState from './EmptyState'
 import DeadlineBadge from './DeadlineBadge'
-
-// UI-01: "27 days left", "1 day left", or "Last day" when the deadline is today
-function daysLeftText(isoDate: string): string {
-  const days = daysLeft(isoDate)
-  if (days === 0) return 'Last day'
-  return `${days} ${days === 1 ? 'day' : 'days'} left`
-}
 
 // UI-01: the student's next 3 scholarship deadlines, for the home page.
 // GET /api/scholarships already sends the ones for their program + open to all, open ones first with

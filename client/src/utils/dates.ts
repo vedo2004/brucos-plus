@@ -44,6 +44,13 @@ export function daysLeft(isoDate: string): number {
   return Math.round((deadline.getTime() - today.getTime()) / DAY_MS)
 }
 
+// UI-01, UI-12: "27 days left", "1 day left", or "Last day" when the deadline is today
+export function daysLeftText(isoDate: string): string {
+  const days = daysLeft(isoDate)
+  if (days === 0) return 'Last day'
+  return `${days} ${days === 1 ? 'day' : 'days'} left`
+}
+
 // ADM-05: the same day for an <input type="date">, which only understands "2027-01-15".
 // Sweden writes dates exactly like that, so its format saves us building the text by hand.
 export function toDateInput(isoDate: string): string {
