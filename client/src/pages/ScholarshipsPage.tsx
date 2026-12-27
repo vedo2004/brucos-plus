@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { api } from '../api'
 import type { Scholarship } from '../types'
 import { formatDate, isClosed } from '../utils/dates'
@@ -9,6 +9,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import DeadlineBadge from '../components/DeadlineBadge'
 import Tilt from '../components/Tilt'
+import CardLink from '../components/CardLink'
 
 // SCH-01: one card per scholarship with an Apply button
 // SCH-02: by default only the user's program + open to all; "Show all" removes the filter
@@ -128,13 +129,13 @@ export default function ScholarshipsPage() {
 
                       {/* SCH-03: Details opens the full description and eligibility rules */}
                       <div className="d-flex flex-wrap gap-2">
-                        <Link
+                        <CardLink
                           to={`/scholarships/${scholarship.id}`}
                           state={{ showAll }}
                           className="btn btn-outline-primary"
                         >
                           Details
-                        </Link>
+                        </CardLink>
                         {/* SCH-04: no Apply link after the deadline */}
                         {closed ? (
                           <button

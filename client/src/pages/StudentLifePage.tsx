@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { api } from '../api'
 import { GUIDE_CATEGORIES, type StudentGuide } from '../types'
 import PageHeader from '../components/PageHeader'
@@ -8,6 +8,7 @@ import ErrorMessage from '../components/ErrorMessage'
 import EmptyState from '../components/EmptyState'
 import Tilt from '../components/Tilt'
 import Dropdown from '../components/Dropdown'
+import CardLink from '../components/CardLink'
 
 // LIFE-01: Student life, guides grouped into category tabs
 export default function StudentLifePage() {
@@ -77,9 +78,9 @@ export default function StudentLifePage() {
                   <div className="card-body d-flex flex-column">
                     <h2 className="h5 card-title">{guide.title}</h2>
                     <p className="card-text text-body-secondary flex-grow-1">{guide.summary}</p>
-                    <Link to={`/student-life/${guide.id}`} className="stretched-link">
+                    <CardLink to={`/student-life/${guide.id}`} className="stretched-link">
                       Read guide →
-                    </Link>
+                    </CardLink>
                   </div>
                 </Tilt>
               </div>

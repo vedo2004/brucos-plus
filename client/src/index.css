@@ -2397,3 +2397,49 @@ form .btn:not(.btn-sm, .btn-lg) {
     transition: none;
   }
 }
+
+/* The name on a dorm's photo comes when the photo has landed */
+.detail-plate {
+  animation: detail-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.5s backwards;
+}
+
+/* The card that grows into its page (cardTransition.ts gives both of them these names).
+   "group" is the box that moves, "old" and "new" are the pictures of the card and of the page. */
+::view-transition-group(detail-card),
+::view-transition-group(detail-picture) {
+  animation-duration: 0.55s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+  border-radius: 1.75rem;
+}
+::view-transition-group(detail-card) {
+  background-color: color-mix(in srgb, var(--brucos-panel) 60%, transparent);
+}
+/* Always as big as the box, so nothing is stretched */
+::view-transition-old(detail-card),
+::view-transition-new(detail-card),
+::view-transition-old(detail-picture),
+::view-transition-new(detail-picture) {
+  height: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+/* The rest of the old page goes quickly too, so you never read two pages at once.
+   .card-moving is on <html> only during this movement: the light/dark fade stays slow. */
+.card-moving::view-transition-old(root) {
+  animation-duration: 0.2s;
+}
+/* The card's text goes quickly, the page's text comes when the box is almost there */
+::view-transition-old(detail-card) {
+  animation-duration: 0.15s;
+}
+::view-transition-new(detail-card) {
+  animation-duration: 0.3s;
+  animation-delay: 0.2s;
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-plate {
+    animation: none;
+  }
+}
