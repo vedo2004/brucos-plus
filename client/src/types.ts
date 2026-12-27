@@ -248,6 +248,15 @@ export type ReceivedRequest = Appointment & {
   }
 }
 
+// INS-19: one approved lesson on MY posts, as GET /api/appointments/teaching sends it. Here the student
+// has an email: I approved the request, so we may contact each other (INS-18).
+export type TeachingLesson = Appointment & {
+  post: Pick<LecturePost, 'id' | 'title' | 'sessionLength' | 'pricePerSession' | 'isOnline' | 'place'>
+  student: Pick<User, 'id' | 'firstName' | 'lastName' | 'avatarUrl' | 'email'> & {
+    studyProgram: { name: string }
+  }
+}
+
 // INS-09: one appointment I booked, as GET /api/appointments/mine sends it:
 // the appointment plus its post (title, session length, price) and the instructor (the post's owner)
 // with public info only. The instructor never has email or passwordHash.
