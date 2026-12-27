@@ -3,12 +3,14 @@ import { Link, useParams } from 'react-router'
 import { api } from '../../api'
 import type { PostDetail } from '../../types'
 import { useAuth } from '../../context/AuthContext'
-import { formatAvailability, formatPlace, formatPrice } from '../../utils/posts'
+import { formatPrice } from '../../utils/posts'
 import StarRating from '../../components/StarRating'
-import PageHeader from '../../components/PageHeader'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import Avatar from '../../components/Avatar'
+import BackLink from '../../components/BackLink'
+import DetailSection from '../../components/DetailSection'
+import WeekStrip from '../../components/WeekStrip'
 
 // CSS white-space: pre-line keeps the line breaks (Enter) the owner typed in the post form
 const keepLineBreaks = { whiteSpace: 'pre-line' } as const
@@ -64,39 +66,54 @@ export default function PostDetailPage() {
     post !== null && post.ownerEmail !== null
       ? `mailto:${post.ownerEmail}?subject=${encodeURIComponent(post.title)}`
       : null
+    // UI-12: Edit on your own offer, otherwise Book a lesson (not while it is paused, INS-16)
+  function mainButton(className: string) {
+    if (post === null) return null
+    if (isOwner) {
+      return (
+        <Link to={`/tutoring/${post.id}/edit`} className={`btn btn-outline-primary ${className}`}>
+          Edit
+        </Link>
+      )
+    }
+    return (
+      post.isActive && (
+        <Link to={`/tutoring/${post.id}/book`} className={`btn btn-primary ${className}`}>
+          Book a lesson
+        </Link>
+      )
+    )
+  }
 
   return (
     <div className="container py-5">
-      <Link to={backTo} className="d-inline-block mb-4">
-        ← Back to Tutoring
-      </Link>
+      <BackLink to={backTo} text="Tutoring" />
 
       {loading && <Loading />}
       <ErrorMessage message={error} />
 
       {post && (
         <>
-          <PageHeader
-            title={post.title}
-            subtitle={`${post.course} · ${post.studyProgram.name}`}
-            actions={
-              isOwner ? (
-                <Link to={`/tutoring/${post.id}/edit`} className="btn btn-outline-primary">
-                  Edit
-                </Link>
-              ) : (
-                post.isActive && (
-                  <Link to={`/tutoring/${post.id}/book`} className="btn btn-primary">
-                    Book a lesson
-                  </Link>
-                )
-              )
-            }
-          />
+          <header className="card detail-hero">
+            <Avatar user={post.owner} size={112} />
+            <div>
+              {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
+              <p className="detail-eyebrow">
+                <span className="text-body">
+                  {post.owner.firstName} {post.owner.lastName}
+                </span>
+                <StarRating rating={post.rating} />
+              </p>
+              <h1>{post.title}</h1>
+              <p className="detail-subtitle">
+                {post.course} · {post.studyProgram.name}
+              </p>
+            </div>
+          </header>
 
           {/* INS-16: a paused post can't be booked. The owner is told what that means for others. */}
           {!post.isActive && (
-            <div className="alert alert-secondary">
+            <div className="alert alert-secondary mt-4 mb-0">
               <span className="badge text-bg-secondary me-2">Paused</span>
               {isOwner
                 ? "Other students can't book this offer until you resume it."
@@ -104,81 +121,85 @@ export default function PostDetailPage() {
             </div>
           )}
 
-          <div className="card">
-            <div className="card-body p-4">
-              {/* Lesson, price, where and tutor: a row on a laptop, 2 × 2 on a tablet, a list on a phone */}
-              <div className="row g-3 mb-4">
-                <div className="col-12 col-sm-6 col-lg-3">
-                  <p className="small text-body-secondary mb-1">Lesson</p>
-                  <p className="fw-semibold mb-0">{post.sessionLength} min</p>
-                </div>
-                <div className="col-12 col-sm-6 col-lg-3">
-                  <p className="small text-body-secondary mb-1">Price per lesson</p>
-                  <p className="fw-semibold mb-0">{formatPrice(post.pricePerSession)}</p>
-                </div>
-                {/* INS-18: the server sends the link only to the owner and to approved students */}
-                <div className="col-12 col-sm-6 col-lg-3">
-                  <p className="small text-body-secondary mb-1">Where</p>
-                  <p className="fw-semibold mb-0">{formatPlace(post)}</p>
-                  {post.isOnline && post.place && (
-                    <a href={post.place} target="_blank" rel="noreferrer" className="small">
-                      Open the meeting ↗
-                    </a>
-                  )}
-                  {post.isOnline && !post.place && !isOwner && (
-                    <p className="small text-body-secondary mb-0">
-                      You get the link when {post.owner.firstName} approves your lesson.
-                    </p>
-                  )}
-                </div>
-                <div className="col-12 col-sm-6 col-lg-3">
-                  <p className="small text-body-secondary mb-1">Tutor</p>
-                  {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
-                  <div className="d-flex align-items-center gap-2">
-                    <Avatar user={post.owner} size={36} />
-                    <div className="small">
-                      <div className="fw-semibold">
-                        {post.owner.firstName} {post.owner.lastName}
-                      </div>
-                      <div className="text-body-secondary">
-                        <StarRating rating={post.rating} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* INS-05: when the instructor is available each week, e.g. "Mon 20:00–21:00 · Thu 18:15–20:15" */}
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">Availability</h2>
-                <p className="mb-0">
-                  {post.availability.length > 0 ? formatAvailability(post.availability) : 'No weekly times set yet.'}
-                </p>
+          <div className="detail-columns">
+            <div className="card detail-main">
+              {/* INS-05: when the instructor is available each week */}
+              <DetailSection icon="calendar" title="Every week">
+                {post.availability.length > 0 ? (
+                  <WeekStrip slots={post.availability} />
+                ) : (
+                  <p>No weekly times set yet.</p>
+                )}
                 {/* INS-05: only if the owner ticked "Also open to other times by email", never on your own post */}
                 {emailLink && !isOwner && (
-                  <p className="small mt-2 mb-0">
+                  <p>
                     Need another time? <a href={emailLink}>Email {post.owner.firstName}</a>
                   </p>
                 )}
-              </section>
+              </DetailSection>
 
               {/* INS-01: the texts the owner wrote, with their line breaks kept */}
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">About</h2>
-                <p className="mb-0" style={keepLineBreaks}>{post.description}</p>
-              </section>
+              <DetailSection icon="book" title="About" lead>
+                <p style={keepLineBreaks}>{post.description}</p>
+              </DetailSection>
 
-              <section className="mb-4">
-                <h2 className="h5 fw-bold text-brand">Experience</h2>
-                <p className="mb-0" style={keepLineBreaks}>{post.experience}</p>
-              </section>
+              <DetailSection icon="study" title="Experience">
+                <p style={keepLineBreaks}>{post.experience}</p>
+              </DetailSection>
 
-              <section>
-                <h2 className="h5 fw-bold text-brand">Skills</h2>
-                <p className="mb-0" style={keepLineBreaks}>{post.skills}</p>
-              </section>
+              {/* UI-12: "C++, pointers, debugging" → one pill for each */}
+              <DetailSection icon="star" title="Skills">
+                <ul className="detail-chips">
+                  {post.skills
+                    .split(/[,\n]/)
+                    .filter((skill) => skill.trim() !== '')
+                    .map((skill, i) => (
+                      <li key={i}>{skill.trim()}</li>
+                    ))}
+                </ul>
+              </DetailSection>
             </div>
+
+            <aside className="card detail-side">
+              <div>
+                <p className="detail-label">Price</p>
+                <p className="detail-key">
+                  {formatPrice(post.pricePerSession)} <small>per lesson</small>
+                </p>
+              </div>
+              {mainButton('detail-button')}
+              <dl className="detail-facts">
+                <div>
+                  <dt>Lesson</dt>
+                  <dd>{post.sessionLength} minutes</dd>
+                </div>
+                {/* INS-18: the server sends the link only to the owner and to approved students */}
+                <div>
+                  <dt>Where</dt>
+                  <dd>{post.isOnline ? 'Online' : 'In person'}</dd>
+                  {!post.isOnline && post.place && <dd className="detail-note">{post.place}</dd>}
+                  {post.isOnline && post.place && (
+                    <dd>
+                      <a href={post.place} target="_blank" rel="noreferrer">
+                        Open the meeting ↗
+                      </a>
+                    </dd>
+                  )}
+                  {post.isOnline && !post.place && !isOwner && (
+                    <dd className="detail-note">You get the link when {post.owner.firstName} approves your lesson.</dd>
+                  )}
+                </div>
+              </dl>
+            </aside>
           </div>
+
+          {/* Phones: the button stays at the bottom of the screen (a paused offer has no button) */}
+          {(isOwner || post.isActive) && (
+            <div className="glass detail-dock">
+              <span className="detail-dock-text">{formatPrice(post.pricePerSession)}</span>
+              {mainButton('')}
+            </div>
+          )}
         </>
       )}
     </div>
