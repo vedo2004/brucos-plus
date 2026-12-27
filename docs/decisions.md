@@ -1011,3 +1011,17 @@ decision written here won't be "forgotten" in a teammate's session.
   `cardTransition.ts` gives the two boxes their names only during the movement, because a name may exist once on a
   page. It waits at most 100 ms for the picture, or the screen freezes. The browser's own back button goes back
   without it. Older browsers and "Reduce motion": a normal link.
+- 2026-12-27 — UI-12: ticked documents are saved now, in the browser (`localStorage`, one list per student and guide).
+  Replaces "Ticked documents aren't saved". No table: it's a personal checklist, so it doesn't follow to another device.
+- 2026-12-27 — INS-19: tutors see their approved lessons (found by test users: after Approve a lesson was nowhere).
+  They are in Upcoming and History, above the booked ones, not in a sixth tab. Own route `/appointments/teaching`,
+  because `/received` is also loaded for the navbar's number. Tutors get Add to Google Calendar too now (replaces
+  "only the student", INS-14, 23 Dec: there was no list of approved lessons then).
+- 2026-12-27 — INS-19: the tutor gets the student's email once the request is approved, as the student gets the tutor's
+  (INS-18). Only students can cancel, so the tutor needs a way to say "I can't come".
+- 2026-12-27 — AUTH-14: students can delete their own account. It asks for the password, so someone at an open laptop
+  can't do it. A wrong one answers 400, like AUTH-09. Admins can't: they only come from the seed (ADM-01).
+- 2026-12-27 — AUTH-14: the other person in a booked lesson gets no message (the lesson is deleted too). The pop-up says
+  so. Accepted for this project, like ADM-07.
+- 2026-12-27 — AUTH-14: the pop-up is a `<dialog>`, like the dropdowns (UI-10): no Bootstrap JavaScript needed. `logout`
+  runs in `startTransition` together with `navigate`, or ProtectedRoute redirects first and the message is lost.

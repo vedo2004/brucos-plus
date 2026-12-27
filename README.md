@@ -19,6 +19,7 @@ npm run dev                   # http://localhost:3000
 
 # Frontend (terminal 2)
 cd client
+cp .env.example .env          # optional: your Google Maps key, for the maps
 npm install
 npm run dev                   # http://localhost:5173
 ```
@@ -32,8 +33,8 @@ Reset to a clean demo state any time (in `server/`): `npx prisma migrate reset`.
 | Student | kenan.demo@unsa.ba | same as above |
 | Student | lejla.demo@unsa.ba | same as above |
 
-The demo students have posts, appointments and ratings. A student you register yourself
-gets a verification link by email — or, without `SMTP_USER`/`SMTP_PASS` in `server/.env`,
+The demo students have tutoring offers, lessons and ratings. A student you register yourself
+(with a student email of UNSA, IUS, SSST or IBU) gets a verification link by email — or, without `SMTP_USER`/`SMTP_PASS` in `server/.env`,
 printed in the server terminal. Open it, then log in.
 
 ## Project docs

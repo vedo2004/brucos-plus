@@ -126,7 +126,7 @@ On the frontend nothing extra is needed: `api.get(...)` already sends the token,
 goes into its section's routes file (`client/src/routes/`), which `App.tsx` already wraps in
 `<ProtectedRoute>` — see "Routes: one file per section" in section 5.
 
-### The "me" routes: profile and password (AUTH-08, AUTH-09)
+### The "me" routes: profile, password, delete account (AUTH-08, AUTH-09, AUTH-14)
 All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
 
 | Endpoint | Body | Does | Answers |
@@ -135,6 +135,7 @@ All in `src/routes/users.ts`, mounted at `/api/users`, each with `requireAuth`:
 | `PUT /me/password` | `currentPassword, newPassword` | bcrypt-compares the current one, checks AUTH-03, saves the new hash | `{ message }` |
 | `POST /me/avatar` | `multipart/form-data`, file in the field `avatar` | AUTH-04: checks it's a JPG/PNG ≤ 2 MB, saves it under a new name, deletes the old file | `{ user }` |
 | `DELETE /me/avatar` | — | Sets `avatarUrl` to `null`, deletes the file (200 also without a picture) | `{ user }` |
+| `DELETE /me` | `password` | AUTH-14: bcrypt-compares the password, deletes the user (cascade, like ADM-06), then the picture file. 403 for admins | `{ message }` |
 
 - **Whose data = `req.user.id` from the token.** Never read an id, `email` or `role` from the
   body — they aren't in `data`, so they can't change, even when sent from DevTools.
@@ -610,6 +611,20 @@ render it with one line (`<ChangePasswordForm />`). Keeps the page short enough 
 - Edit profile: university and email are shown **disabled** (not changeable); the faculty
   dropdown lists only the student's own university. The form state is `ProfileForm | null`,
   filled when Edit is clicked (`startEditing`).
+
+### A pop-up window (AUTH-14, `DeleteAccount`)
+`<dialog ref={popup} className="popup" onClose={…}>` next to the button that opens it with
+`popup.current?.showModal()`. The browser puts it above everything, darkens the page (`::backdrop`), closes it on
+Escape and puts the cursor in the first field. `onClose` runs after every way of closing: empty the fields there.
+- **After deleting:** `navigate('/login', { state: { message } })` and `startTransition(() => logout())`. React
+  Router changes pages in a *transition* (React may do it a moment later). A plain `logout()` would be faster, so
+  ProtectedRoute would redirect to `/login` by itself, without the message.
+
+### Remembering something in the browser (UI-12, ticked documents)
+`StudentGuideDetailPage` saves the ticks in `localStorage`, which holds only text: `JSON.stringify` when saving,
+`JSON.parse` when reading. The key has the user's and the guide's id, so students on one laptop don't share a list.
+Only documents that are still in the guide are counted. Use this for small personal things only: it stays in one
+browser, and the server never sees it.
 
 ### One-time actions when a page opens (StrictMode)
 `main.tsx` wraps the app in `<StrictMode>`, which in **development** runs every `useEffect`

@@ -139,6 +139,7 @@ client/                      React app, dev server http://localhost:5173
                              turn in and out),
                              AnimatedBackground (3 drifting color clouds),
                              ChangePasswordForm (AUTH-09: current/new/confirm, own state),
+                             DeleteAccount (AUTH-14: button + pop-up; for another pop-up use <dialog className="popup">),
                              Avatar (AUTH-04: picture or initials in a circle, size prop;
                              takes any { firstName, lastName, avatarUrl }), AvatarUpload
                              (picture + Upload/Replace/Remove; used on Profile + welcome page;
@@ -266,9 +267,9 @@ client/                      React app, dev server http://localhost:5173
                              optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
                              MyAppointmentsList (INS-09: Upcoming and History, one
                              component with view="upcoming" | "history"; INS-10: rate the
-                             instructor on completed lessons; INS-14: Google Calendar link on approved ones; INS-12: cancel)
-  src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns,
-                             show-password checkbox), CheckEmailPage (reads email from
+                             instructor on completed lessons; INS-14: Google Calendar link on approved ones; INS-12: cancel),
+                             TeachingList (INS-19: the lessons I teach, above MyAppointmentsList)
+  src/pages/auth/            RegisterPage (linked university → faculty → program dropdowns), CheckEmailPage (reads email from
                              navigate state), LoginPage (after saveLogin its "already
                              logged in" guard is the only redirect: to `state.from` if an intro
                              page sent one (AUTH-07; only addresses starting with a single "/"),
@@ -374,6 +375,7 @@ server/                      Express API, http://localhost:3000
   src/routes/users.ts        /api/users (requireAuth per route): PUT /me (AUTH-08 profile),
                              PUT /me/password (AUTH-09), POST /me/avatar (AUTH-04 upload or
                              replace, multer field "avatar"), DELETE /me/avatar (remove)
+                             + AUTH-14: DELETE /me (delete my account, needs the password)
   src/routes/admin.ts        /api/admin router: router.use(requireAuth, requireAdmin) guards
                              every route in it; GET /users?search=, DELETE /users/:id (ADM-06,
                              also deletes the user's picture file)
@@ -396,6 +398,7 @@ server/                      Express API, http://localhost:3000
                              the post and its owner's public info; INS-10: and myRating)
                              + INS-12: PATCH /:id/cancel (requester; PENDING or APPROVED, not
                              started; optional reason); /received also lists CANCELLED ones
+                             + INS-19: GET /teaching (approved lessons on my posts, with the student's email)
   src/routes/holidays.ts     INS-15: GET /api/holidays (today → +30 days)
   src/routes/instructors.ts  INS-10: PUT /api/instructors/:id/rating (create or change your score;
                              403 without a completed lesson with them)
@@ -501,7 +504,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
 ## Key domain rules (easy to get wrong)
 
 - Email domain must match the chosen university, subdomains allowed
-  (UNSA `unsa.ba`, IUS `ius.edu.ba`, SSST `ssst.edu.ba`, IBU `ibu.edu.ba`).
+  (UNSA `unsa.ba`, IUS `student.ius.edu.ba`, SSST `stu.ssst.edu.ba`, IBU `stu.ibu.edu.ba`).
 - Password: ≥ 8 chars, at least one letter and one digit.
 - Unverified users cannot log in. Login error never says which field was wrong.
 - Forgot-password always answers "If an account exists, we sent a reset link".
@@ -531,6 +534,7 @@ docs/                        requirements, how-it-works, decisions, setup, workf
   Deleting a user deletes their posts, appointments (also others' bookings on their posts),
   ratings and email tokens (`onDelete: Cascade`), then their picture file
   (`deleteAvatarFile`, after the database delete).
+- Delete my account (AUTH-14): needs the password (wrong → 400); deletes the same things as ADM-06. Admins get 403.
 - Dormitories (ADM-03): all 12 fields required. `pricePerMonth` = the **cheapest** room, whole KM
   0–2000 (0 is allowed, NFR-02), shown as "from … KM / month". Latitude 42.5–45.3 and longitude
   15.7–19.7 (roughly Bosnia and Herzegovina; also catches the two swapped — Sarajevo is 43.8,
@@ -597,9 +601,9 @@ npm run typecheck           # tsc, no output = OK
 npm install
 npm run dev                 # http://localhost:5173
 npm run build               # type check + production build
-npm run lint                # oxlint: 3 known warnings — AuthContext.tsx and
-                            # PendingRequestsContext.tsx (accepted), AllPostsList.tsx
-                            # set-state-in-effect (INS, not fixed yet)
+npm run lint                # oxlint: 4 known warnings — AuthContext.tsx and
+                            # PendingRequestsContext.tsx (accepted), two in AllPostsList.tsx
+                            # (set-state-in-effect, INS, not fixed)
 
 # useful (server/)
 npx prisma studio           # browse the database at http://localhost:5555
@@ -897,6 +901,12 @@ their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep
   ScholarshipDetailPage and PostDetailPage share one layout: `.detail-hero`, `.detail-main` (made of `DetailSection`),
   `.detail-side`, `.detail-dock` (phones). `CardLink` / `BackLink` + `cardTransition.ts` move the card (View
   Transitions). `daysLeftText` is in `dates.ts` now. Client only: no migration, no package.
+- UI-12 saved ticks (PR #98, 27 Dec): ticked documents on a guide page stay in `localStorage`
+  (`brucos_documents_<userId>_<guideId>`). Client only.
+- INS-19 Tutor's lessons (PR #99, 27 Dec): `GET /api/appointments/teaching`, `TeachingList` on top of Upcoming and
+  History, a message after Approve. No migration, no package.
+- AUTH-14 Delete account (PR #100, 27 Dec): `DELETE /api/users/me` with the password, `DeleteAccount` (button and
+  pop-up) on the profile page, `.popup` in `index.css`. No migration, no package.
 
 **Testing tip:** to verify a student you registered, open the link from the email — or, without
 SMTP settings in `server/.env`, copy it from the server terminal. No Prisma Studio needed.
@@ -904,9 +914,7 @@ University mail may put Brucoš+ emails in Junk/quarantine: add `brucos.plus.tea
 Safe senders. **Demo plan B:** comment out the two `SMTP_` lines → every link is printed in the
 server terminal.
 
-**Next:** no feature freeze any more; submission Sunday 27 Dec. All auth requirements and ADM-01–07 are done, and so are UI-01 to UI-12. Vedad: polish redesigns of his own pages (admin
-panel next, then profile — mockup first, one branch each), ADM-08
-if time allows, docs. ADM-04 form: fields for
-a guide's places (LIFE-06 table `GuideLocation` exists, seed-only so far). Show a person's picture
-with `<Avatar user={...} />` (e.g. post owners in Instructions: select `firstName`, `lastName`,
-`avatarUrl`).
+**Next:** the submission is Sunday 27 Dec. All auth requirements, ADM-01–07, all INS and UI-01 to UI-12 are done. Ideas for
+later: a redesign of the admin panel (mockup first), ADM-08, fields for a guide's places in the ADM-04 form (table
+`GuideLocation` exists, seed-only so far). Not tested in Safari: PRs #98–#100. Show a person's picture with
+`<Avatar user={...} />` (select `firstName`, `lastName`, `avatarUrl`).
