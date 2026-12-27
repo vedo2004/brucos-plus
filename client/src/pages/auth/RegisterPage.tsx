@@ -5,6 +5,7 @@ import type { University } from '../../types'
 import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 import CenteredCard from '../../components/CenteredCard'
+import PasswordInput from '../../components/PasswordInput'
 import Dropdown from '../../components/Dropdown'
 
 type RegisterForm = {
@@ -37,7 +38,6 @@ export default function RegisterPage() {
 
   const [universities, setUniversities] = useState<University[]>([])
   const [loadingUniversities, setLoadingUniversities] = useState(true)
-    const [showPassword, setShowPassword] = useState(false)
 
   const [form, setForm] = useState<RegisterForm>(emptyForm)
   const [error, setError] = useState<string | null>(null)
@@ -231,11 +231,9 @@ if (loadingUniversities) return <Loading />
 
           <div className="mb-3">
             <label htmlFor="password" className="form-label">Password</label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type={showPassword ? 'text' : 'password'}
-              className="form-control"
               value={form.password}
               onChange={handleChange}
               autoComplete="new-password"
@@ -247,11 +245,9 @@ if (loadingUniversities) return <Loading />
 
           <div className="mb-3">
             <label htmlFor="confirmPassword" className="form-label">Confirm password</label>
-            <input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type={showPassword ? 'text' : 'password'}
-              className="form-control"
               value={form.confirmPassword}
               onChange={handleChange}
               autoComplete="new-password"
@@ -259,19 +255,6 @@ if (loadingUniversities) return <Loading />
             />
           </div>
         </fieldset>
-
-        <div className="form-check mb-4">
-          <input
-            id="showPassword"
-            type="checkbox"
-            className="form-check-input"
-            checked={showPassword}
-            onChange={(event) => setShowPassword(event.target.checked)}
-          />
-          <label htmlFor="showPassword" className="form-check-label">
-            Show password
-          </label>
-        </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
           {submitting ? 'Creating account…' : 'Create account'}

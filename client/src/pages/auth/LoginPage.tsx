@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import type { User } from '../../types'
 import ErrorMessage from '../../components/ErrorMessage'
 import CenteredCard from '../../components/CenteredCard'
+import PasswordInput from '../../components/PasswordInput'
 
 type LoginResponse = {
   token: string
@@ -16,7 +17,6 @@ export default function LoginPage() {
   const { user, saveLogin } = useAuth()
 
   const [form, setForm] = useState({ email: '', password: '' })
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
@@ -24,7 +24,7 @@ export default function LoginPage() {
   const [resendMessage, setResendMessage] = useState<string | null>(null) // green success text or null for none
   const [resending, setResending] = useState(false) // true while waiting for server so that the button is disabled
   const [firstLogin, setFirstLogin] = useState(false) // AUTH-04: from the login answer
-  
+
   // AUTH-07: a section's intro page sends the address the visitor wanted (state.from), e.g. /scholarships/3.
   // Only an address inside Brucoš+ is used: it must start with one "/" ("//evil.com" would leave the site).
   // Without one (the navbar's Log in, a bookmark), we go to the home page as before.
@@ -123,13 +123,11 @@ export default function LoginPage() {
           />
         </div>
 
-        <div className="mb-3">
+        <div className="mb-4">
           <label htmlFor="password" className="form-label">Password</label>
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type={showPassword ? 'text' : 'password'}
-            className="form-control"
             value={form.password}
             onChange={handleChange}
             autoComplete="current-password"
@@ -138,19 +136,6 @@ export default function LoginPage() {
           <div className="text-end mt-1">
             <Link to="/forgot-password" className="small">Forgot password?</Link>
           </div>
-        </div>
-
-        <div className="form-check mb-4">
-          <input
-            id="showPassword"
-            type="checkbox"
-            className="form-check-input"
-            checked={showPassword}
-            onChange={(event) => setShowPassword(event.target.checked)}
-          />
-          <label htmlFor="showPassword" className="form-check-label">
-            Show password
-          </label>
         </div>
 
         <button type="submit" className="btn btn-primary w-100" disabled={submitting}>
