@@ -35,7 +35,7 @@ Content-Type: application/json
   "course": "Testing",
   "description": "Only for testing the booking routes.",
   "experience": "X",
-  "skills": "X",
+  "skills": "X", "place": "Library",
   "sessionLength": 60,
   "studyProgramId": {{loginAmina.response.body.user.studyProgramId}},
   "availability": [
@@ -90,15 +90,15 @@ Authorization: Bearer {{kenanToken}}
 GET {{baseUrl}}/posts/{{testPostId}}/slots
 Authorization: Bearer {{kenanToken}}
 
-### 12. Amina asks for her own post → 403 "You can't book your own post"
+### 12. Amina asks for her own post → 403 "You can't book your own offer"
 GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
 Authorization: Bearer {{aminaToken}}
 
-### 13. Kenan, Amina's paused post (send 3 first) → 409 "This post is paused and cannot be booked"
+### 13. Kenan, Amina's paused post (send 3 first) → 409 "This offer is paused and cannot be booked"
 GET {{baseUrl}}/posts/{{pausedPostId}}/slots?date={{tomorrow}}
 Authorization: Bearer {{kenanToken}}
 
-### 14. A post that doesn't exist → 404 "Post not found"
+### 14. A post that doesn't exist → 404 "Offer not found"
 GET {{baseUrl}}/posts/99999/slots?date={{tomorrow}}
 Authorization: Bearer {{kenanToken}}
 
@@ -112,14 +112,14 @@ GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{tomorrow}}
 GET {{baseUrl}}/posts/{{testPostId}}/slots?date={{$datetime "YYYY-MM-DD" 2 d}}
 Authorization: Bearer {{kenanToken}}
 
-### 17. 4 sessions (send 16 first) → 400 "Sessions must be a whole number from 1 to 3"
+### 17. 4 sessions (send 16 first) → 400 "Lessons must be a whole number from 1 to 3"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 4 }
 
-### 18. Sessions as text "2" (send 16 first) → 400 "Sessions must be a whole number from 1 to 3"
+### 18. Sessions as text "2" (send 16 first) → 400 "Lessons must be a whole number from 1 to 3"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
@@ -133,7 +133,7 @@ Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "hello", "sessions": 1 }
 
-### 20. A moment that isn't one of the start times (now + 2 days) → 400 "That time is not one of this post's start times"
+### 20. A moment that isn't one of the start times (now + 2 days) → 400 "That time is not one of this offer's start times"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
@@ -147,7 +147,7 @@ Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "{{$datetime iso8601 31 d}}", "sessions": 1 }
 
-### 22. 09:30 × 3 (send 16 first) → 400 "The sessions run past the end of this time slot" (the 3rd would be 11:30–12:30)
+### 22. 09:30 × 3 (send 16 first) → 400 "The lessons run past the end of this time slot" (the 3rd would be 11:30–12:30)
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
@@ -168,21 +168,21 @@ Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "{{slotsTomorrow.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
 
-### 25. Amina books her own post (send 16 first) → 403 "You can't book your own post"
+### 25. Amina books her own post (send 16 first) → 403 "You can't book your own offer"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
 
-### 26. Amina's paused post (send 3 and 16 first) → 409 "This post is paused and cannot be booked"
+### 26. Amina's paused post (send 3 and 16 first) → 409 "This offer is paused and cannot be booked"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
 
 { "postId": {{pausedPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 1 }
 
-### 27. A post that doesn't exist (send 16 first) → 404 "Post not found"
+### 27. A post that doesn't exist (send 16 first) → 404 "Offer not found"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
@@ -197,7 +197,7 @@ Content-Type: application/json
 
 { "postId": {{testPostId}}, "startTime": "{{slotsDay2.response.body.$.slots[0].times[0].startTime}}", "sessions": 2, "studentNote": "Please go slowly, I'm a beginner." }
 
-### 29. Kenan again, 10:30 (send 28 first) → 409 "You already have a pending request for this post…"
+### 29. Kenan again, 10:30 (send 28 first) → 409 "You already have a pending request for this offer…"
 POST {{baseUrl}}/appointments
 Authorization: Bearer {{kenanToken}}
 Content-Type: application/json
@@ -257,7 +257,7 @@ GET {{baseUrl}}/appointments/received
 ### ───────────── PATCH /appointments/:id/approve (INS-07) ─────────────
 ### Run `npx prisma db seed` again to reset Lejla's request before repeating 39–45.
 
-### 39. Amina approves Kenan's request (send 1 and 36 first) → 403 "Only the post owner can answer this request"
+### 39. Amina approves Kenan's request (send 1 and 36 first) → 403 "Only the tutor can answer this request"
 PATCH {{baseUrl}}/appointments/{{requestId}}/approve
 Authorization: Bearer {{aminaToken}}
 
@@ -287,7 +287,7 @@ PATCH {{baseUrl}}/appointments/{{requestId}}/approve
 ### ───────────── PATCH /appointments/:id/decline (INS-07) ─────────────
 ### Run `npx prisma db seed` first (40 approved Lejla's request), then send 0, 1 and 36.
 
-### 46. Amina declines Kenan's request → 403 "Only the post owner can answer this request"
+### 46. Amina declines Kenan's request → 403 "Only the tutor can answer this request"
 PATCH {{baseUrl}}/appointments/{{requestId}}/decline
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
@@ -334,6 +334,7 @@ PATCH {{baseUrl}}/appointments/{{requestId}}/decline
 ###     "Discrete math without panic" 3 days ago 16:00–17:30, APPROVED (past → History),
 ###     "Programming 1 exam prep (C++)" tomorrow 09:00–10:00, APPROVED (upcoming).
 ###     Each has post.owner = Amina with id, firstName, lastName, avatarUrl, and NO email.
+###     INS-18: both are approved, so each has "tutorEmail": "amina.demo@unsa.ba" and post.place (the second one the link).
 GET {{baseUrl}}/appointments/mine
 Authorization: Bearer {{kenanToken}}
 
@@ -345,7 +346,7 @@ Authorization: Bearer {{loginLejla.response.body.token}}
 
 ### 56. ✅ Amina's appointments (send 1 first) → 200, TWO, soonest first:
 ###     "Python from zero" 5 days ago 18:00–19:00, APPROVED (past), post.owner = Kenan, "myRating": null
-###     "Accounting basics in 30 minutes" in 4 days 12:00–12:30, DECLINED,
+###     "Accounting basics in 30 minutes" in 4 days 12:00–12:30, DECLINED, "tutorEmail": null, post.place null (INS-18),
 ###     "ownerMessage": "I'm away that day, please pick another time.", pricePerSession 10, post.owner = Lejla
 GET {{baseUrl}}/appointments/mine
 Authorization: Bearer {{aminaToken}}
@@ -434,7 +435,7 @@ Content-Type: application/json
 
 { "score": 5 }
 
-### 70. An instructor that doesn't exist → 404 "Instructor not found"
+### 70. An instructor that doesn't exist → 404 "Tutor not found"
 PUT {{baseUrl}}/instructors/99999/rating
 Authorization: Bearer {{aminaToken}}
 Content-Type: application/json
@@ -486,7 +487,7 @@ PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
 PATCH {{baseUrl}}/appointments/abc/cancel
 Authorization: Bearer {{kenanToken}}
 
-### 80. An appointment that doesn't exist → 404 "Appointment not found"
+### 80. An appointment that doesn't exist → 404 "Lesson not found"
 PATCH {{baseUrl}}/appointments/99999/cancel
 Authorization: Bearer {{kenanToken}}
 
@@ -501,11 +502,11 @@ Content-Type: application/json
 
 { "reason": "01234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789x" }
 
-### 83. Amina cancels her declined request → 409 "This appointment was already declined or cancelled"
+### 83. Amina cancels her declined request → 409 "This lesson was already declined or cancelled"
 PATCH {{baseUrl}}/appointments/{{aminaDeclinedId}}/cancel
 Authorization: Bearer {{aminaToken}}
 
-### 84. Kenan cancels his lesson from 3 days ago → 409 "This appointment has already started, so it can't be cancelled"
+### 84. Kenan cancels his lesson from 3 days ago → 409 "This lesson has already started, so it can't be cancelled"
 PATCH {{baseUrl}}/appointments/{{kenanPastId}}/cancel
 Authorization: Bearer {{kenanToken}}
 
@@ -516,7 +517,7 @@ Content-Type: application/json
 
 { "reason": "  I have an exam at that time.  " }
 
-### 86. Lejla cancels it again (send 85 first) → 409 "This appointment was already declined or cancelled"
+### 86. Lejla cancels it again (send 85 first) → 409 "This lesson was already declined or cancelled"
 PATCH {{baseUrl}}/appointments/{{requestId}}/cancel
 Authorization: Bearer {{loginLejla.response.body.token}}
 
