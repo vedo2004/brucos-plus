@@ -90,7 +90,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       })
     } catch (err) {
       // The server's 400 message ("Lecture title is required", …) shows above the form
-      setError(err instanceof Error ? err.message : 'Saving the post failed')
+      setError(err instanceof Error ? err.message : 'Saving the offer failed')
     } finally {
       setSubmitting(false)
     }
@@ -101,7 +101,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
       <ErrorMessage message={error} />
 
       <div className="mb-3">
-        <label htmlFor="title" className="form-label">Lecture title</label>
+        <label htmlFor="title" className="form-label">Lesson title</label>
         <input
           id="title"
           name="title"
@@ -147,7 +147,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
           rows={4}
           value={form.description}
           onChange={handleChange}
-          placeholder="What will you cover in a session?"
+          placeholder="What will you cover in a lesson?"
           required
         />
       </div>
@@ -181,10 +181,10 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
 
       <div className="row">
         <div className="col-sm-6 mb-3">
-          <label htmlFor="sessionLength" className="form-label">Session length</label>
+          <label htmlFor="sessionLength" className="form-label">Lesson length</label>
           <Dropdown
             id="sessionLength"
-            label="Session length"
+            label="Lesson length"
             value={form.sessionLength}
             onChange={(value) => setField('sessionLength', value)}
             options={SESSION_LENGTHS.map((minutes) => ({ value: String(minutes), label: `${minutes} minutes` }))}
@@ -192,7 +192,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         </div>
 
         <div className="col-sm-6 mb-3">
-          <label htmlFor="pricePerSession" className="form-label">Price per session (KM)</label>
+          <label htmlFor="pricePerSession" className="form-label">Price per lesson (KM)</label>
           <input
             id="pricePerSession"
             name="pricePerSession"
@@ -205,7 +205,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
             onChange={handleChange}
             placeholder="Free"
           />
-          <div className="form-text">Leave empty for a free session.</div>
+          <div className="form-text">Leave empty for a free lesson.</div>
         </div>
       </div>
 
@@ -230,7 +230,7 @@ export default function PostForm({ initial, submitLabel, onSubmit }: Props) {
         <label htmlFor="contactByEmail" className="form-check-label">
           Also open to other times by email
         </label>
-        <div className="form-text">Students will see an "Email" link on your post for times outside your slots.</div>
+        <div className="form-text">Students will see an "Email" link on your offer for times outside your slots.</div>
       </div>
 
       <button type="submit" className="btn btn-primary" disabled={submitting}>

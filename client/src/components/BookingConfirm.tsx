@@ -44,7 +44,7 @@ export default function BookingConfirm({
         </div>
         <div className="col-6 col-md-3">
           <div className="booking-summary-box">
-            <div className="small text-body-secondary">Instructor</div>
+            <div className="small text-body-secondary">Tutor</div>
             <div className="fw-bold">{instructorName}</div>
           </div>
         </div>
@@ -70,7 +70,7 @@ export default function BookingConfirm({
       />
       <div className="d-flex justify-content-between small text-body-secondary mt-2">
         <span>
-          {ownerFirstName} approves or declines your request. You can follow it in Instructions, under Upcoming.
+          {ownerFirstName} approves or declines your request. You can follow it in Tutoring, under Upcoming.
         </span>
         <span>
           {note.length}/{MAX_NOTE_LENGTH}

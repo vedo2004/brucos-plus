@@ -117,9 +117,9 @@ export default function BookingPage() {
   // the same cases (403 own post, 409 paused), so these messages aren't the only protection.
   let blocked: string | null = null
   if (post !== null && post.ownerId === user?.id) {
-    blocked = "This is your own post, so you can't book it."
+    blocked = "This is your own offer, so you can't book it."
   } else if (post !== null && !post.isActive) {
-    blocked = "This post is paused, so it can't be booked right now."
+    blocked = "This offer is paused, so it can't be booked right now."
   }
 
   // INS-06: picking another day forgets the picked times (they belonged to the old day)
@@ -188,7 +188,7 @@ export default function BookingPage() {
   return (
     <div className="container py-5">
       <Link to={`/instructions/${id}`} className="d-inline-block mb-4">
-        ← Back to post
+        ← Back to offer
       </Link>
 
       {loading && <Loading />}

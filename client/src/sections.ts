@@ -50,12 +50,12 @@ export const SECTION_INFO: Record<SectionKey, Section> = {
   },
   instructions: {
     path: '/instructions',
-    title: 'Instructions',
+    title: 'Tutoring',
     description: 'Peer tutoring: learn from students who already passed the course, or teach one yourself.',
     points: [
       'Tutors for your course, filtered by study program',
-      "Each tutor's price, session length and rating",
-      'Book a session in a free time slot',
+      "Each tutor's price, lesson length and rating",
+      'Book a lesson in a free time slot',
       'Offer your own lessons, free or paid',
     ],
   },

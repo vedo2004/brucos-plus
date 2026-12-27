@@ -43,9 +43,9 @@ export default function EditPostPage() {
   if (loading) {
     content = <Loading />
   } else if (error || !post) {
-    content = <ErrorMessage message={error ?? 'Post not found'} />
+    content = <ErrorMessage message={error ?? 'Offer not found'} />
   } else if (post.ownerId !== user?.id) {
-    content = <ErrorMessage message="You can only edit your own posts." />
+    content = <ErrorMessage message="You can only edit your own offers." />
   } else {
     content = (
       <div className="card">
@@ -61,8 +61,8 @@ export default function EditPostPage() {
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader
-            title="Edit post"
-            subtitle="Change your post's details."
+            title="Edit offer"
+            subtitle="Change your offer's details."
             actions={
               <Link to={MY_POSTS} className="btn btn-outline-secondary">
                 Cancel

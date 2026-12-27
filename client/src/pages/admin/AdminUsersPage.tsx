@@ -165,7 +165,7 @@ export default function AdminUsersPage() {
                         {confirmingId === user.id ? (
                           <>
                             <p className="small mb-2">
-                              Delete this user? Their posts, appointments and ratings are deleted too. This
+                              Delete this user? Their offers, lessons and ratings are deleted too. This
                               can't be undone.
                             </p>
                             {/* Shown here, in the card, so the admin sees it without scrolling up */}

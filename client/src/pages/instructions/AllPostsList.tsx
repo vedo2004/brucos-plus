@@ -122,14 +122,14 @@ export default function AllPostsList() {
   }, [selectedProgram, search, freeOnly])
 
   // INS-17: the text for an empty list depends on which filters are on
-  let emptyText = 'No posts yet. Check back later, or click "New post" to offer tutoring.'
+  let emptyText = 'No tutors yet. Check back later, or click "Offer tutoring" to be the first.'
   if (search !== '' || freeOnly) {
     emptyText =
       selectedProgram === ''
-        ? 'No posts match these filters. Change or clear them to see more posts.'
-        : 'No posts in this study program match these filters. Choose "All programs" to look in every program.'
+        ? 'No offers match these filters. Change or clear them to see more.'
+        : 'No offers in this study program match these filters. Choose "All programs" to look in every program.'
   } else if (selectedProgram !== '') {
-    emptyText = 'No posts for this study program yet. Choose "All programs" above to see every program.'
+    emptyText = 'No tutors for this study program yet. Choose "All programs" above to see every program.'
   }
 
   return (
@@ -206,7 +206,7 @@ export default function AllPostsList() {
                 </p>
 
                 <p className="small mb-1">
-                  <span className="text-body-secondary">Session:</span> {post.sessionLength} min
+                  <span className="text-body-secondary">Lesson:</span> {post.sessionLength} min
                 </p>
                 <p className="small mb-3">
                   <span className="text-body-secondary">Price:</span>{' '}

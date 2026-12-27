@@ -10,7 +10,7 @@ const SECTIONS = [
   { path: '/admin/dormitories', label: 'Dormitories' },
   { path: '/admin/guides', label: 'Student life guides' },
   { path: '/admin/scholarships', label: 'Scholarships' },
-  { path: '/admin/instructions', label: 'Instructions' },
+  { path: '/admin/instructions', label: 'Tutoring' },
 ]
 
 export default function AdminLayout() {

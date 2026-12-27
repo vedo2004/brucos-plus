@@ -68,7 +68,7 @@ export default function PostDetailPage() {
   return (
     <div className="container py-5">
       <Link to={backTo} className="d-inline-block mb-4">
-        ← Back to Instructions
+        ← Back to Tutoring
       </Link>
 
       {loading && <Loading />}
@@ -87,7 +87,7 @@ export default function PostDetailPage() {
               ) : (
                 post.isActive && (
                   <Link to={`/instructions/${post.id}/book`} className="btn btn-primary">
-                    Book appointment
+                    Book a lesson
                   </Link>
                 )
               )
@@ -99,8 +99,8 @@ export default function PostDetailPage() {
             <div className="alert alert-secondary">
               <span className="badge text-bg-secondary me-2">Paused</span>
               {isOwner
-                ? "Other students can't book this post until you resume it."
-                : "This post is paused, so it can't be booked right now."}
+                ? "Other students can't book this offer until you resume it."
+                : "This offer is paused, so it can't be booked right now."}
             </div>
           )}
 
@@ -113,11 +113,11 @@ export default function PostDetailPage() {
                   <p className="fw-semibold mb-0">{post.sessionLength} min</p>
                 </div>
                 <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Price per session</p>
+                  <p className="small text-body-secondary mb-1">Price per lesson</p>
                   <p className="fw-semibold mb-0">{formatPrice(post.pricePerSession)}</p>
                 </div>
                 <div className="col-12 col-sm-4">
-                  <p className="small text-body-secondary mb-1">Instructor</p>
+                  <p className="small text-body-secondary mb-1">Tutor</p>
                   {/* INS-11: the instructor's average as stars with "4.3 (12)", or only "No ratings yet" */}
                   <div className="d-flex align-items-center gap-2">
                     <Avatar user={post.owner} size={36} />

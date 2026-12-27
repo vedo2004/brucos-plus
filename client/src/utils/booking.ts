@@ -176,7 +176,7 @@ export function formatSelection(slots: DaySlot[], selection: Selection, sessionL
 
 // INS-06: "1 session" / "2 sessions"
 export function formatSessions(count: number): string {
-  return count === 1 ? '1 session' : `${count} sessions`
+  return count === 1 ? '1 lesson' : `${count} lessons`
 }
 
 // INS-06: the total price: sessions × price per session. null (free post) stays null → "Free".

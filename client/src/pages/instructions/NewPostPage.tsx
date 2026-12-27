@@ -20,8 +20,8 @@ export default function NewPostPage() {
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader
-            title="New post"
-            subtitle="Offer tutoring for a course you know well."
+            title="Offer tutoring"
+            subtitle="Help other students with a course you know well."
             actions={
               <Link to="/instructions" className="btn btn-outline-secondary">
                 Cancel
@@ -30,7 +30,7 @@ export default function NewPostPage() {
           />
           <div className="card">
             <div className="card-body p-4">
-              <PostForm submitLabel="Publish post" onSubmit={createPost} />
+              <PostForm submitLabel="Publish offer" onSubmit={createPost} />
             </div>
           </div>
         </div>

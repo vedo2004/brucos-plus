@@ -90,7 +90,7 @@ export default function Navbar(){
                   to={pendingCount > 0 ? '/instructions?tab=received' : '/instructions'}
                   onClick={closeMenu}
                 >
-                  Instructions
+                  Tutoring
                   {pendingCount > 0 && (
                     <span className="badge rounded-pill badge-accent ms-1">
                       {pendingCount}

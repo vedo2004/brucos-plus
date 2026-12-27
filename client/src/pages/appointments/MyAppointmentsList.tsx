@@ -135,7 +135,7 @@ export default function MyAppointmentsList({ view }: Props) {
 
       {shown.length === 0 && !error && (
         <EmptyState
-          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Find a tutor in All posts.'}
+          text={isHistory ? 'Your past lessons will show here.' : 'No upcoming lessons. Book one under Find a tutor.'}
         />
       )}
 
@@ -305,7 +305,7 @@ export default function MyAppointmentsList({ view }: Props) {
                           onClick={() => openRating(appointment)}
                           disabled={saving}
                         >
-                          Rate instructor
+                          Rate tutor
                         </button>
                       ) : (
                         <div className="d-flex flex-wrap align-items-center gap-3">
