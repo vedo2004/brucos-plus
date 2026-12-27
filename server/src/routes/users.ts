@@ -171,4 +171,38 @@ router.delete('/me/avatar', requireAuth, async (req, res) => {
   res.json({ user })
 })
 
+// AUTH-14: delete my own account. The password proves it's really the student, not someone at an open
+// laptop. The database also deletes everything that belongs to them (onDelete: Cascade), like ADM-06.
+router.delete('/me', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const me = await prisma.user.findUnique({ where: { id: req.user.id } })
+  if (!me) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  // 1. Admins only come from the seed (ADM-01), so a deleted one could never come back
+  if (me.role === 'ADMIN') {
+    throw new HttpError(403, 'Admin accounts cannot be deleted')
+  }
+
+  // 2. The password must be right
+  const password = req.body?.password
+  if (typeof password !== 'string' || password === '') {
+    throw new HttpError(400, 'Password is required')
+  }
+  const passwordCorrect = await bcrypt.compare(password, me.passwordHash)
+  if (!passwordCorrect) {
+    throw new HttpError(400, 'Password is incorrect')
+  }
+
+  // 3. Delete the user first, then their picture file (same order and reason as ADM-06)
+  await prisma.user.delete({ where: { id: me.id } })
+  await deleteAvatarFile(me.avatarUrl)
+
+  res.json({ message: 'Your account has been deleted.' })
+})
+
 export default router
