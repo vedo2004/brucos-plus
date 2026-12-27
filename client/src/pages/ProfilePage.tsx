@@ -10,6 +10,7 @@ import ChangePasswordForm from '../components/ChangePasswordForm'
 import AvatarUpload from '../components/AvatarUpload'
 import StarRating from '../components/StarRating'
 import Dropdown from '../components/Dropdown'
+import DeleteAccount from '../components/DeleteAccount'
 
 // AUTH-08: the user only stores studyProgramId. Find the program, its faculty and its
 // university in the tree from GET /api/universities.
@@ -267,11 +268,15 @@ export default function ProfilePage() {
                           {myRating === undefined ? '—' : <StarRating rating={myRating} />}
                         </dd>
                       </dl>
-                      {studyPlace && (
-                        <button type="button" className="btn btn-primary mt-4" onClick={startEditing}>
-                          Edit profile
-                        </button>
-                      )}
+                      <div className="d-flex flex-wrap gap-2 mt-4">
+                        {studyPlace && (
+                          <button type="button" className="btn btn-primary" onClick={startEditing}>
+                            Edit profile
+                          </button>
+                        )}
+                        {/* AUTH-14: not for admins (the server refuses them too) */}
+                        {user.role !== 'ADMIN' && <DeleteAccount />}
+                      </div>
                     </>
                   )}
                 </div>
