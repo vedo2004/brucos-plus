@@ -999,3 +999,8 @@ decision written here won't be "forgotten" in a teammate's session.
 - 2026-12-27 — UI-11: `PasswordInput` replaces the "Show password" checkbox. Each field has its own eye.
 - 2026-12-27 — Wording: American spelling in the texts (center, favorite), because "program" is everywhere already.
   "Konkurs" is explained as "a yearly public call (konkurs)".
+- 2026-12-27 — AUTH-02: student-only email domains: IUS `student.ius.edu.ba`, SSST
+  `stu.ssst.edu.ba`, IBU `stu.ibu.edu.ba` (staff addresses without `student.`/`stu.` are refused).
+  UNSA stays `unsa.ba`: every faculty has its own subdomain (etf.unsa.ba, mf.unsa.ba, …), which
+  `emailMatchesDomain` already accepts; UNSA staff can't be told apart from students by address.
+  The scholarships seed looks programs up by domain, so its lookups changed too.
