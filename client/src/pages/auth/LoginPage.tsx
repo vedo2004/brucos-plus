@@ -29,7 +29,8 @@ export default function LoginPage() {
   // Only an address inside Brucoš+ is used: it must start with one "/" ("//evil.com" would leave the site).
   // Without one (the navbar's Log in, a bookmark), we go to the home page as before.
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from
+  const state = location.state as { from?: string; message?: string } | null
+  const from = state?.from
   const backTo = from && from.startsWith('/') && !from.startsWith('//') ? from : '/'
 
   // Logged in (just now, or already before): go back to where the visitor was going.
@@ -93,6 +94,9 @@ export default function LoginPage() {
         </>
       }
     >
+      {/* AUTH-14: "Your account has been deleted." */}
+      {state?.message && <div className="alert alert-success" role="status">{state.message}</div>}
+
       <ErrorMessage message={error} />
 
       {needsVerification && (

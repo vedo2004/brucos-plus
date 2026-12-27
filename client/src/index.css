@@ -2431,3 +2431,33 @@ form .btn:not(.btn-sm, .btn-lg) {
     animation: none;
   }
 }
+
+/* AUTH-14: a pop-up window in the middle of the page (<dialog className="popup">).
+   Solid like the open dropdowns, so the page doesn't show through the text. */
+.popup {
+  width: 32rem; /* on phones the browser makes a <dialog> narrower by itself */
+  padding: 1.5rem;
+  border: 1px solid var(--brucos-glass-border);
+  border-radius: 1.5rem;
+  background-color: var(--brucos-panel);
+  color: var(--brucos-text);
+  box-shadow: 0 20px 56px rgba(11, 17, 32, 0.22);
+}
+.popup[open] {
+  animation: popup-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes popup-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+/* The dark layer over the page */
+.popup::backdrop {
+  background-color: rgba(11, 17, 32, 0.45);
+}
+@media (prefers-reduced-motion: reduce) {
+  .popup[open] {
+    animation: none;
+  }
+}
