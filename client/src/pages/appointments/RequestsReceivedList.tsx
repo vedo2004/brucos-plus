@@ -25,6 +25,7 @@ export default function RequestsReceivedList() {
   const [busyId, setBusyId] = useState<number | null>(null) // the request being answered right now
   const [decliningId, setDecliningId] = useState<number | null>(null) // the card whose reason box is open
   const [reason, setReason] = useState('')
+  const [approvedName, setApprovedName] = useState<string | null>(null) // INS-19: whose request I just approved
   const { refreshPendingCount } = usePendingRequests()
 
   // Loads the list when the tab opens, and again every time reloadKey changes
@@ -40,12 +41,14 @@ export default function RequestsReceivedList() {
   // Approves or declines one request. action is the end of the URL; body is only sent when declining.
   async function answer(request: ReceivedRequest, action: 'approve' | 'decline', body?: { reason: string }) {
     setError(null)
+    setApprovedName(null)
     setBusyId(request.id)
     try {
       await api.patch(`/appointments/${request.id}/${action}`, body)
       // Answered, so it's no longer pending: take it off the list (no need to load the list again)
       setRequests((previous) => previous.filter((r) => r.id !== request.id))
       setDecliningId(null)
+      if (action === 'approve') setApprovedName(request.student.firstName)
       refreshPendingCount() // INS-13: one less in the navbar
     } catch (err) {
       // e.g. 409 "already answered or cancelled": the server's message shows above the list
@@ -77,6 +80,17 @@ export default function RequestsReceivedList() {
   return (
     <>
       <ErrorMessage message={error} />
+
+
+      {/* INS-19: the card disappears after approving, so say where the lesson is now */}
+      {approvedName && (
+        <div className="alert alert-success" role="status">
+          You approved {approvedName}'s request.{' '}
+          <Link to="/tutoring?tab=upcoming" className="alert-link">
+            See it under Upcoming
+          </Link>
+        </div>
+      )}
 
       {waiting.length === 0 && !error && <EmptyState text="No requests are waiting for your answer." />}
 

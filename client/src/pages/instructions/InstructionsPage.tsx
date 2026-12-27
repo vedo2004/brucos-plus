@@ -6,6 +6,7 @@ import AllPostsList from './AllPostsList'
 import MyPostsList from './MyPostsList'
 import MyAppointmentsList from '../appointments/MyAppointmentsList'
 import RequestsReceivedList from '../appointments/RequestsReceivedList'
+import TeachingList from '../appointments/TeachingList'
 
 // INS-02, INS-03, INS-07, INS-09: the five tabs of /tutoring. The open tab is kept in the URL
 // (?tab=mine), so after creating or editing a post you come back to My posts, Refresh keeps the tab,
@@ -80,9 +81,21 @@ export default function InstructionsPage() {
 
       {activeTab === 'all' && <AllPostsList />}
       {activeTab === 'mine' && <MyPostsList />}
-      {activeTab === 'upcoming' && <MyAppointmentsList view="upcoming" />}
+      {activeTab === 'upcoming' && (
+        <>
+          <TeachingList view="upcoming" />
+          <h2 className="h5 mb-3">Lessons you booked</h2>
+          <MyAppointmentsList view="upcoming" />
+        </>
+      )}
       {activeTab === 'received' && <RequestsReceivedList />}
-      {activeTab === 'history' && <MyAppointmentsList view="history" />}
+      {activeTab === 'history' && (
+        <>
+          <TeachingList view="history" />
+          <h2 className="h5 mb-3">Lessons you booked</h2>
+          <MyAppointmentsList view="history" />
+        </>
+      )}
     </div>
   )
 }

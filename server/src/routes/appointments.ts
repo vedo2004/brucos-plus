@@ -245,6 +245,40 @@ router.get('/received', requireAuth, async (req, res) => {
   res.json(requests)
 })
 
+// INS-19: the lessons I teach: approved requests on MY posts, past ones too, soonest first. The client
+// splits them like /mine: upcoming → Upcoming, over → History. The student's email is only sent here,
+// after I approved, for "Message student" (like tutorEmail in /mine).
+router.get('/teaching', requireAuth, async (req, res) => {
+  if (!req.user) {
+    throw new HttpError(401, 'Please log in')
+  }
+
+  const lessons = await prisma.appointment.findMany({
+    where: {
+      post: { ownerId: req.user.id },
+      status: 'APPROVED',
+    },
+    orderBy: { startTime: 'asc' },
+    include: {
+      post: {
+        select: { id: true, title: true, sessionLength: true, pricePerSession: true, isOnline: true, place: true },
+      },
+      student: {
+        select: {
+          id: true,
+          firstName: true,
+          lastName: true,
+          avatarUrl: true,
+          email: true,
+          studyProgram: { select: { name: true } },
+        },
+      },
+    },
+  })
+
+  res.json(lessons)
+})
+
 // INS-07: the post owner approves a pending request → APPROVED.
 // 400 bad id, 403 not your post, 404 no request, 409 already answered / cancelled / expired.
 // No overlap check here: while PENDING, the request already blocked its time for other bookings.
