@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { APIProvider, InfoWindow, Map as GoogleMap, Marker } from '@vis.gl/react-google-maps'
-import {FACULTY_MARKER, MAP_STYLE} from '../mapStyle'
+import {DARK_MAP_STYLE, FACULTY_MARKER, MAP_STYLE} from '../mapStyle'
 import type {FacultyLocation} from '../types'
+import { useTheme } from '../hooks/useTheme'
 
 // One place on the map. "popup" is what the info window shows when the marker is clicked.
 
@@ -9,7 +10,7 @@ export type MapPlace ={
     id: number
     name: string
     latitude: number
-    longitude: number 
+    longitude: number
     popup?: ReactNode
 }
 
@@ -38,6 +39,7 @@ function boundsAround(points: { lat: number; lng: number }[]) {
 // a different marker for the user's faculty, zoomed to fit all of them.
 export default function PlacesMap({ places, faculty }: Props) {
   const [openId, setOpenId] = useState<number | null>(null)
+  const theme = useTheme() // UI-11: the map follows light and dark mode
 
   if (!API_KEY) {
     return <div className="alert alert-warning">The map is not available: VITE_GOOGLE_MAPS_KEY is missing in client/.env.</div>
@@ -58,7 +60,7 @@ export default function PlacesMap({ places, faculty }: Props) {
       <GoogleMap
         className="places-map"
         defaultBounds={{ ...boundsAround(points), padding: 40 }}
-        styles={MAP_STYLE}
+        styles={theme === 'dark' ? DARK_MAP_STYLE : MAP_STYLE}
         gestureHandling="cooperative"
         streetViewControl={false}
         mapTypeControl={false}

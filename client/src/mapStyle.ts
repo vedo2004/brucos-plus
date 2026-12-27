@@ -62,3 +62,19 @@ export const FACULTY_MARKER: google.maps.Symbol = {
   strokeColor: '#ffffff',
   strokeWeight: 3,
 }
+
+// UI-11: the map in dark mode. Our own style, in the colors of the dark theme (index.css).
+// Same as the light one: no shops, no public transport.
+export const DARK_MAP_STYLE: google.maps.MapTypeStyle[] = [
+  { elementType: 'geometry', stylers: [{ color: '#172033' }] },
+  { elementType: 'labels.text.fill', stylers: [{ color: '#a8b5c7' }] },
+  { elementType: 'labels.text.stroke', stylers: [{ color: '#0b1120' }] },
+  { featureType: 'administrative', elementType: 'geometry.stroke', stylers: [{ color: '#3b4a63' }] },
+  { featureType: 'landscape.natural', elementType: 'geometry', stylers: [{ color: '#14251f' }] },
+  { featureType: 'road', elementType: 'geometry', stylers: [{ color: '#33415a' }] },
+  { featureType: 'road.highway', elementType: 'geometry', stylers: [{ color: '#4a5d7e' }] },
+  { featureType: 'road', elementType: 'labels.icon', stylers: [{ visibility: 'off' }] },
+  { featureType: 'water', elementType: 'geometry', stylers: [{ color: '#0c2f52' }] },
+  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
+  { featureType: 'poi', stylers: [{ visibility: 'off' }] },
+]
