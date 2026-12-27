@@ -1367,10 +1367,6 @@ form .btn:not(.btn-sm, .btn-lg) {
   padding: 1.5rem;
 }
 
-.guide-logo-lg {
-  height: 220px;
-}
-
 /* UI-01: a small square logo next to a guide on the home page */
 .guide-logo-sm {
   width: 3.5rem;
@@ -1401,10 +1397,6 @@ form .btn:not(.btn-sm, .btn-lg) {
   object-fit: cover;
 }
 
-.dorm-photo-lg {
-  height: 320px;
-}
-
 /* DORM-03, DORM-07, LIFE-06: Google maps need a fixed height */
 .places-map {
   height: 360px;
@@ -1416,10 +1408,6 @@ form .btn:not(.btn-sm, .btn-lg) {
   .places-map {
     height: 280px;
   }
-}
-
-.pre-line {
-  white-space: pre-line;
 }
 
 /* ---------- UI-01: home page ---------- */
