@@ -358,7 +358,7 @@ export const universities: SeedUniversity[] = [
   },
   {
     name: 'International University of Sarajevo (IUS)',
-    emailDomain: 'ius.edu.ba',
+    emailDomain: 'student.ius.edu.ba', // AUTH-02: only student addresses, not staff
     faculties: [
       {
         name: 'Faculty of Engineering and Natural Sciences',
@@ -417,7 +417,7 @@ export const universities: SeedUniversity[] = [
   },
   {
     name: 'Sarajevo School of Science and Technology (SSST)',
-    emailDomain: 'ssst.edu.ba',
+    emailDomain: 'stu.ssst.edu.ba',
     // SSST's website lists programmes without faculty names; the grouping below is ours.
     faculties: [
       {
@@ -454,7 +454,7 @@ export const universities: SeedUniversity[] = [
   },
   {
     name: 'International Burch University (IBU)',
-    emailDomain: 'ibu.edu.ba',
+    emailDomain: 'stu.ibu.edu.ba',
     faculties: [
       {
         name: 'Faculty of Engineering, Natural and Medical Sciences',

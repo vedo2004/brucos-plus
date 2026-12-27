@@ -253,7 +253,7 @@ export const scholarships: SeedScholarship[] = [
         ],
       },
       {
-        domain: 'ius.edu.ba',
+        domain: 'student.ius.edu.ba',
         names: [
           'Computer Sciences and Engineering',
           'Software Engineering',
@@ -264,9 +264,9 @@ export const scholarships: SeedScholarship[] = [
           'Economics',
         ],
       },
-      { domain: 'ssst.edu.ba', names: ['Computer Science', 'Information Systems', 'Economics'] },
+      { domain: 'stu.ssst.edu.ba', names: ['Computer Science', 'Information Systems', 'Economics'] },
       {
-        domain: 'ibu.edu.ba',
+        domain: 'stu.ibu.edu.ba',
         names: [
           'Information Technologies',
           'Software Engineering',
@@ -309,9 +309,9 @@ export const scholarships: SeedScholarship[] = [
           'Law',
         ],
       },
-      { domain: 'ius.edu.ba', names: ['Management', 'Economics', 'International Business and Finance', 'Law'] },
-      { domain: 'ssst.edu.ba', names: ['Economics'] },
-      { domain: 'ibu.edu.ba', names: ['Management', 'Banking and Finance'] },
+      { domain: 'student.ius.edu.ba', names: ['Management', 'Economics', 'International Business and Finance', 'Law'] },
+      { domain: 'stu.ssst.edu.ba', names: ['Economics'] },
+      { domain: 'stu.ibu.edu.ba', names: ['Management', 'Banking and Finance'] },
     ],
   },
   {
@@ -341,15 +341,15 @@ export const scholarships: SeedScholarship[] = [
         ],
       },
       {
-        domain: 'ius.edu.ba',
+        domain: 'student.ius.edu.ba',
         names: [
           'Computer Sciences and Engineering',
           'Software Engineering',
           'Artificial Intelligence and Data Engineering',
         ],
       },
-      { domain: 'ssst.edu.ba', names: ['Computer Science', 'Information Systems'] },
-      { domain: 'ibu.edu.ba', names: ['Information Technologies', 'Software Engineering'] },
+      { domain: 'stu.ssst.edu.ba', names: ['Computer Science', 'Information Systems'] },
+      { domain: 'stu.ibu.edu.ba', names: ['Information Technologies', 'Software Engineering'] },
     ],
   },
 
@@ -376,10 +376,10 @@ export const scholarships: SeedScholarship[] = [
     openToAll: false,
     programs: [
       { domain: 'unsa.ba', names: ['Computer Science and Informatics'] },
-      { domain: 'ius.edu.ba', names: ['Computer Sciences and Engineering'] },
-      { domain: 'ssst.edu.ba', names: ['Computer Science'] },
+      { domain: 'student.ius.edu.ba', names: ['Computer Sciences and Engineering'] },
+      { domain: 'stu.ssst.edu.ba', names: ['Computer Science'] },
       {
-        domain: 'ibu.edu.ba',
+        domain: 'stu.ibu.edu.ba',
         names: ['Information Technologies', 'Software Engineering'],
       },
     ],
