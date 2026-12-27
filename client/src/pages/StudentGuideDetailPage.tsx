@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { api } from '../api'
 import type { StudentGuide } from '../types'
+import { useAuth } from '../context/AuthContext'
 import Loading from '../components/Loading'
 import ErrorMessage from '../components/ErrorMessage'
 import PlacesMap from '../components/PlacesMap'
@@ -45,9 +46,17 @@ function splitFirstSentence(text: string): [string, string] {
   return match ? [match[1], match[2]] : [text, '']
 }
 
+// UI-12: the ticked documents, saved in this browser (localStorage only holds text)
+function readTicks(key: string): string[] {
+  const saved = localStorage.getItem(key)
+  return saved ? JSON.parse(saved) : []
+}
+
 // LIFE-02: one guide, with all its sections and the official link
 export default function StudentGuideDetailPage() {
   const { id } = useParams()
+  const { user } = useAuth()
+  const readyKey = `brucos_documents_${user?.id}_${id}` // one list per student and guide
   const [guide, setGuide] = useState<StudentGuide | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -57,21 +66,25 @@ export default function StudentGuideDetailPage() {
   useEffect(() => {
     api
       .get<StudentGuide>(`/guides/${id}`)
-      .then((data) => setGuide(data))
+      .then((data) => {
+        setGuide(data)
+        setReady(readTicks(readyKey))
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false))
-  }, [id])
+  }, [id, readyKey])
 
   function toggleDocument(name: string) {
-    setReady((previous) =>
-      previous.includes(name) ? previous.filter((other) => other !== name) : [...previous, name],
-    )
+    const next = ready.includes(name) ? ready.filter((other) => other !== name) : [...ready, name]
+    setReady(next)
+    localStorage.setItem(readyKey, JSON.stringify(next))
   }
 
   const sections = guide ? toSections(guide.content) : []
   const cost = sections.find((section) => section.heading === COST)
   const [costBig, costRest] = splitFirstSentence(cost?.paragraphs[0] ?? '')
   const documents = sections.find((section) => section.heading === DOCUMENTS)?.items ?? []
+  const readyCount = documents.filter((name) => ready.includes(name)).length // only documents still in the guide
 
   // LIFE-06: the guide's places as map markers; clicking one shows its name, address and directions
   const places = guide?.locations ?? []
@@ -201,12 +214,12 @@ export default function StudentGuideDetailPage() {
               {documents.length > 0 && (
                 <div>
                   <p className="detail-label mb-2" aria-live="polite">
-                    {ready.length === documents.length
+                    {readyCount === documents.length
                       ? 'You have all your documents'
-                      : `${ready.length} of ${documents.length} documents ready`}
+                      : `${readyCount} of ${documents.length} documents ready`}
                   </p>
                   <div className="detail-progress">
-                    <div style={{ width: `${(ready.length / documents.length) * 100}%` }}></div>
+                    <div style={{ width: `${(readyCount / documents.length) * 100}%` }}></div>
                   </div>
                 </div>
               )}
