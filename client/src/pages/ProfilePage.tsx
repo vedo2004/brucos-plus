@@ -137,7 +137,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="container py-4">
+    <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-lg-8">
           <PageHeader title="My profile" subtitle="Your Brucoš+ account" />

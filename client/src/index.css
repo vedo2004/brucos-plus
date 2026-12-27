@@ -106,6 +106,10 @@
 }
 
 /* ---------- Page ---------- */
+/* The scrollbar's place is always kept free, so pages don't move sideways when it appears */
+html {
+  scrollbar-gutter: stable;
+}
 body {
   font-family: 'Manrope Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   min-height: 100vh;
