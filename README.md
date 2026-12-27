@@ -6,6 +6,15 @@ scholarships and peer tutoring. CS412 course project; the demo runs locally.
 **Stack:** React 19 + TypeScript + Vite + React Router + Bootstrap 5 · Node + Express 5 +
 TypeScript (tsx) · PostgreSQL + Prisma 6
 
+## Screenshots
+| Home page | Dormitories |
+|---|---|
+| ![Home page](docs/images/home.png) | ![Dormitories with the map](docs/images/dormitories.png) |
+
+| Student life guide | Tutoring |
+|---|---|
+| ![A student life guide](docs/images/guide.png) | ![Tutoring offers](docs/images/tutoring.png) |
+
 ## Quick start
 Requires Node.js 20+, PostgreSQL, Git. Full step-by-step instructions: **`docs/setup-guide.md`**.
 ```bash
