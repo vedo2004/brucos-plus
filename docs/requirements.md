@@ -106,15 +106,15 @@ UniCredit student card, student healthcare.
 
 ## 8. Tutoring (INS)
 *Updated 12, 19 and 27 Dec 2026 — see `docs/decisions.md`. Since 27 Dec the section is called Tutoring on the page; the
-URLs, the code and the IDs keep the old names (`/instructions`, posts, appointments, instructor).*
+address is `/tutoring` (old `/instructions` links redirect); the code and the IDs keep the old names (posts, appointments, instructor).*
 
 | ID | Requirement | Pri |
 |---|---|---|
 | INS-01 | Create post: title, course/topic, study program, description, experience, skills, session length (30/45/60/90/120), price per session KM (optional; empty = "Free"), **weekly availability**: 1–10 time slots, each a weekday + from/until time between 07:00 and 22:00 with minutes 00, 15, 30 or 45, at least one session long and not overlapping another slot on the same day (e.g. Mon 20:00–21:00, Thu 18:15–20:15), and an optional **"Also open to other times by email"** checkbox. | Must |
-| INS-02 | `/instructions` has five tabs: **Find a tutor**, **My offers**, **Upcoming**, **Requests** and **History** (the last three were the Appointments page until 26 Dec 2026). My offers lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
+| INS-02 | `/tutoring` has five tabs: **Find a tutor**, **My offers**, **Upcoming**, **Requests** and **History** (the last three were the Appointments page until 26 Dec 2026). My offers lists the user's own posts (paused ones too, INS-16) with Edit and Delete. Only the owner edits/deletes. | Must |
 | INS-03 | Find a tutor tab: cards — title, course, lesson length, price, online or in person (INS-18), owner name + picture, owner's average rating. The user's own posts and paused posts are not shown here. | Must |
 | INS-04 | Filter by study program; default = user's program, plus "All programs". | Must |
-| INS-05 | `/instructions/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
+| INS-05 | `/tutoring/:id`: full post, its weekly availability ("Mon 20:00–21:00 · Thu 18:15–20:15") and "Book appointment" (hidden on own post). If the owner ticked "other times by email": "Need another time? Email <first name>" opens an email to the owner's account email with the post title as subject. | Must |
 | INS-06 | Booking: date today → +30 days; only days whose weekday has an availability slot can be picked (others greyed, like holidays). In each slot, start times begin at the slot's start, step = session length, and the last session must end by the slot's end (ending exactly then is allowed; Thu 18:00–20:00 at 60 min: 18:00, 19:00; at 45 min: 18:00, 18:45). The student picks **1–3 back-to-back times** in the same slot (11:00 + 12:00 = one appointment 11:00–13:00); the total price = sessions × price. Past and overlapping times disabled. Optional note → `PENDING`. A student can have only one `PENDING` request per post (409). | Must |
 | INS-07 | Owner's "Requests" tab: pending requests with Approve / Decline. Decline has an optional reason, shown to the student next to `DECLINED`. No rescheduling: the student books a new slot themselves. | Must |
 | INS-08 | *Removed 12 Dec 2026 (owner rescheduling dropped). ID kept, not reused.* | – |
@@ -195,9 +195,9 @@ intro page (AUTH-07).
 | Dormitories | `/dormitories`, `/dormitories/:id` |
 | Student life | `/student-life`, `/student-life/:id` |
 | Scholarships | `/scholarships`, `/scholarships/:id` |
-| Tutoring | `/instructions` (tabs: Find a tutor, My offers, Upcoming, Requests, History), `/instructions/new`, `/instructions/:id`, `/instructions/:id/edit`, `/instructions/:id/book` |
+| Tutoring | `/tutoring` (tabs: Find a tutor, My offers, Upcoming, Requests, History), `/tutoring/new`, `/tutoring/:id`, `/tutoring/:id/edit`, `/tutoring/:id/book` |
 | Profile | `/profile`, `/welcome/photo` |
-| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` (ADM-06), `/admin/instructions` (ADM-07) |
+| Admin | `/admin`, `/admin/dormitories`, `/admin/dormitories/new`, `/admin/dormitories/:id/edit` (ADM-03), `/admin/guides`, `/admin/guides/new`, `/admin/guides/:id/edit` (ADM-04), `/admin/scholarships`, `/admin/scholarships/new`, `/admin/scholarships/:id/edit` (ADM-05), `/admin/users` (ADM-06), `/admin/tutoring` (ADM-07) |
 
 ### Endpoints (all under `/api`)
 | Method | Path | Access | Purpose |

@@ -28,7 +28,8 @@ export default function AdminRoutes() {
         <Route path="scholarships" element={<AdminScholarshipsPage/>} />
         <Route path="scholarships/new" element={<AdminScholarshipFormPage/>} />
         <Route path="scholarships/:id/edit" element={<AdminScholarshipFormPage/>} />
-        <Route path="instructions" element={<AdminPostsPage />} /> {/* ADM-07 */}
+        <Route path="tutoring" element={<AdminPostsPage />} /> {/* ADM-07 */}
+        <Route path="instructions" element={<Navigate to="/admin/tutoring" replace />} /> {/* the old address */}
       </Route>
       {/* Outside AdminLayout, so an unknown address shows the normal "Page not found" */}
       <Route path="*" element={<NotFoundPage />} />

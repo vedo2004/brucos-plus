@@ -7,7 +7,7 @@ import MyPostsList from './MyPostsList'
 import MyAppointmentsList from '../appointments/MyAppointmentsList'
 import RequestsReceivedList from '../appointments/RequestsReceivedList'
 
-// INS-02, INS-03, INS-07, INS-09: the five tabs of /instructions. The open tab is kept in the URL
+// INS-02, INS-03, INS-07, INS-09: the five tabs of /tutoring. The open tab is kept in the URL
 // (?tab=mine), so after creating or editing a post you come back to My posts, Refresh keeps the tab,
 // and a link (e.g. the navbar's pending count, INS-13) can open a tab directly.
 const TABS = [
@@ -35,7 +35,7 @@ export default function InstructionsPage() {
         title="Tutoring"
         subtitle="Find a tutor or offer tutoring yourself, and keep track of your lessons."
         actions={
-          <Link to="/instructions/new" className="btn btn-primary">
+          <Link to="/tutoring/new" className="btn btn-primary">
             Offer tutoring
           </Link>
         }

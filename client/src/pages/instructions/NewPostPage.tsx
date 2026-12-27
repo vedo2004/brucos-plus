@@ -12,7 +12,7 @@ export default function NewPostPage() {
   // and PostForm catches it and shows the message above the form.
   async function createPost(input: PostInput) {
     await api.post<LecturePost>('/posts', input)
-    navigate('/instructions?tab=mine') // INS-02: your new post shows first in My posts
+    navigate('/tutoring?tab=mine') // INS-02: your new post shows first in My posts
   }
 
   return (
@@ -23,7 +23,7 @@ export default function NewPostPage() {
             title="Offer tutoring"
             subtitle="Help other students with a course you know well."
             actions={
-              <Link to="/instructions" className="btn btn-outline-secondary">
+              <Link to="/tutoring" className="btn btn-outline-secondary">
                 Cancel
               </Link>
             }

@@ -22,7 +22,7 @@ import DayPicker from '../../components/DayPicker'
 import TimeSlotPicker from '../../components/TimeSlotPicker'
 import BookingConfirm from '../../components/BookingConfirm'
 
-// INS-06: /instructions/:id/book. Three steps: Day → Time → Confirm (agreed design, 14 Dec).
+// INS-06: /tutoring/:id/book. Three steps: Day → Time → Confirm (agreed design, 14 Dec).
 // Step 1 picks a day of the next 30 whose weekday has an availability slot.
 export default function BookingPage() {
   const { id } = useParams()
@@ -188,7 +188,7 @@ export default function BookingPage() {
 
   return (
     <div className="container py-5">
-      <Link to={`/instructions/${id}`} className="d-inline-block mb-4">
+      <Link to={`/tutoring/${id}`} className="d-inline-block mb-4">
         ← Back to offer
       </Link>
 
@@ -222,7 +222,7 @@ export default function BookingPage() {
                 <p className="text-body-secondary mb-4">
                   {formatLongDate(date)} at {timeText}. {post.owner.firstName} will approve or decline it.
                 </p>
-                <Link to="/instructions?tab=upcoming" className="fw-semibold">
+                <Link to="/tutoring?tab=upcoming" className="fw-semibold">
                   Go to Upcoming →
                 </Link>
               </div>

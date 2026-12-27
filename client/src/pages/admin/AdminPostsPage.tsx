@@ -198,7 +198,7 @@ export default function AdminPostsPage() {
                         </>
                       ) : (
                         <div className="d-flex flex-wrap gap-2">
-                          <Link to={`/instructions/${post.id}`} className="btn btn-outline-primary btn-sm">
+                          <Link to={`/tutoring/${post.id}`} className="btn btn-outline-primary btn-sm">
                             View
                           </Link>
                           <button

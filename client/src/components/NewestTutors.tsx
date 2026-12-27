@@ -38,7 +38,7 @@ export default function NewestTutors() {
       <p className="eyebrow mb-1">Newest tutors for your program</p>
       {posts.map((post) => (
         <Link
-          to={`/instructions/${post.id}`}
+          to={`/tutoring/${post.id}`}
           key={post.id}
           className="d-flex align-items-center gap-3 py-3 border-bottom text-reset text-decoration-none"
         >

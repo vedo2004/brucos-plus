@@ -49,7 +49,7 @@ export const SECTION_INFO: Record<SectionKey, Section> = {
     ],
   },
   instructions: {
-    path: '/instructions',
+    path: '/tutoring',
     title: 'Tutoring',
     description: 'Peer tutoring: learn from students who already passed the course, or teach one yourself.',
     points: [

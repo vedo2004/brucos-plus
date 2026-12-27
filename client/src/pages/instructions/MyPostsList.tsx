@@ -96,10 +96,10 @@ export default function MyPostsList() {
 
                 <div className="d-flex flex-wrap gap-2 mt-auto">
                   {/* INS-05: see the post the way other students see it (Book is hidden on your own) */}
-                  <Link to={`/instructions/${post.id}`} className="btn btn-outline-secondary">
+                  <Link to={`/tutoring/${post.id}`} className="btn btn-outline-secondary">
                     View
                   </Link>
-                  <Link to={`/instructions/${post.id}/edit`} className="btn btn-outline-primary">
+                  <Link to={`/tutoring/${post.id}/edit`} className="btn btn-outline-primary">
                     Edit
                   </Link>
                   {/* INS-16: one button, its text depends on whether the post is paused now */}

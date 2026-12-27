@@ -100,7 +100,7 @@ export default function RequestsReceivedList() {
 
                   {/* For which post, when, and how long */}
                   <p className="mb-1">
-                    <Link to={`/instructions/${request.post.id}`}>{request.post.title}</Link>
+                    <Link to={`/tutoring/${request.post.id}`}>{request.post.title}</Link>
                   </p>
                   <p className="small mb-1">
                     <span className="text-body-secondary">When:</span>{' '}
@@ -201,7 +201,7 @@ export default function RequestsReceivedList() {
                       <AppointmentStatusBadge appointment={request} />
                     </div>
                     <p className="mb-1">
-                      <Link to={`/instructions/${request.post.id}`}>{request.post.title}</Link>
+                      <Link to={`/tutoring/${request.post.id}`}>{request.post.title}</Link>
                     </p>
                     <p className="small mb-0">
                       <span className="text-body-secondary">When:</span>{' '}

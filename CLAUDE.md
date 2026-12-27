@@ -80,7 +80,7 @@ client/                      React app, dev server http://localhost:5173
                              public pages one by one; **one line per section** (NFR-07),
                              e.g. `/dormitories/*` → <ProtectedRoute section="dormitories">
                              <DormitoryRoutes/>; `/admin/*` → <ProtectedRoute adminOnly>
-                             <AdminRoutes/>; single pages (/appointments → /instructions?tab=upcoming,
+                             <AdminRoutes/>; single pages (/appointments → /tutoring?tab=upcoming,
                              /profile, /welcome/photo); `*` → NotFoundPage
   src/routes/                NFR-07: one file per section, each a <Routes> with paths relative
                              to the section and its own `path="*"` → NotFoundPage:
@@ -255,10 +255,10 @@ client/                      React app, dev server http://localhost:5173
                              Edit / Pause or Resume (INS-16) / Delete), NewPostPage + EditPostPage (both use PostForm),
                              PostDetailPage (INS-05: full post, Availability line, "Email
                              <first name>" link when allowed, Book or Edit, "Paused" note),
-                             BookingPage (INS-06: /instructions/:id/book, Day → Time → Confirm
+                             BookingPage (INS-06: /tutoring/:id/book, Day → Time → Confirm
                              → "Request sent"; loads the post, the day's slots and holidays, sends
                              POST /appointments, on 409/400 reloads the times and goes back)
-  src/pages/appointments/    The lists of three /instructions tabs (no page of its own): RequestsReceivedList
+  src/pages/appointments/    The lists of three /tutoring tabs (no page of its own): RequestsReceivedList
                              (INS-07: pending requests on your posts, Approve / Decline with an
                              optional reason; on 409 shows the message and reloads; INS-12: cancelled ones below),
                              MyAppointmentsList (INS-09: Upcoming and History, one
@@ -682,8 +682,8 @@ _Keep this short. Update it when merging._
   `GET /api/posts?programId=` (others' active posts + owner + average rating), `GET /mine`,
   `GET /:id` (owner + rating; paused posts are readable), `PUT`/`DELETE /:id` (owner; delete also
   admin, ADM-07). `utils/ratings.ts` → `getInstructorRatings(ids)` (one `groupBy`, Map id →
-  `{ average, count }`). `/instructions` tabs All posts | My posts (`?tab=mine`), program filter
-  (`?program=`, default own program), New / Edit post (`PostForm`), `/instructions/:id` detail
+  `{ average, count }`). `/tutoring` tabs All posts | My posts (`?tab=mine`), program filter
+  (`?program=`, default own program), New / Edit post (`PostForm`), `/tutoring/:id` detail
   (Book or Edit, "Paused" note). Seed: demo students amina / kenan / lejla `.demo@unsa.ba`
   (`SEED_DEMO_PASSWORD`), 6 posts (1 paused), 5 appointments, 2 ratings. REST Client tests:
   `server/requests/posts.http`.
@@ -699,7 +699,7 @@ _Keep this short. Update it when merging._
   UTC moment, `Intl` only, no library), `utils/slots.ts` (`buildDaySlots` marks each start time
   free / taken / past; `checkPick` checks 1–3 back-to-back times in one slot), `GET
   /api/posts/:id/slots?date=` in `routes/posts.ts`, new `routes/appointments.ts` with `POST
-  /api/appointments` (lock + checks + insert in one transaction). Client: `/instructions/:id/book`
+  /api/appointments` (lock + checks + insert in one transaction). Client: `/tutoring/:id/book`
   = `BookingPage` (Day → Time → Confirm → "Request sent") with `BookingStepBar`, `DayPicker`
   (strip on a phone, 7-column calendar on a laptop), `TimeSlotPicker` (Morning / Afternoon /
   Evening, dashed = can be added), `BookingConfirm`; helpers in `client/src/utils/booking.ts`.
@@ -753,7 +753,7 @@ _Keep this short. Update it when merging._
   (`.tab-switch` in `index.css`, open tab in the main button's colors) named Upcoming | Requests | History,
   with the navbar's pending number on Requests. URL keys unchanged. Client only: no migration, no package.
 - Appointments inside Instructions (branch `INS-merge-appointments`, 26 Dec): `AppointmentsPage` is gone; Upcoming |
-  Requests | History are tabs of `/instructions` (`?tab=upcoming`, `received`, `history`), the pending number is next
+  Requests | History are tabs of `/tutoring` (`?tab=upcoming`, `received`, `history`), the pending number is next
   to Instructions in the navbar, `/appointments` redirects to Upcoming. Client only: no migration, no package.
 - One tab design (branch `UI-tabs-one-design`): Instructions, Profile, Student life and Admin use the
   glass pill (`.tab-switch-sm` for two tabs, `.tab-switch-lg` for four or five; below 768 px a dropdown,
@@ -886,7 +886,7 @@ until they expire (24 h); forgot-password answers a bit slower when the account 
 picture check only looks at the file's first bytes; `npx prisma db seed` wipes users but not
 their files in `server/uploads/` (delete `server/uploads/avatar-*` by hand, keep `.gitkeep`).
 - Design review (branch `UI-design-review`, 27 Dec): Instructions is **Tutoring** on the page (Find a tutor, My
-  offers, Offer tutoring; tutor / lesson / offer everywhere), but URLs, files, tables and IDs keep the old
+  offers, Offer tutoring; tutor / lesson / offer everywhere), at `/tutoring` (old `/instructions` links redirect); files, API, tables and IDs keep the old
   names. INS-18: `LecturePost.isOnline` + `place`, "Message tutor" (`tutorEmail` in `GET /appointments/mine`).
   UI-11: `--brucos-field-border`, `DARK_MAP_STYLE` + `useTheme`, `PasswordInput`, `scrollbar-gutter`. New wording in
   the seed. **Migration `ins_lesson_place`; seed again.** No package.

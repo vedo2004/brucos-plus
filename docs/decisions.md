@@ -985,8 +985,10 @@ decision written here won't be "forgotten" in a teammate's session.
   visitors, better scholarship filters, dorm map groups.
 - 2026-12-27 — Instructions is called **Tutoring** on the page, because "Instructions" sounds like a manual. All
   posts → Find a tutor, My posts → My offers, New post → Offer tutoring. One word for each thing: tutor (not
-  instructor), lesson (not session, lecture, appointment), offer (not post). URLs, code, table names and IDs
+  instructor), lesson (not session, lecture, appointment), offer (not post). Code, API, table names and IDs
   keep the old names: renaming them on submission day would be a big risk for no visible gain.
+- 2026-12-27 — The page address is now `/tutoring` (and `/admin/tutoring`), because visitors see it. Old
+  `/instructions` links and bookmarks redirect there, with the same page and tab.
 - 2026-12-27 — INS-18: online or in person is one `isOnline` true/false, and `place` holds the link or the place.
   The meeting link is private: the server sends it only to the owner and to students with an approved lesson.
   Such a student sees it on the lesson and also on the offer's page, while the lesson isn't over.

@@ -195,7 +195,7 @@ export default function AllPostsList() {
                 <h2 className="h5 card-title mb-1">
                   {/* INS-05: stretched-link makes the whole card open the post */}
                   <Link
-                    to={`/instructions/${post.id}`}
+                    to={`/tutoring/${post.id}`}
                     className="stretched-link text-reset text-decoration-none"
                   >
                     {post.title}

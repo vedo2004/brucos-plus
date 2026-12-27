@@ -55,7 +55,7 @@ export default function PostDetailPage() {
   // the server checks again when booking (Phase B), so a hidden button isn't the only protection.
   const isOwner = post !== null && post.ownerId === user?.id
   // Back to the tab you most likely came from
-  const backTo = isOwner ? '/instructions?tab=mine' : '/instructions'
+  const backTo = isOwner ? '/tutoring?tab=mine' : '/tutoring'
 
   // INS-05: "Need another time? Email Amina". A mailto: link opens the student's email app with the
   // owner's address and the post title as subject. encodeURIComponent makes the title safe inside
@@ -81,12 +81,12 @@ export default function PostDetailPage() {
             subtitle={`${post.course} · ${post.studyProgram.name}`}
             actions={
               isOwner ? (
-                <Link to={`/instructions/${post.id}/edit`} className="btn btn-outline-primary">
+                <Link to={`/tutoring/${post.id}/edit`} className="btn btn-outline-primary">
                   Edit
                 </Link>
               ) : (
                 post.isActive && (
-                  <Link to={`/instructions/${post.id}/book`} className="btn btn-primary">
+                  <Link to={`/tutoring/${post.id}/book`} className="btn btn-primary">
                     Book a lesson
                   </Link>
                 )

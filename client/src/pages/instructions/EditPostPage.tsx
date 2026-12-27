@@ -9,7 +9,7 @@ import Loading from '../../components/Loading'
 import ErrorMessage from '../../components/ErrorMessage'
 
 // Where Cancel and Save take you: the My posts tab (step 9 keeps the tab in the URL)
-const MY_POSTS = '/instructions?tab=mine'
+const MY_POSTS = '/tutoring?tab=mine'
 
 // INS-02: the owner edits their post. Same form as New post, filled in with the post's values.
 // The server checks the owner again when saving (403); this page only hides the form from others.

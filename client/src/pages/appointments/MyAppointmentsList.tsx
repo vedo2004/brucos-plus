@@ -149,7 +149,7 @@ export default function MyAppointmentsList({ view }: Props) {
                 <div className="card-body">
                   {/* The lesson and its status */}
                   <div className="d-flex justify-content-between align-items-start gap-2 mb-3">
-                    <Link to={`/instructions/${appointment.post.id}`} className="fw-bold">
+                    <Link to={`/tutoring/${appointment.post.id}`} className="fw-bold">
                       {appointment.post.title}
                     </Link>
                     <AppointmentStatusBadge appointment={appointment} />
