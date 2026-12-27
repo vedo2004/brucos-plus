@@ -43,6 +43,11 @@ function blocksBooking(name: string, types: string[]): boolean {
   return types.includes('National holiday') || RELIGIOUS_HOLIDAYS.some((start) => name.startsWith(start))
 }
 
+// Calendarific calls 2 January "New Year's (Day 2)", which reads oddly in our list
+function displayName(name: string): string {
+  return name.startsWith('New Year') && name.includes('Day 2') ? "New Year's holiday" : name
+}
+
 // Asks Calendarific for one year. Throws if it doesn't answer in time or answers with an error.
 async function fetchYear(year: number): Promise<Holiday[]> {
   const params = new URLSearchParams({
@@ -60,7 +65,7 @@ async function fetchYear(year: number): Promise<Holiday[]> {
 
   return data.response.holidays
     .filter((holiday) => blocksBooking(holiday.name, holiday.type))
-    .map((holiday) => ({ date: holiday.date.iso.slice(0, 10), name: holiday.name }))
+    .map((holiday) => ({ date: holiday.date.iso.slice(0, 10), name: displayName(holiday.name) }))
 }
 
 // One year's holidays: from memory if we have them, otherwise from Calendarific. Never throws.
